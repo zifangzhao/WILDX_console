@@ -2,8 +2,10 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Diagnostics;
 using System.IO;
 using System.Reflection;
+using System.Threading;
 using System.Windows.Forms;
 
 static class NpPreviewGainTests {
@@ -30,7 +32,8 @@ static class NpPreviewGainTests {
    Need(Math.Abs((float)Call(plot,"ValueY",reference)-30)<.01&&Math.Abs((float)Call(plot,"ValueY",-reference)-270)<.01,"1x Y bounds do not match fixed count range");
    if(v2)Call(plot,"SetSampleRate",500U);else Call(plot,"Clear",500.0);
    Call(plot,"SetWindowSeconds",0.1);Append(plot,v2,16,0);
-   using(var image=Paint(plot)){int y=(int)(float)Call(plot,"ValueY",16.0);Need(GreenNear(image,500,y),"Constant signal was auto-centered or not drawn at its fixed Y value");}
+   if(v2){Thread.Sleep(80);Need((int)Call(plot,"VisibleSamples",Stopwatch.GetTimestamp())==32,"Timed preview did not release its received samples");}
+   using(var image=Paint(plot)){int y=(int)(float)Call(plot,"ValueY",16.0),x=v2?(int)(float)Call(plot,"XForTick",16UL):500;Need(GreenNear(image,x,y),"Constant signal was auto-centered or not drawn at its fixed Y value");}
    int count=(int)Get(plot,"count");var original=(Array)((Array)Get(plot,"values")).Clone();
    box.Value=2;Need((double)Get(plot,"gain")==2&&(int)Get(plot,"count")==count,"Gain UI did not update or discarded history");
    Need(StructuralComparisons.StructuralEqualityComparer.Equals(Get(plot,"values"),original),"Gain changed stored display samples");
@@ -38,7 +41,7 @@ static class NpPreviewGainTests {
    Append(plot,v2,400,32);Need(Math.Abs((float)Call(plot,"ValueY",16.0)-(150-16*240/reference))<.01,"Large sample changed Y scale");
    using(var image=Paint(plot)){bool clear=true;for(int x=20;x<580;x++)clear&=image.GetPixel(x,25).ToArgb()!=Color.LightGreen.ToArgb();Need(clear,"Clipped trace overwrote scale caption");image.Save(Path.Combine(output,v2?"v2-fixed-gain.png":"v1-fixed-gain.png"));}
    ((NumericUpDown)Get(form,"channel")).Value=17;((NumericUpDown)Get(form,"probe")).Value=2;((NumericUpDown)Get(form,"windowSeconds")).Value=1;
-   if(!v2)((ComboBox)Get(form,"band")).SelectedIndex=1;
+   if(!v2)Need(((Label)Get(form,"band")).Text=="LFP","V1 BLE preview must remain LFP-only");
    Need(box.Value==2&&(double)Get(plot,"gain")==2&&((CheckBox)Get(form,"enabled")).Checked,"Selection or viewing window reset gain/paused preview");
    foreach(double bad in new[]{0.0,-1,100.1,Double.NaN,Double.PositiveInfinity}){bool refused=false;try{Call(plot,"SetGain",bad);}catch(ArgumentOutOfRangeException){refused=true;}Need(refused,"Invalid gain admitted");}
    plot.Dock=DockStyle.Fill;

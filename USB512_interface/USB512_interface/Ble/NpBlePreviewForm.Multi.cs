@@ -150,6 +150,7 @@ namespace USB512_interface
                 plot.Units=plot2.Units=8;plot.LeadSeconds=plot2.LeadSeconds=0.32;
                 plot.CorrectSample=plot2.CorrectSample=null; // Filtering precedes gain/ADC host correction; display remains nominal.
                 plot.TraceLabel="P"+p+" · Ch "+c;plot2.TraceLabel="P"+p2+" · Ch "+c2;
+                plot.SetSpectrumTitle(plot.TraceLabel+" · filtered preview · useful band 0–200 Hz");
                 plot.SetSampleRate(500);plot2.SetSampleRate(500);highPass.SampleRate=500;
                 plot.SetHighPass(highPass.CutoffHz);plot2.SetHighPass(highPass.CutoffHz);
                 multiAck=multiLastFeedbackAck=multiMissing=0;multiForward.Restart();multiFeedback.Restart();

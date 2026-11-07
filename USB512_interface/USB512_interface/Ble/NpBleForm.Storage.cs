@@ -89,7 +89,7 @@ namespace USB512_interface
                 }
             };
             using(var dialog=new NpBleStorageForm("V"+version+" · "+address.Text.Trim().ToUpperInvariant(),initial.Capacity,read,delete,prepare,version==1 || NpV2BleCatalog.Supported(initial)){
-                RefreshOnOpen=version==2,
+                RefreshOnOpen=true,
                 RefreshPending=()=>version==2 && connection.Connected && connection.Epoch==generation && current!=null && current.State==4
             }){updateCapacity=dialog.SetCapacity;dialog.ShowDialog(DialogOwner);}
         }
@@ -119,8 +119,8 @@ namespace USB512_interface
             Add("Mount catalog",async()=>{await prepare(false);if(listingSupported)await RefreshRecords();else info.Text="Catalog mounted.";});
             remove=Add("Delete last",DeleteLast);var format=Add("Format card",FormatCard);
             Controls.Add(records);Controls.Add(info);Controls.Add(actions);WildXTheme.Apply(this);WildXTheme.Button(remove,false,true);WildXTheme.Button(format,false,true);info.ForeColor=WildXTheme.Muted;
-            // Keep V1 recovery manual: a native read timeout can retire the
-            // BLE session on an old/unreadable card. V2 uses correlated reads.
+            // One initial read uses the normal bounded callback, including
+            // legacy read-only fallback. Only V2 draining status polls again.
             remove.Enabled=false;Shown+=async delegate{
                 info.Text=listingSupported?"Refresh to list recordings. Format does not require a readable catalog.":"V2 BLE file listing requires the bundled APP firmware update. Mount and format are available.";
                 if(RefreshOnOpen && listingSupported){refreshTimer.Start();await Run(RefreshRecords);}
@@ -143,7 +143,9 @@ namespace USB512_interface
         {
             catalog=value;records.BeginUpdate();records.Items.Clear();double used=0;bool append=false;
             foreach(var record in value.Records){
-                string status=value.V2==null?(value.V1ReadOnly?"Read-only":"—"):NpV2BleCatalog.RecordStatus(record);
+                var inspected=value.V1Delete;
+                bool knownLast=inspected!=null && inspected.CanDelete && record.Id==inspected.Ordinal+1 && record.Start==inspected.Start && record.End<=inspected.End;
+                string status=value.V2==null?(value.V1ReadOnly?"Read-only":knownLast?(inspected.Flags&8)!=0?"Failed":(inspected.Flags&4)!=0?"Incomplete":"Complete":"Unknown"):NpV2BleCatalog.RecordStatus(record);
                 append|=value.V2!=null && ((record.Flags&255)==14 || (record.Flags&255)==15);
                 records.Items.Add(new ListViewItem(new[]{record.Id.ToString(),record.MiB.ToString("N2"),record.Start.ToString("N0"),record.End.ToString("N0"),status}));used+=record.MiB;
             }

@@ -142,6 +142,7 @@
     <Compile Include="NpClockFit.cs" />
     <Compile Include="NpTimeCorrection.cs" />
     <Compile Include="NpHostClock.cs" />
+    <Compile Include="NpSpectrumPanel.cs" />
     <Compile Include="NpClockJournal.cs" />
     <Compile Include="NpConfigurationDialog.cs" />
     <Compile Include="NpConfigurationUsb.cs" />

@@ -58,6 +58,8 @@ namespace USB512_interface
         NpFirmwareIdentity firmwareIdentity;
         internal event Action FirmwareReviewRequested;
         readonly FlowLayoutPanel actions = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Top, WrapContents = true };
+        readonly FlowLayoutPanel tools = new FlowLayoutPanel { Name="bleTools", AutoSize = true, Dock = DockStyle.Top, WrapContents = true, Visible=false };
+        readonly Button moreTools = new Button { Name="bleMoreTools", Text="More tools…", AutoSize=true };
         readonly FlowLayoutPanel maintenanceActions = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Top, WrapContents = true };
         readonly Label maintenancePeer = new Label { AutoSize = true, Margin = new Padding(0,0,0,12) };
         readonly Label maintenanceResult = new Label { AutoSize = true, MaximumSize = new Size(850,0) };
@@ -76,7 +78,7 @@ namespace USB512_interface
         NpSdStatus current;
         int recorderVersion;
         uint np2AvailableMask;
-        Button scan,stopScan,connect,disconnect,rescueReset,recordingSettings,usbDownload,previewButton,startRecording,stopRecording,recordingsButton,overwriteRecording;
+        Button scan,stopScan,connect,disconnect,rescueReset,recordingSettings,syncTime,usbDownload,usbStreaming,recoverCatalog,previewButton,startRecording,stopRecording,recordingsButton,overwriteRecording;
         bool busy, closing, connecting, hostBusy, mediaSettingsChanged,stopRequested,stopping,refreshingPeers;
         System.Diagnostics.Stopwatch pendingStop;
         int pendingStopEpoch;
@@ -142,22 +144,24 @@ namespace USB512_interface
                 await Run(StopRecording);
             };
             recordingSettings=Add(actions,"Recording settings",OpenRecordingSettings);
-            Add(actions, "Sync PC time", () => SyncClock());
+            syncTime=Add(tools, "Sync PC time", () => SyncClock());
             previewButton=Add(actions,"NP Preview",OpenPreview);
             recordingsButton=Add(actions,"Recordings…",OpenRecordings);
-            overwriteRecording=Add(actions,"Overwrite from last known position…",OverwriteFromLastKnownPosition);
+            overwriteRecording=Add(tools,"Overwrite from last known position…",OverwriteFromLastKnownPosition);
+            actions.Controls.Add(moreTools);
+            moreTools.Click+=delegate {tools.Visible=!tools.Visible;moreTools.Text=tools.Visible?"Fewer tools":"More tools…";};
             var reportButton=new Button {Text="Report…",AutoSize=true};
             reportButton.Click+=async delegate {await OpenReport();};
-            Add(actions,"Calibration…",()=>{Dictionary<int,string> requests=null;if(V2)np2HostConfigurations.TryGetValue(connectedAddress,out requests);
+            Add(tools,"Calibration…",()=>{Dictionary<int,string> requests=null;if(V2)np2HostConfigurations.TryGetValue(connectedAddress,out requests);
                 else if(connectedAddress!=0)requests=V1Configurations().Values.ToDictionary(p=>p.Port+1,p=>p.Json);
                 NpCalibrationStore.Show(DialogOwner,"ble:"+address.Text.Trim().ToUpperInvariant(),V2,requests);return Task.CompletedTask;});
-            Add(actions, "Recover interrupted catalog", async () => {
+            recoverCatalog=Add(tools, "Recover interrupted catalog", async () => {
                 var s = await ReadStatus();
                 if (V2 && !NpV2SdControl.CanRecover(s)) throw new IOException(NpV2SdControl.RecoveryRequiresUpgrade(s)?"Firmware does not advertise stored 7.5-kHz catalog recovery. Upgrade before recovery; raw download remains available.":"Firmware does not advertise a recoverable interrupted allocation.");
                 await Send(V2 ? NpV2SdControl.Request(8, NpV2SdControl.NextId(s)) : NpV1BleProtocol.Recover(s, NpSdControl.NextId(s)));
             });
-            Add(actions, "USB streaming", () => SwitchMode(NpV1BleProtocol.DestinationUsbStreaming, 2));
-            usbDownload=Add(actions, "USB download", () => { if (V2) throw new IOException("For NP2, enter USB service, then select Download in Firmware Update."); return SwitchMode(NpV1BleProtocol.DestinationUsbDownload, 2); });
+            usbStreaming=Add(tools, "USB streaming", () => SwitchMode(NpV1BleProtocol.DestinationUsbStreaming, 2));
+            usbDownload=Add(tools, "USB download", () => SwitchMode(NpV1BleProtocol.DestinationUsbDownload, 2));
             Add(maintenanceActions, "Firmware loader", () => SwitchMode(NpV1BleProtocol.DestinationLoader, 1));
             Add(maintenanceActions, "ROM DFU", () => SwitchMode(NpV1BleProtocol.DestinationDfu, 3));
             Add(maintenanceActions,"Bundled firmware files…",()=>{NpFirmwareNotice.OpenFiles();return Task.CompletedTask;});
@@ -171,7 +175,7 @@ namespace USB512_interface
             foreach(var label in new[]{mediaStatus,clockStatus,configurationStatus}) {
                 label.Visible=false;label.TextChanged+=delegate {label.Visible=label.Text.Length!=0;};
             }
-            Controls.Add(log); Controls.Add(statusPanel); Controls.Add(actions); Controls.Add(settings);Controls.Add(BuildBleSessionControls());Controls.Add(top);
+            Controls.Add(log); Controls.Add(statusPanel); Controls.Add(tools); Controls.Add(actions); Controls.Add(settings);Controls.Add(BuildBleSessionControls());Controls.Add(top);
             if(maintenance)Controls.Add(maintenanceActions);
             devices.SelectedIndexChanged += delegate { if(!refreshingPeers)SelectCurrentPeer(); };
             // Use the same native WinRT registration as connection discovery.
@@ -189,11 +193,11 @@ namespace USB512_interface
             WildXTheme.Apply(maintenanceActions);maintenancePeer.ForeColor=maintenanceResult.ForeColor=WildXTheme.Muted;
             foreach(Control control in maintenanceActions.Controls)if(control is Button && (control.Text=="ROM DFU" || control.Text=="Rescue reset"))WildXTheme.Button((Button)control,false,true);
             WildXTheme.Button(connect,true);
-            foreach(Control control in actions.Controls)if(control is Button){
+            foreach(Control control in actions.Controls.Cast<Control>().Concat(tools.Controls.Cast<Control>()))if(control is Button){
                 if(control.Text=="Start recording")WildXTheme.Button((Button)control,true);
                 else if(control.Text=="Stop recording" || control.Text=="ROM DFU" || control==overwriteRecording)WildXTheme.Button((Button)control,false,true);
             }
-            foreach(var row in new[]{connectionActions,options,actions,maintenanceActions,statusPanel})foreach(Control control in row.Controls) {
+            foreach(var row in new[]{connectionActions,options,actions,tools,maintenanceActions,statusPanel})foreach(Control control in row.Controls) {
                 control.Anchor=AnchorStyles.Left;
                 if(control is Button){control.MinimumSize=new Size(0,36);((Button)control).AutoSizeMode=AutoSizeMode.GrowAndShrink;}
                 if(row==options)control.Margin=new Padding(0,0,16,0);
@@ -300,18 +304,27 @@ namespace USB512_interface
                 "\r\nBundled: "+(NpFirmwareCatalog.Bundled.For((uint)recorderVersion)?.Versions??"Unavailable")):"Connect in BLE Mode";
             profiles.Enabled=poll.Enabled=ready;
             foreach(Control control in actions.Controls)control.Enabled=ready;
+            foreach(Control control in tools.Controls)control.Enabled=ready;
+            moreTools.Enabled=true;
             stopRecording.Enabled=!hostBusy && !stopping && !stopRequested && pendingStop==null &&
                 (linked && recorderVersion!=0 || HasHostRecording());
+            UpdateRecordingActions(ready);
+        }
+        void UpdateRecordingActions(bool ready)
+        {
             recordingSettings.Enabled=ready && pendingStop==null && (V2?NpV2SdControl.CanConfigure(current):NpV1BleProtocol.CanManageStorage(current));
             usbDownload.Visible=recorderVersion==1;
+            usbStreaming.Enabled=usbDownload.Enabled=ready && (V2?NpV2SdControl.CanSwitchMode(current):NpV1BleProtocol.CanConfigure(current) && (current.Flags&NpV1BleProtocol.Modes)!=0);
+            syncTime.Enabled=ready && current!=null && current.Fault==0 && (V2?NpV2SdControl.CanConfigure(current):NpV1BleProtocol.CanConfigure(current) && (ModernBleRtc || (current.Flags&NpV1BleProtocol.Clock)!=0));
+            recoverCatalog.Enabled=ready && (V2?NpV2SdControl.CanRecover(current):NpV1BleProtocol.CanConfigure(current) && current.Capacity>8192);
             bool devicePreview=V2?NpV2SdControl.CanPreview(current):NpV1BlePreviewForm.CanPreview(current);
             previewButton.Visible=recorderVersion!=0;previewButton.Enabled=ready && CanPreviewHost(devicePreview,PreviewClosedLoop);
             previewAvailability.Text=PreviewBlockedReason(PreviewClosedLoop);
-            previewAvailability.Visible=linked && recorderVersion!=0 && previewAvailability.Text.Length!=0;
-            recordingsButton.Enabled=ready;
+            previewAvailability.Visible=connection.Connected && recorderVersion!=0 && previewAvailability.Text.Length!=0;
+            recordingsButton.Enabled=ready && (V2?NpV2SdControl.CanPrepareStorage(current) || NpV2BleCatalog.CanRead(current) || current!=null && current.State==4:NpV1BleProtocol.CanManageStorage(current));
             // Manual V2 START is a request, not a cached host admission decision.
             // Firmware owns storage/profile acceptance and returns its rejection.
-            startRecording.Enabled=ready && pendingStop==null && (V2 || NpV1BleProtocol.CanManualStart(current));
+            startRecording.Enabled=ready && pendingStop==null && (V2?current==null || !current.Busy && current.State!=2 && current.State!=3 && current.State!=4:NpV1BleProtocol.CanManualStart(current));
             UpdateOverwriteControl(ready);
             UpdateMediaControls();
         }

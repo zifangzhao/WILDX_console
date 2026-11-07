@@ -144,6 +144,9 @@ namespace USB512_interface {
             settings.Context("hardware_rtc_calibration",NpRecordingSettings.Fields(
                 "transport",transport,"uid",uid,"connection_epoch",epoch==0?null:(object)epoch,"supported_v2",supported,
                 "host_observation_begin_utc",begin==DateTime.MinValue?null:begin.ToString("O"),"host_qpc_begin",qpc,"host_qpc_hz",Stopwatch.Frequency,
+                "pc_clock",attempt==null?null:attempt.PcClock,
+                "pc_anchor_uncertainty_us",attempt==null||attempt.PcClock==null?null:(object)attempt.PcAnchorUncertaintyUs,
+                "pc_clock_observations",attempt==null?null:attempt.PcObservations,
                 "commit_attempted",attempt!=null&&attempt.CommitAttempted,"historical_readback_confirmed",attempt!=null&&attempt.Confirmed,
                 "setting_generation",attempt==null||attempt.Receipt==null?null:(object)attempt.Receipt.Generation,
                 "declared_pc_calibration_uncertainty_us",attempt==null?null:(object)attempt.PcUncertaintyUs,

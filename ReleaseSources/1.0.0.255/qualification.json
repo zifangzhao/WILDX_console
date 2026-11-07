@@ -1,0 +1,51 @@
+{
+  "status": "PASSED_SOFTWARE_AND_RENDER_SCOPE",
+  "version": "1.0.0.255",
+  "exe_sha256": "82F8778A6A3225059EA1BF5C6253EDE637C08BCB41E7D8637A677FFCC7891573",
+  "sdk_sha256": "EBC98EEB84FDE42DEE06B713F1F6246B30B3527732075D9F84C6DF57BCA69EFB",
+  "source_inputs": 209,
+  "source_stable": true,
+  "additional_v1_storage_callback_checks": 25,
+  "failed_candidates": {
+    "251": "Existing resize cutoff discovered after functional checks",
+    "252": "Isolated build context omitted generated Windows BLE metadata imports; no EXE",
+    "253": "Leaf remeasurement did not invalidate cached table sizes",
+    "254": "Leaf rows corrected; ancestor table retained insufficient height"
+  },
+  "standalone_fixture_limit": "Older source-only BLE catalog script has incomplete dependency wiring. Actual delivered-assembly BLE/catalog checks pass.",
+  "hardware_tests": false,
+  "new_recording_profile_qualification": false,
+  "actual_assembly_regression": {
+    "exit_code": 0,
+    "ui_capabilities_and_disclosure": 47,
+    "ble_workflow_framing_catalog_preview": 4541,
+    "shared_firmware_window": 24,
+    "firmware_bundle_fake_programmer": 130640,
+    "probe_metadata_legacy_lifecycle_and_layout": 129,
+    "total": 135381
+  },
+  "layout": {
+    "layout_assertions": 129,
+    "render_images": 24,
+    "page_cases": [
+      "USB",
+      "BLE",
+      "Data Download",
+      "Advanced",
+      "Firmware V1",
+      "Firmware V2"
+    ],
+    "client_sizes": [
+      "1044x800",
+      "1420x920"
+    ],
+    "scale_cases": [
+      "native100",
+      "font+geometry125simulation"
+    ],
+    "outside_parent_visible_button_checkbox_label_count": 0,
+    "no_load_shown_discovery_network_device_actions": true
+  },
+  "prior_firmware_qualification": "../1.0.0.248-fw1/qualification.json",
+  "development_receipt_sha256": "0635BC40C174F8D31693AFC84438CD35784D37D7D8D276E7CF0E69145A2B75C8"
+}

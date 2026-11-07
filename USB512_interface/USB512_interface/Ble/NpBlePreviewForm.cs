@@ -61,6 +61,8 @@ namespace USB512_interface
         readonly NumericUpDown probe=new NumericUpDown{Minimum=1,Maximum=2,Value=1,Width=55};
         readonly NumericUpDown channel=new NumericUpDown{Minimum=0,Maximum=383,Width=65};
         readonly CheckBox enabled=new CheckBox{Text="Preview",AutoSize=true,Checked=true};
+        readonly CheckBox spectrumEnabled=new CheckBox{Text="Spectrum",AutoSize=true,Checked=false};
+        readonly NpSpectrumPanel spectrum=new NpSpectrumPanel{Dock=DockStyle.Bottom,Height=190,Visible=false};
         readonly NumericUpDown windowSeconds=new NumericUpDown{Minimum=0.1M,Maximum=MaxWindowSeconds,DecimalPlaces=1,Increment=0.1M,Value=4,Width=65,AccessibleName="BLE preview display window in seconds"};
         readonly NumericUpDown gainBox=new NumericUpDown{Minimum=0.1M,Maximum=100,DecimalPlaces=1,Increment=0.1M,Value=1,Width=65,AccessibleName="Preview display gain",AccessibleDescription="Display only; does not change probe gain or saved data."};
         readonly NpHighPassControl highPass=new NpHighPassControl();
@@ -96,8 +98,9 @@ namespace USB512_interface
             highPass.Changed+=delegate{plot.SetHighPass(highPass.CutoffHz);};
             windowSeconds.ValueChanged+=delegate{plot.SetWindowSeconds((double)windowSeconds.Value);};
             gainBox.ValueChanged+=delegate{plot.SetGain((double)gainBox.Value);};
-            controls.Controls.AddRange(new Control[]{new Label{Text="Probe",AutoSize=true},probe,new Label{Text="Channel",AutoSize=true},channel,enabled,new Label{Text="Window (s)",AutoSize=true},windowSeconds,new Label{Text="Gain (×)",AutoSize=true},gainBox,highPass,info});
-            Controls.Add(plot);InitializeMulti(controls);Controls.Add(controls);Controls.Add(recordingInfo);WildXTheme.Apply(this);info.ForeColor=recordingInfo.ForeColor=WildXTheme.Muted;
+            controls.Controls.AddRange(new Control[]{new Label{Text="Probe",AutoSize=true},probe,new Label{Text="Channel",AutoSize=true},channel,enabled,new Label{Text="Window (s)",AutoSize=true},windowSeconds,new Label{Text="Gain (×)",AutoSize=true},gainBox,highPass,spectrumEnabled,info});
+            Controls.Add(plot);InitializeMulti(controls);Controls.Add(spectrum);Controls.Add(controls);Controls.Add(recordingInfo);WildXTheme.Apply(this);info.ForeColor=recordingInfo.ForeColor=WildXTheme.Muted;
+            spectrumEnabled.CheckedChanged+=delegate{plot.Spectrum=spectrumEnabled.Checked?spectrum:null;spectrum.Visible=spectrumEnabled.Checked;plot.ConfigureSpectrum();spectrum.Clear();};
             probe.ValueChanged+=delegate{RetirePreview();};channel.ValueChanged+=delegate{RetirePreview();};
             enabled.CheckedChanged+=delegate{RetirePreview();};
             timer.Tick+=async delegate{await Tick();};Shown+=delegate{timer.Start();};
@@ -108,7 +111,7 @@ namespace USB512_interface
                 NpV2SdControl.CanPreview(s) && (s.Mask!=1 || probe.Value==1) && (rate==0 || s.Hz==rate);
         }
         void ResetDisplayRate(){previewHz=0;plot.SetSampleRate(0);highPass.SampleRate=0;}
-        void DropStream(){var old=stream;stream=null;session=hz=previewHz=0;previousEnd=0;if(old!=null)old.Dispose();}
+        void DropStream(){var old=stream;stream=null;session=hz=previewHz=0;previousEnd=0;spectrum.Clear();if(old!=null)old.Dispose();}
         void RetirePreview(){
             selectionGeneration++;RetireMulti();
             calibrationPressureRetries=0;calibrationPressureRetry.Reset();calibrationStart=calibrationCommand=calibrationMask=0;
@@ -205,6 +208,7 @@ namespace USB512_interface
                     plot.Clear((int)activeChannel);gaps=skipped=0;packets=0;
                     var profile=factoryCalibration==null?null:factoryCalibration.Get((int)activeProbe);
                     plot.CorrectSample=profile==null?null:(Func<int,short,short>)((ch,value)=>profile.Correct(value,ch));
+                    plot.SetSpectrumTitle("P"+activeProbe+" · Ch "+activeChannel+" · "+(profile==null?"nominal":"calibrated")+" subsampled preview · aliasing possible");
                     uint kind=legacyPreview?2U:5U;
                     request=Next();stream=new NpBlePreviewStream(connection,request,activeProbe,activeChannel,session,hz,kind);
                     bool sent=await connection.TryWritePreview(NpV2PreviewBurst.Request(request,kind,activeProbe,activeChannel,(uint)phase,session),epoch,token);
@@ -267,6 +271,8 @@ namespace USB512_interface
             readonly NpDisplayHighPass highPass=new NpDisplayHighPass(1);
             readonly short[] displayRow=new short[1];
             internal Func<int,short,short> CorrectSample;
+            internal NpSpectrumPanel Spectrum;
+            string spectrumTitle;
             int count,write,selectedChannel;internal double Units=1,LeadSeconds;internal string TraceLabel;uint sampleHz;ulong stride,playbackOrigin;long playbackStarted;double windowSeconds=4,gain=1;
             const double ReferenceCounts=256; // Match the USB NP2 display at 1×.
             internal Plot(){DoubleBuffered=true;BackColor=WildXTheme.Dark;ForeColor=Color.LightGreen;}
@@ -276,9 +282,11 @@ namespace USB512_interface
                 if(Double.IsNaN(seconds) || Double.IsInfinity(seconds) || seconds<0.1 || seconds>MaxWindowSeconds)throw new ArgumentOutOfRangeException("seconds");
                 windowSeconds=seconds;Invalidate(); // View only; retain history and the BLE lease.
             }
-            internal void SetSampleRate(uint rate){sampleHz=rate;Clear(selectedChannel);}
+            internal void ConfigureSpectrum(){if(Spectrum!=null){if(sampleHz!=0)Spectrum.Configure(sampleHz,spectrumTitle??("Ch "+selectedChannel+" · preview"));else Spectrum.Clear();}}
+            internal void SetSpectrumTitle(string title){spectrumTitle=title;ConfigureSpectrum();}
+            internal void SetSampleRate(uint rate){sampleHz=rate;Clear(selectedChannel);ConfigureSpectrum();}
             internal void SetHighPass(double cutoff){if(sampleHz!=0)highPass.Configure(sampleHz,cutoff);Clear(selectedChannel);}
-            internal void Clear(int channel){count=write=0;selectedChannel=channel;highPass.Reset();Invalidate();}
+            internal void Clear(int channel){count=write=0;selectedChannel=channel;highPass.Reset();if(Spectrum!=null)Spectrum.Clear();Invalidate();}
             internal void Append(ushort[,] data,ulong first,ulong step,ulong valid)
             {
                 // One received burst supplies the display's initial lead. Pace its
@@ -289,6 +297,7 @@ namespace USB512_interface
                     short value=NpV2SampleDecoder.NominalCount(data[i,data.GetLength(1)==1?0:selectedChannel/128]);
                     displayRow[0]=CorrectSample==null?value:CorrectSample(selectedChannel,value);
                     highPass.Apply(displayRow,0,displayRow,0,checked((long)(ticks[write]/step)));
+                    if(Spectrum!=null)Spectrum.Append(displayRow[0]/Units,ticks[write],step);
                     values[write]=displayRow[0];write=(write+1)%Capacity;if(count<Capacity)count++;
                 }Invalidate();
             }
@@ -299,6 +308,7 @@ namespace USB512_interface
                     ticks[write]=frame.FirstTick+frame.WordOffsets[selected]+(ulong)row*stride;
                     displayRow[0]=frame.Samples[row,selected];
                     highPass.Apply(displayRow,0,displayRow,0,checked((long)(ticks[write]/stride)));
+                    if(Spectrum!=null)Spectrum.Append(displayRow[0]/Units,ticks[write],stride);
                     values[write]=displayRow[0];write=(write+1)%Capacity;if(count<Capacity)count++;
                 }
             }

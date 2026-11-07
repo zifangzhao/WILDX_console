@@ -56,6 +56,11 @@ namespace USB512_interface
             foreach(int height in heights)stack.RowStyles.Add(height==0?new RowStyle(SizeType.Percent,100):new RowStyle(SizeType.Absolute,height));
             return stack;
         }
+        static void LayoutWorkspaceTree(Control root)
+        {
+            root.PerformLayout();
+            foreach(Control child in root.Controls)if(child.HasChildren)LayoutWorkspaceTree(child);
+        }
         static WildXCard Card(string title,string description,Control content,bool compact=false)
         {
             var card=new WildXCard { Dock=DockStyle.Fill };
@@ -222,6 +227,28 @@ namespace USB512_interface
                     online.Height=Math.Max(upperHeight+(int)Math.Ceiling(224*scale),usbPage.ClientSize.Height-usbPage.Padding.Vertical);
                 } finally {arrangingActivity=false;}
             };
+            // FlowLayout finishes wrapping after the parent SizeChanged event.
+            // Measure again once the child rows have their final width.
+            bool activityLayoutPending=false;
+            Action finishActivityLayout=delegate {
+                if(activityLayoutPending || !IsHandleCreated || IsDisposed)return;
+                activityLayoutPending=true;
+                BeginInvoke((Action)delegate {
+                    try {
+                        if(IsDisposed)return;
+                        // Settle widths first, then measure wrapped rows at those
+                        // widths. Parent tables cache their allocated row sizes.
+                        for(int pass=0;pass<2;pass++) {
+                            arrangeActivity();
+                            arrangingActivity=true;
+                            try {LayoutWorkspaceTree(online);}
+                            finally {arrangingActivity=false;}
+                        }
+                    } finally {activityLayoutPending=false;}
+                });
+            };
+            foreach(var row in new[]{captureActions,activityActions,usbQualityTestButton.Parent,health.Controls[0]})
+                row.Layout+=delegate {finishActivityLayout();};
             lblRecInfo.TextChanged+=delegate {arrangeActivity();};llblSavefile.TextChanged+=delegate {arrangeActivity();};
             recordingSummary.TextChanged+=delegate {arrangeActivity();};recordingSummary.FontChanged+=delegate {arrangeActivity();};
             usbHealthSummary.TextChanged+=delegate {arrangeActivity();};usbHealthSummary.FontChanged+=delegate {arrangeActivity();};
@@ -327,6 +354,7 @@ namespace USB512_interface
             tools.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));tools.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));
             tools.RowStyles.Add(new RowStyle(SizeType.Absolute,320));tools.RowStyles.Add(new RowStyle(SizeType.Percent,100));advancedPage.Controls.Add(tools);advancedPage.AutoScroll=true;
             var firmware=Stack(88,96,0);
+            firmware.RowStyles[1].SizeType=SizeType.AutoSize;
             advancedTarget=new Label {Dock=DockStyle.Fill,AutoEllipsis=true,ForeColor=WildXTheme.Muted};firmware.Controls.Add(advancedTarget,0,0);
             diagnosticsButton=new Button {Text="Diagnostics & self-test…",AutoSize=true};
             diagnosticsButton.Click+=delegate {
@@ -348,7 +376,7 @@ namespace USB512_interface
             var openStorage=new Button {Text="Open Data Download",AutoSize=true};openStorage.Click+=delegate {workspaceTabs.SelectedTab=downloadPage;};
             storage.Controls.Add(ActionRow(openStorage),0,1);
             storage.Controls.Add(new Label {Dock=DockStyle.Fill,ForeColor=WildXTheme.Muted,
-                Text="Format the logger card in BLE Mode → Recordings. For a removable SD card reader, use Data Download to delete or format.\r\n\r\nUSB download is read-only. Formatting requires confirmation."},0,2);
+                Text="Use Data Download to list, recover, delete or format recordings. Card actions depend on the selected device and firmware. Delete and format always require confirmation."},0,2);
             tools.Controls.Add(Card("Storage maintenance",null,storage),1,0);
             var bleMaintenance=Card("BLE firmware & recovery",null,bleWorkspace.MaintenanceControls);
             tools.Controls.Add(bleMaintenance,0,1);tools.SetColumnSpan(bleMaintenance,2);
@@ -387,7 +415,8 @@ namespace USB512_interface
             if(bleWorkspace!=null)bleWorkspace.HostGpioLogging.Enabled=gpioEditable;
             if(bleWorkspace!=null)bleWorkspace.SetHostBusy(usbBusy || DownloadBusy);
             if(downloadWorkspace!=null)downloadWorkspace.SetUsbBlocked(usbBusy || BleInUse);
-            if(selectedDeviceKind==DeviceKind.XeNp)btnPreview.Enabled=NpControlsAvailable;
+            btnPreview.Enabled=selectedDeviceKind==DeviceKind.XeNp && NpControlsAvailable;
+            if(String.IsNullOrWhiteSpace(devicePath))btnScope.Enabled=false;
             if(diagnosticsButton!=null)diagnosticsButton.Enabled=NpControlsAvailable;
             foreach(var button in usbModeButtons)if(button!=null)button.Enabled=NpControlsAvailable;
             if(usbQualityTestButton!=null)usbQualityTestButton.Enabled=usbQualityRunning || CanTestUsb;

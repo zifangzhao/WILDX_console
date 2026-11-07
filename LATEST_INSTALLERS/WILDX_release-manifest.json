@@ -1,23 +1,21 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.0.248",
-  "releaseId": "WILDX_1.0.0.248_FW1_V2_IDLE_POWER",
+  "version": "1.0.0.255",
+  "releaseId": "WILDX_1.0.0.255_GUI",
   "baselineVersion": "1.0.0.248",
   "installer": {
-    "file": "WILDX_console-Setup-1.0.0.248-fw1.exe",
-    "sha256": "022C411A0C2B217E6B982224BEA3D68C9051719049F3E3F7D4444480054804FD",
-    "bytes": 9442925
+    "file": "WILDX_console-Setup-1.0.0.255.exe",
+    "sha256": "EADBE4B2E23D97C89BC210A8A38C0338DD2195582A0A7EB3C7C2F9B9C4E3A895",
+    "bytes": 9456387
   },
-  "guiSha256": "364BE7FF77B45C4B959FB72FE9CB657E8F04CEDBCF4C21E3F8F2AC22890DAF30",
+  "guiSha256": "82F8778A6A3225059EA1BF5C6253EDE637C08BCB41E7D8637A677FFCC7891573",
   "sdkSha256": "EBC98EEB84FDE42DEE06B713F1F6246B30B3527732075D9F84C6DF57BCA69EFB",
   "catalogSha256": "58BC369FEDB6FE16655FA09D53745EFBDB1C6DE2260329F3ABC2FF0D08B4F7BF",
-  "sourceArchiveSha256": "9AB153A7C89F7DA2BD02339173DA49FB91373698DD897D7080922BFAF89975F2",
-  "sourceGitBaseline": "6a4553f52cb4569a1e7da3bc45c719e17ff36936",
-  "sourcePublicationCommit": "6a4553f52cb4569a1e7da3bc45c719e17ff36936",
-  "sourcePublicationCommitRole": "Parent publication plus unchanged248 compiled-source archive; firmware-only bundle delta has separate frozen evidence.",
+  "sourceArchiveSha256": "EB896A5306898E6F7FB500E9EFDCB883E0708CBE7A17D02B85CB26B609E0BEC0",
+  "sourceGitBaseline": "160422bcbe15095b945c331fdc764873dde58f47",
   "sourceIdentityRole": "Exact compiled host inputs archived; unchanged SDK inputs reused from235",
-  "sourceProvenance": "../ReleaseSources/1.0.0.248/host-source-archive/source-manifest.json",
-  "validation": "../ReleaseSources/1.0.0.248-fw1/qualification.json",
+  "sourceProvenance": "../ReleaseSources/1.0.0.255/host-source-archive/source-manifest.json",
+  "validation": "../ReleaseSources/1.0.0.255/qualification.json",
   "sdkSourceProvenance": "../ReleaseSources/1.0.0.235/sdk-source-archive/source-manifest.json",
   "firmware": [
     {
@@ -407,8 +405,8 @@
   "payload": [
     {
       "path": "Correct-RecordingTime.ps1",
-      "bytes": 9172,
-      "sha256": "B2FC559668F9B9A5663CE022BEF560519D46B1141663C4FD3ACD7DA821B2177B"
+      "bytes": 11575,
+      "sha256": "8A9FA4D441240B1F0070C06250CCFB6D2B64A913C8EB74D37BCD69C05A92BD57"
     },
     {
       "path": "Firmware/V1/V1_APP4A677F83.hex",
@@ -557,8 +555,8 @@
     },
     {
       "path": "WILDX_console.exe",
-      "bytes": 2893824,
-      "sha256": "364BE7FF77B45C4B959FB72FE9CB657E8F04CEDBCF4C21E3F8F2AC22890DAF30"
+      "bytes": 2923008,
+      "sha256": "82F8778A6A3225059EA1BF5C6253EDE637C08BCB41E7D8637A677FFCC7891573"
     },
     {
       "path": "WILDX_console.exe.config",
@@ -651,8 +649,8 @@
       "sha256": "B757D7D3B938FE1680F717F983BAC476F1D032CD08026547AFF5952905297ADA"
     }
   ],
-  "packageId": "1.0.0.248-fw1",
-  "runtimeVersion": "1.0.0.248",
-  "runtimeRebuilt": false,
-  "packageScope": "Installer-only firmware payload refresh. Runtime248/SDK/V1/V1Camera unchanged; local249 is not included. Bounded V2 idle-power and SD evidence, with explicit reuse of unchanged parent modes."
+  "packageId": "1.0.0.255",
+  "runtimeVersion": "1.0.0.255",
+  "runtimeRebuilt": true,
+  "packageScope": "Simpler V1/V2 workflows, responsive layouts, spectrum preview and host clock correction. Firmware and SDK qualification reused from the preceding bundle."
 }

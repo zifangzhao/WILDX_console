@@ -16,7 +16,7 @@ $taskMath=$taskOld.Substring($taskAt,$taskEnd-$taskAt);$taskMagic=[regex]::Match
 $taskControl=[IO.File]::ReadAllText("$taskUi/Ble/NpSdControl.cs");$taskAt=$taskControl.IndexOf('  internal static uint Crc(');$taskEnd=$taskControl.IndexOf('  static void Put(',$taskAt)
 if($taskAt -lt 0 -or $taskEnd -le $taskAt -or !$taskMagic){throw 'Actual legacy CRC/constants missing'}
 $taskExtract=Join-Path $taskOut 'LegacyClockMath.cs';[IO.File]::WriteAllText($taskExtract,'using System;using System.IO; namespace CE32_console { internal static class NpSdControl {'+$taskControl.Substring($taskAt,$taskEnd-$taskAt)+'} internal static class NpV2OnlineClock {'+$taskMagic+$taskRequest+$taskMath+'}}')
-$taskSources=@("$taskUi/Ble/NpHardwareRtcClock.cs",$taskExtract,"$taskUi/NpFirstSyncWire.cs","$PSScriptRoot/Tests/NpHardwareRtcClockTests.cs")
+$taskSources=@("$taskUi/Ble/NpHardwareRtcClock.cs","$taskUi/NpHostClock.cs",$taskExtract,"$taskUi/NpFirstSyncWire.cs","$PSScriptRoot/Tests/NpHardwareRtcClockTests.cs")
 & 'C:/Program Files (x86)/Microsoft Visual Studio/2019/Community/MSBuild/Current/Bin/Roslyn/csc.exe' /nologo /langversion:7.3 /warnaserror /nowarn:0649 /r:System.Core.dll "/out:$taskExe" @taskSources
 if($LASTEXITCODE){throw 'Hardware RTC v2 fixture compile failed'}
 & $taskExe | Tee-Object -FilePath "$taskOut/result.txt"

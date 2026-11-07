@@ -30,6 +30,8 @@ namespace USB512_interface
         readonly Button bundledApp=new Button{Text="Update bundled firmware…",AutoSize=true};
         readonly Button firmwareFiles=new Button{Text="Bundled firmware files…",AutoSize=true};
         readonly Button exitRecovery=new Button{Text="Exit update / recovery…",AutoSize=true};
+        readonly Button moreTools=new Button{Text="More tools…",AutoSize=true};
+        readonly FlowLayoutPanel firmwareTools=new FlowLayoutPanel{AutoSize=true,Dock=DockStyle.Fill,WrapContents=true,Visible=false};
         readonly Button[] modeButtons=new Button[1];
         readonly System.Windows.Forms.Timer timer=new System.Windows.Forms.Timer{Interval=100};
         readonly object progressLock=new object();
@@ -37,7 +39,7 @@ namespace USB512_interface
         protected NpFirmwareIdentity firmwareIdentity;
         string selectedUid,pendingText;
         int pendingPercent;
-        bool working;
+        bool working,toolsExpanded;
         ushort updateReturnMode;
         string programmerPath=NpFirmwareFlash.DefaultCli();
 
@@ -52,9 +54,9 @@ namespace USB512_interface
             try{cameraTarget=ReadCameraTarget();}catch(Exception error){cameraTargetError=error.Message;}
             SetFirmwareTargets();
             bundledPart.Items.AddRange(new object[]{"APP only","Full bundle: APP + USB + boot"});bundledPart.SelectedIndex=0;
-            var layout=new TableLayoutPanel{Dock=DockStyle.Fill,Padding=new Padding(12),ColumnCount=1,RowCount=7};
+            var layout=new TableLayoutPanel{Dock=DockStyle.Fill,Padding=new Padding(12),ColumnCount=1,RowCount=8};
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
-            for(int i=0;i<7;i++)layout.RowStyles.Add(new RowStyle(i==6?SizeType.Percent:SizeType.AutoSize,i==6?100:0));
+            for(int i=0;i<8;i++)layout.RowStyles.Add(new RowStyle(i==7?SizeType.Percent:SizeType.AutoSize,i==7?100:0));
             var top=new TableLayoutPanel{Dock=DockStyle.Fill,AutoSize=true,ColumnCount=3};
             top.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));top.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));top.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             top.Controls.Add(devices,0,0);top.Controls.Add(refresh,1,0);top.Controls.Add(inspect,2,0);
@@ -67,10 +69,12 @@ namespace USB512_interface
             string[] names={"Recovery"};ushort[] modes={4};
             for(int i=0;i<modes.Length;i++){
                 ushort mode=modes[i];string name=names[i];var button=new Button{Text=name,AutoSize=true};
-                modeButtons[i]=button;actions.Controls.Add(button);button.Click+=async delegate{await SwitchMode(mode,name);};
+                modeButtons[i]=button;firmwareTools.Controls.Add(button);button.Click+=async delegate{await SwitchMode(mode,name);};
             }
-            actions.Controls.Add(bundledPart);actions.Controls.Add(bundledApp);actions.Controls.Add(update);actions.Controls.Add(flash);actions.Controls.Add(firmwareFiles);actions.Controls.Add(abortUpdate);actions.Controls.Add(exitRecovery);actions.Controls.Add(romDfu);actions.Controls.Add(locateCli);layout.Controls.Add(actions,0,3);
-            layout.Controls.Add(progressText,0,4);layout.Controls.Add(progress,0,5);layout.Controls.Add(log,0,6);Controls.Add(layout);
+            actions.Controls.Add(bundledPart);actions.Controls.Add(bundledApp);actions.Controls.Add(exitRecovery);actions.Controls.Add(moreTools);layout.Controls.Add(actions,0,3);
+            firmwareTools.Controls.AddRange(new Control[]{update,flash,firmwareFiles,abortUpdate,romDfu,locateCli});layout.Controls.Add(firmwareTools,0,4);
+            layout.Controls.Add(progressText,0,5);layout.Controls.Add(progress,0,6);layout.Controls.Add(log,0,7);Controls.Add(layout);
+            moreTools.Click+=delegate{toolsExpanded=!toolsExpanded;firmwareTools.Visible=toolsExpanded;moreTools.Text=toolsExpanded?"Fewer tools":"More tools…";};
             refresh.Click+=delegate{Discover();};inspect.Click+=async delegate{await InspectStatus();};
             devices.SelectedIndexChanged+=delegate{SelectDevice();};
             firmwareTarget.SelectedIndexChanged+=delegate{status.Text=(deviceStatus==null?"Read status before updating or changing mode on this device.":deviceStatus.Description)+FirmwareVersions();UpdateControls();};
@@ -127,6 +131,7 @@ namespace USB512_interface
         }
         void UpdateControls()
         {
+            moreTools.Enabled=!working;flash.Visible=abortUpdate.Visible=!IsV2;
             firmwareTarget.Enabled=bundledPart.Enabled=devices.Enabled=refresh.Enabled=!working;inspect.Enabled=!working && devices.SelectedItem!=null;
             if(IsV2){UpdateV2Controls();return;}
             bool manage=!working && deviceStatus!=null && deviceStatus.Split && deviceStatus.Busy==0 && deviceStatus.PendingMode==0;

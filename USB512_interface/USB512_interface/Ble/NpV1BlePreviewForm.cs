@@ -28,6 +28,8 @@ namespace USB512_interface
         readonly NumericUpDown[] extraChannels={new NumericUpDown{Maximum=383,Value=1,Width=65},new NumericUpDown{Maximum=383,Value=2,Width=65},new NumericUpDown{Maximum=383,Value=3,Width=65}};
         readonly Label band=new Label{Text="LFP",AutoSize=true};
         readonly CheckBox enabled=new CheckBox{Text="Preview",AutoSize=true,Checked=true};
+        readonly CheckBox spectrumEnabled=new CheckBox{Text="Spectrum",AutoSize=true};
+        readonly NpSpectrumPanel spectrum=new NpSpectrumPanel{Dock=DockStyle.Bottom,Height=190,Visible=false};
         readonly NumericUpDown windowSeconds=new NumericUpDown{Minimum=0.1M,Maximum=MaxWindowSeconds,DecimalPlaces=1,Increment=0.1M,Value=4,Width=65,AccessibleName="BLE preview display window in seconds"};
         readonly NumericUpDown gainBox=new NumericUpDown{Minimum=0.1M,Maximum=100,DecimalPlaces=1,Increment=0.1M,Value=1,Width=65,AccessibleName="Preview display gain",AccessibleDescription="Display only; does not change probe gain or saved data."};
         readonly Label info=new Label{AutoSize=true,MaximumSize=new Size(800,0)};
@@ -56,6 +58,7 @@ namespace USB512_interface
         {
             connection=source;epoch=source.Epoch;status=readStatus;controlsBusy=ownerBusy;calibration=corrections==null?null:corrections.Copy();
             plots=new[]{plot,new Plot{Dock=DockStyle.Fill},new Plot{Dock=DockStyle.Fill},new Plot{Dock=DockStyle.Fill}};
+            plot.Spectrum=spectrum;
             for(int i=0;i<plots.Length;i++){plots[i].Margin=Padding.Empty;traces.RowStyles.Add(new RowStyle(SizeType.Absolute,0));traces.Controls.Add(plots[i],0,i);}
             Text="WILD-X — V1 BLE Preview";Icon=NpPreviewTheme.ApplicationIcon;ClientSize=new Size(850,550);MinimumSize=new Size(700,450);StartPosition=FormStartPosition.CenterParent;
 
@@ -63,9 +66,10 @@ namespace USB512_interface
             // Start with one LFP channel; additional traces are optional BLE traffic.
             if(active!=null)for(int port=1;port<=3;port++)if((active.Mask&(1U<<(port-1)))!=0){probe.Value=port;break;}
             var controls=new FlowLayoutPanel{Dock=DockStyle.Top,AutoSize=true,Padding=new Padding(10)};
-            controls.Controls.AddRange(new Control[]{new Label{Text="Probe",AutoSize=true},probe,new Label{Text="Traces",AutoSize=true},traceCount,new Label{Text="Channels",AutoSize=true},channel,extraChannels[0],extraChannels[1],extraChannels[2],band,enabled,new Label{Text="Window (s)",AutoSize=true},windowSeconds,new Label{Text="Gain (×)",AutoSize=true},gainBox,info});
+            controls.Controls.AddRange(new Control[]{new Label{Text="Probe",AutoSize=true},probe,new Label{Text="Traces",AutoSize=true},traceCount,new Label{Text="Channels",AutoSize=true},channel,extraChannels[0],extraChannels[1],extraChannels[2],band,enabled,spectrumEnabled,new Label{Text="Window (s)",AutoSize=true},windowSeconds,new Label{Text="Gain (×)",AutoSize=true},gainBox,info});
             controls.SetFlowBreak(enabled,true);
-            Controls.Add(traces);Controls.Add(controls);Controls.Add(recordingInfo);WildXTheme.Apply(this);info.ForeColor=recordingInfo.ForeColor=WildXTheme.Muted;
+            Controls.Add(traces);Controls.Add(spectrum);Controls.Add(controls);Controls.Add(recordingInfo);WildXTheme.Apply(this);info.ForeColor=recordingInfo.ForeColor=WildXTheme.Muted;
+            spectrumEnabled.CheckedChanged+=delegate{spectrum.Visible=spectrumEnabled.Checked;spectrum.Clear();};
             probe.ValueChanged+=delegate{SelectionChanged();};channel.ValueChanged+=delegate{SelectionChanged();};
             traceCount.ValueChanged+=delegate{UpdateChannelControls();SelectionChanged();};
             for(int i=0;i<extraChannels.Length;i++){extraChannels[i].AccessibleName="Preview channel "+(i+2);extraChannels[i].ValueChanged+=delegate{SelectionChanged();};}
@@ -77,7 +81,7 @@ namespace USB512_interface
         }
         void SelectionChanged(){retryPending=false;selectionVersion++;ClearPlots(0);SetPlotChannels(SelectedChannels());info.Text=enabled.Checked?"Switching preview…":"Paused";}
         void ClearPlots(double rate){foreach(var trace in plots)trace.Clear(rate);}
-        void SetPlotChannels(uint[] channels){for(int i=0;i<plots.Length;i++){bool visible=i<channels.Length;plots[i].Visible=visible;traces.RowStyles[i].SizeType=visible?SizeType.Percent:SizeType.Absolute;traces.RowStyles[i].Height=visible?100F/channels.Length:0;plots[i].ChannelLabel=visible?"Ch "+channels[i]+" · ":String.Empty;}}
+        void SetPlotChannels(uint[] channels){for(int i=0;i<plots.Length;i++){bool visible=i<channels.Length;plots[i].Visible=visible;traces.RowStyles[i].SizeType=visible?SizeType.Percent:SizeType.Absolute;traces.RowStyles[i].Height=visible?100F/channels.Length:0;plots[i].ChannelLabel=visible?"Ch "+channels[i]+" · ":String.Empty;}plot.SpectrumTitle="P"+probe.Value+" · Ch "+channels[0]+" · LFP";}
         bool CompactSupported(){var s=status==null?null:status();return s!=null && (s.Flags&NpV1BleProtocol.CompactPreview)!=0;}
         void UpdateChannelControls(){bool compact=CompactSupported();traceCount.Enabled=compact;for(int i=0;i<extraChannels.Length;i++)extraChannels[i].Visible=compact && i+1<traceCount.Value;}
         uint[] SelectedChannels(){var channels=new uint[CompactSupported()?(int)traceCount.Value:1];channels[0]=(uint)channel.Value;for(int i=1;i<channels.Length;i++)channels[i]=(uint)extraChannels[i-1].Value;return channels;}
@@ -138,6 +142,7 @@ namespace USB512_interface
         }
         async Task StopPreview(bool waitForExpiry=false)
         {
+            spectrum.Clear();
             uint old;lock(gate){old=activeId;activeId=0;pending.Clear();}
             if(old==0 || !HostPreviewAllowed())return; // Do not touch the shared device workspace after CL takes ownership.
             bool sent=false;
@@ -152,6 +157,7 @@ namespace USB512_interface
             try{
                 if(!HostPreviewAllowed()){
                     lock(gate){activeId=0;pending.Clear();}phases.Clear();workspaceUnavailable=false;
+                    spectrum.Clear();
                     info.Text=NpBleForm.PreviewBlockedReason(ClosedLoopState());return;
                 }
                 if(!Current()){workspaceUnavailable=false;phases.Clear();await StopPreview();info.Text=enabled.Checked?"Waiting for an active probe recording…":"Paused";return;}
@@ -221,6 +227,8 @@ namespace USB512_interface
         sealed class Plot : Control
         {
             internal string ChannelLabel=String.Empty;
+            internal NpSpectrumPanel Spectrum;internal string SpectrumTitle;
+            double spectrumRate;string spectrumTitle;
             const int Capacity=625*MaxWindowSeconds;readonly double[] values=new double[Capacity];readonly ulong[] ticks=new ulong[Capacity];
             int count,write;double ticksPerSecond,windowSeconds=4,gain=1;ulong stride;
             ulong displayEnd;bool sharedEnd;
@@ -229,9 +237,13 @@ namespace USB512_interface
             internal void SetGain(double value){if(Double.IsNaN(value)||Double.IsInfinity(value)||value<0.1||value>100)throw new ArgumentOutOfRangeException("value");gain=value;Invalidate();}
             internal float ValueY(double value){return (float)(Height/2.0-value*Math.Max(1,Height-60)*gain/(2*ReferenceCounts));}
             internal void SetWindowSeconds(double seconds){if(Double.IsNaN(seconds) || Double.IsInfinity(seconds) || seconds<0.1 || seconds>MaxWindowSeconds)throw new ArgumentOutOfRangeException("seconds");windowSeconds=seconds;Invalidate();}
-            internal void Clear(double rate){count=write=0;ticksPerSecond=rate;sharedEnd=false;Invalidate();}
+            internal void Clear(double rate){count=write=0;ticksPerSecond=rate;sharedEnd=false;spectrumRate=0;if(Spectrum!=null)Spectrum.Clear();Invalidate();}
             internal void SetTimeEnd(ulong tick){displayEnd=tick;sharedEnd=true;Invalidate();}
-            internal void Append(double[] data,ulong first,ulong step){stride=step;for(int i=0;i<data.Length;i++){values[write]=data[i];ticks[write]=first+(ulong)i*step;write=(write+1)%Capacity;if(count<Capacity)count++;}Invalidate();}
+            internal void Append(double[] data,ulong first,ulong step){
+                stride=step;
+                if(Spectrum!=null && ticksPerSecond>0 && step>0){double rate=ticksPerSecond/step;if(rate!=spectrumRate || SpectrumTitle!=spectrumTitle){Spectrum.Configure(rate,SpectrumTitle);spectrumRate=rate;spectrumTitle=SpectrumTitle;}}
+                for(int i=0;i<data.Length;i++){ulong tick=first+(ulong)i*step;values[write]=data[i];ticks[write]=tick;if(Spectrum!=null)Spectrum.Append(data[i],tick,step);write=(write+1)%Capacity;if(count<Capacity)count++;}Invalidate();
+            }
             protected override void OnPaint(PaintEventArgs e){
                 base.OnPaint(e);
                 e.Graphics.DrawString(ChannelLabel+"Counts ±"+(ReferenceCounts/gain).ToString("0.##")+" · "+gain.ToString("0.#")+"× · "+windowSeconds.ToString("0.0")+" seconds",Font,Brushes.LightGray,10,5);

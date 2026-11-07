@@ -114,6 +114,59 @@ namespace USB512_interface
             }
             throw new InvalidDataException("GPIO continuation link depth exceeds eight sessions.");
         }
+        static Origin ComparisonOrigin(string folder)
+        {
+            try {
+                folder=Path.GetFullPath(folder);
+                Need(Directory.Exists(folder),"Recording folder is unavailable.");
+                for(string p=folder;p!=null;p=Path.GetDirectoryName(p))
+                    Need((File.GetAttributes(p)&FileAttributes.ReparsePoint)==0,"Linked recording folders are not followed.");
+                foreach(string p in Directory.GetFiles(folder))
+                    Need((File.GetAttributes(p)&FileAttributes.ReparsePoint)==0,"Linked recording files are not followed.");
+                string canonicalPath=Path.Combine(folder,NpRecordingUtc.FileName);
+                Need(new FileInfo(canonicalPath).Length<=1048576,"Oversized recording-start metadata.");
+                string initialHash=Hash(canonicalPath);
+                var d=ReadJson(canonicalPath,1048576);
+                Need(Convert.ToString(d["clock_reference"])=="device_hardware_rtc"&&Flag(d,"utc_valid")&&Flag(d,"rtc_local_mapping_qualified"),
+                    "Start comparison requires qualified device-RTC canonical evidence and its sealed PC estimate.");
+                // Epoch discovery is only a selector. Canonical revalidates the
+                // sealed PC sidecar and unchanged final source evidence below.
+                d=ReadJson(Path.Combine(folder,"recording_start_pc_estimate.json"),1048576);
+                object value;string epoch=d.TryGetValue("pc_host_epoch",out value)&&!String.IsNullOrWhiteSpace(Convert.ToString(value))?
+                    Convert.ToString(value):d.ContainsKey("usb_host_epoch")?Convert.ToString(d["usb_host_epoch"]):null;
+                var result=Canonical(folder,epoch);
+                if(result.Valid)Need(result.CanonicalClock=="device_hardware_rtc"&&result.Hash==initialHash&&
+                    Hash(canonicalPath)==result.Hash&&Hash(Path.Combine(folder,result.PcFile))==result.PcHash,
+                    "Recording-start metadata changed while comparing.");
+                return result;
+            }catch(Exception error){return new Origin {Error=error.Message};}
+        }
+        static object DescribeOrigin(string folder,Origin origin)
+        {
+            return new {folder,valid=origin.Valid,error=origin.Error,device_identity=origin.Identity,session_id=origin.Valid?(uint?)origin.Session:null,
+                capture_generation=origin.Valid?(uint?)origin.Generation:null,host_epoch=origin.Epoch,canonical_file=NpRecordingUtc.FileName,canonical_sha256=origin.Hash,
+                canonical_clock_reference=origin.CanonicalClock,pc_origin_file=origin.PcFile,pc_origin_sha256=origin.PcHash,
+                t0_pc_lower_us=origin.Valid?(decimal?)origin.Lower:null,t0_pc_upper_us=origin.Valid?(decimal?)origin.Upper:null};
+        }
+        internal static string CompareStarts(string referenceFolder,string comparedFolder)
+        {
+            var a=ComparisonOrigin(referenceFolder);var b=ComparisonOrigin(comparedFolder);
+            bool comparable=a.Valid&&b.Valid&&!String.IsNullOrWhiteSpace(a.Epoch)&&a.Epoch==b.Epoch;
+            // Conservative subtraction; do not cancel correlated host-anchor
+            // uncertainty or turn an affine-model interval into a hardware claim.
+            decimal? lower=comparable?(decimal?)Decimal.Floor(b.Lower-a.Upper):null;
+            decimal? upper=comparable?(decimal?)Decimal.Ceiling(b.Upper-a.Lower):null;
+            return new JavaScriptSerializer().Serialize(new {schema=1,format="neuropixels.recording_start_comparison",
+                status=comparable?"comparable":"unavailable",reason=comparable?null:!a.Valid?a.Error:!b.Valid?b.Error:"Recordings have different evidenced PC epochs.",
+                reference=DescribeOrigin(referenceFolder,a),compared=DescribeOrigin(comparedFolder,b),host_epoch=comparable?a.Epoch:null,
+                difference="compared T0 minus reference T0",difference_lower_us=lower,difference_upper_us=upper,
+                difference_midpoint_us=comparable?(lower+upper)/2m:null,interval_half_width_us=comparable?(upper-lower)/2m:null,
+                recording_files_changed=false,network_correction_applied=false,global_accuracy_qualified=false,
+                limits=new[]{"Start-difference interval under the existing source-bound PC mapping and its affine-clock assumptions; same PC epoch is necessary, not an accuracy qualification.",
+                    "No recording-wide rate/drift correction, simultaneous-start proof or physical NP/GPIO/camera/IMU conversion-edge comparison.",
+                    "Shared host-anchor uncertainty is retained conservatively; source gaps, clock coverage, extrapolation and terminal unknowns remain those of the input reports.",
+                    "Different application/PC epochs, missing evidence and legacy arrival-only estimates are unavailable; network time remains separate."}});
+        }
         static Origin Canonical(string folder,string epoch)
         {
             var origin=new Origin();string path=Path.Combine(folder,NpRecordingUtc.FileName);

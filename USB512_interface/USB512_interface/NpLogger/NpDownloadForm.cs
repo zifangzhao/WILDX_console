@@ -25,6 +25,7 @@ namespace CE32_console
         private readonly Button format=new Button{Name="quickFormatNpSd",Text="Format card…",AutoSize=true};
         private readonly Button deleteLast=new Button{Name="deleteLastNpRecording",Text="Delete last recording…",AutoSize=true};
         private readonly Button repairCatalog=new Button{Name="repairUsbCatalog",Text="Repair SD catalog…",AutoSize=true};
+        private readonly Button moreTools=new Button{Name="downloadMoreTools",Text="More tools…",AutoSize=true};
         private readonly Label cardHelp=new Label{AutoSize=true,Text="Delete and format require an SD card reader.",Margin=new Padding(8,9,0,0)};
         private readonly CheckBox convertAfterDownload=new CheckBox{Text="MP4 + WAV",Checked=true,AutoSize=true};
         private readonly CheckBox mergeDat=new CheckBox{Name="mergeSdProbeDat",Text="Merge probes into one DAT",AutoSize=true,Checked=true};
@@ -49,22 +50,23 @@ namespace CE32_console
             requestedSourcePath=sourcePath!=null && sourcePath.StartsWith("PhysicalDrive",StringComparison.OrdinalIgnoreCase)?@"\\.\"+sourcePath:sourcePath;
             boundSourcePath=requestedSourcePath;
             Text="WILD-X NP1 / NP2 / media — SD Download";Width=950;Height=500;
-            var actions=new FlowLayoutPanel{Dock=DockStyle.Top,AutoSize=true};actions.Controls.AddRange(new Control[]{refresh,list,recover,save,cancel,play,convert,convertAfterDownload});
-            actions.Controls.Add(mergeDat);actions.Controls.Add(calibrationButton);
+            var actions=new FlowLayoutPanel{Dock=DockStyle.Top,AutoSize=true};actions.Controls.AddRange(new Control[]{refresh,list,save,cancel,moreTools});
+            var options=new FlowLayoutPanel{Dock=DockStyle.Top,AutoSize=true};options.Controls.AddRange(new Control[]{convertAfterDownload,mergeDat,calibrationButton});
             calibrationButton.Click+=(s,e)=>{if(!busy)USB512_interface.NpCalibrationStore.Show(DialogOwner,"offline");};
-            var cardActions=new FlowLayoutPanel{Dock=DockStyle.Top,AutoSize=true};cardActions.Controls.AddRange(new Control[]{deleteLast,format,repairCatalog,cardHelp});
-            Controls.Add(records);Controls.Add(cardActions);Controls.Add(actions);Controls.Add(sources);Controls.Add(progress);Controls.Add(status);
+            var cardActions=new FlowLayoutPanel{Name="downloadTools",Dock=DockStyle.Top,AutoSize=true,Visible=false};cardActions.Controls.AddRange(new Control[]{play,convert,recover,deleteLast,format,repairCatalog,cardHelp});
+            moreTools.Click+=(s,e)=>{cardActions.Visible=!cardActions.Visible;moreTools.Text=cardActions.Visible?"Fewer tools":"More tools…";};
+            Controls.Add(records);Controls.Add(cardActions);Controls.Add(options);Controls.Add(actions);Controls.Add(sources);Controls.Add(progress);Controls.Add(status);
             var nameRow=new TableLayoutPanel {Dock=DockStyle.Top,Height=76,ColumnCount=3,RowCount=2,Padding=new Padding(0,4,0,4)};
             nameRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,115));nameRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));nameRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,100));
             nameRow.RowStyles.Add(new RowStyle(SizeType.Percent,50));nameRow.RowStyles.Add(new RowStyle(SizeType.Percent,50));
             nameRow.Controls.Add(new Label {Text="Session label",Dock=DockStyle.Fill,TextAlign=System.Drawing.ContentAlignment.MiddleLeft},0,0);nameRow.Controls.Add(sessionLabel,1,0);nameRow.SetColumnSpan(sessionLabel,2);
             nameRow.Controls.Add(new Label {Text="Destination",Dock=DockStyle.Fill,TextAlign=System.Drawing.ContentAlignment.MiddleLeft},0,1);nameRow.Controls.Add(destination,1,1);nameRow.Controls.Add(browseDestination,2,1);Controls.Add(nameRow);
             browseDestination.Click+=(s,e)=>{using(var dialog=new FolderBrowserDialog{SelectedPath=Directory.Exists(destination.Text)?destination.Text:""})if(dialog.ShowDialog(DialogOwner)==DialogResult.OK)destination.Text=dialog.SelectedPath;};
-            Controls.SetChildIndex(nameRow,3);
+            Controls.SetChildIndex(nameRow,4);
             sessionLabel.TextChanged+=(s,e)=>{var changed=SessionLabelChanged;if(changed!=null)changed(sessionLabel.Text);};
             refresh.Click+=(s,e)=>{RefreshSources();enumerationTimer.Start();};list.Click+=async(s,e)=>await ListAsync();save.Click+=async(s,e)=>await SaveAsync();cancel.Click+=(s,e)=>cancelled=true;
             recover.Click+=async(s,e)=>await ListCoreAsync(true);
-            records.ItemCheck+=(s,e)=>{var r=records.Items[e.Index] as NpDownloadRecord;if(r!=null&&!r.Downloadable){e.NewValue=CheckState.Unchecked;status.Text="Session "+r.Session+" is not downloadable: "+r.ValidationError;}};
+            records.ItemCheck+=(s,e)=>{var r=records.Items[e.Index] as NpDownloadRecord;if(r!=null&&!r.Downloadable){e.NewValue=CheckState.Unchecked;status.Text="Session "+r.Session+" is not downloadable: "+r.ValidationError;}if(IsHandleCreated)BeginInvoke((Action)UpdateControls);};
             play.Click+=(s,e)=>new NpMediaPlaybackForm().Show(DialogOwner);
             convert.Click+=async(s,e)=>await ConvertExistingAsync();
             format.Click+=async(s,e)=>await FormatSelectedAsync();
@@ -106,7 +108,19 @@ namespace CE32_console
             }finally{refreshing=false;UpdateControls();}
         }
         private void ClearListing(){records.Items.Clear();listedSource=null;listedRecoverySearch=false;progress.Value=0;}
-        private void UpdateControls(){var source=sources.SelectedItem as Source;sessionLabel.Enabled=calibrationButton.Enabled=refresh.Enabled=sources.Enabled=records.Enabled=play.Enabled=convert.Enabled=convertAfterDownload.Enabled=mergeDat.Enabled=!busy;list.Enabled=save.Enabled=!busy && source!=null && !(usbBlocked && source.Usb);recover.Enabled=!busy && source!=null && HeaderRecoveryEligible(source.Usb,source.Path) && !(usbBlocked && source.Usb);deleteLast.Enabled=!busy && source!=null && source.CanDelete && !(usbBlocked && source.Usb);format.Enabled=!busy && source!=null && source.CanFormat && !(usbBlocked && source.Usb);repairCatalog.Enabled=!busy && !usbBlocked && source!=null && source.Usb && USB512_interface.NpUsbCatalogRepair.IsEligiblePath(source.Path);cardHelp.Visible=true;cardHelp.Text=source!=null && source.Usb?"Downloads are read-only. List recordings to check USB Delete Last support. Delete, repair and format require supported firmware and confirmation.":"Recover is read-only; delete/format require removable SD media.";cancel.Enabled=busy && !maintenanceActive;}
+        private void UpdateControls(){
+            var source=sources.SelectedItem as Source;
+            bool available=!busy && source!=null && !(usbBlocked && source.Usb);
+            sessionLabel.Enabled=calibrationButton.Enabled=refresh.Enabled=sources.Enabled=records.Enabled=play.Enabled=convert.Enabled=convertAfterDownload.Enabled=mergeDat.Enabled=!busy;
+            list.Enabled=available;
+            save.Enabled=available && listedSource==source && records.CheckedItems.Cast<NpDownloadRecord>().Any(r=>r.Downloadable);
+            recover.Enabled=available && HeaderRecoveryEligible(source.Usb,source.Path);
+            deleteLast.Enabled=available && source.CanDelete;
+            format.Enabled=available && source.CanFormat;
+            repairCatalog.Enabled=available && !usbBlocked && source.Usb && USB512_interface.NpUsbCatalogRepair.IsEligiblePath(source.Path);
+            cardHelp.Text=source==null?"Choose a USB logger or SD card reader.":usbBlocked && source.Usb?"Finish the active recording before managing this card.":source.Usb?"List recordings to check Delete Last support. Card changes require supported firmware and confirmation.":"Delete and format require a removable SD card.";
+            cancel.Enabled=busy && !maintenanceActive;
+        }
         private void SetBusy(bool value){busy=value;destination.Enabled=browseDestination.Enabled=!busy;UpdateControls();var changed=BusyChanged;if(changed!=null)changed();}
         internal async Task RepairUsbCatalogAsync(string path) {
             if(busy || usbBlocked || !USB512_interface.NpUsbCatalogRepair.IsEligiblePath(path))return;

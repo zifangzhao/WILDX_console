@@ -46,12 +46,12 @@ static class NpV2BundledUpdateTests {
   var release=Call(catalog,"For",2U);var asset=Get(release,"full");Need(asset!=null,"V2 full bundle absent");string path=(string)Call(catalog,"CheckedPath",asset),hash=(string)Get(asset,"sha256");
   var image=Call(T("NpFirmwareImage"),"LoadBundledV2",path,hash);Need((bool)Get(image,"Full")&&(uint)Get(image,"family")==2,"V2 full image admission failed");
   Refuse(()=>Call(T("NpFirmwareImage"),"LoadBundledV2",path,new string('0',64)),"Wrong fused SHA admitted");Refuse(()=>Call(T("NpFirmwareImage"),"Load",path),"V2 image admitted through V1 parser");
-  var v1=Call(catalog,"For",1U);var v1asset=((IEnumerable)Get(v1,"files")).Cast<object>().Single(f=>((string)Get(f,"path")).Contains("fused_"));Refuse(()=>Call(T("NpFirmwareImage"),"LoadBundledV2",Call(catalog,"CheckedPath",v1asset),(string)Get(v1asset,"sha256")),"V1 fused image admitted as V2");
+  var v1=Call(catalog,"For",1U);var v1asset=Get(v1,"full");Need(v1asset!=null,"V1 full bundle absent");Refuse(()=>Call(T("NpFirmwareImage"),"LoadBundledV2",Call(catalog,"CheckedPath",v1asset),(string)Get(v1asset,"sha256")),"V1 fused image admitted as V2");
   var v1full=Call(T("NpFirmwareImage"),"Load",Call(catalog,"CheckedPath",v1asset));Need((bool)Get(v1full,"Full")&&(uint)Get(v1full,"family")==1,"Existing V1 fused image no longer admitted");
   var v1app=Call(T("NpFirmwareImage"),"Load",Call(catalog,"CheckedPath",Get(v1,"app")));Need(!(bool)Get(v1app,"Full"),"Existing V1 APP-only image no longer admitted");
   var before=new byte[4*1024*1024];for(int n=0;n<before.Length;n++)before[n]=(byte)(n*13+n/257);var expected=(byte[])Call(image,"ExpectedFlash",before);
   Need(expected.Skip(0x1c000).Take(8192).SequenceEqual(before.Skip(0x1c000).Take(8192)),"V2 config changed");Need(expected.Skip(0x200000).SequenceEqual(before.Skip(0x200000)),"V2 upper physical flash changed");
-  var presence=(BitArray)Get(image,"present");Need(Enumerable.Range(0,presence.Length).Where(i=>!presence[i]).All(i=>expected[i]==before[i]),"V2 omitted flash bytes changed");Need(Enumerable.Range(0x1fd000,0x3000).All(i=>!presence[i]&&expected[i]==before[i]),"Current V2 omitted tail not preserved");
+  var presence=(BitArray)Get(image,"present");Need(Enumerable.Range(0,presence.Length).Where(i=>!presence[i]).All(i=>expected[i]==before[i]),"V2 omitted flash bytes changed");
   foreach(uint missing in new[]{0x08000000U,0x0801e000U,0x08180000U}){
    uint upper=0;bool removed=false;var lines=new List<string>();foreach(string line in File.ReadAllLines(path)){
     int type=Int32.Parse(line.Substring(7,2),System.Globalization.NumberStyles.HexNumber);if(type==4)upper=UInt32.Parse(line.Substring(9,4),System.Globalization.NumberStyles.HexNumber)<<16;

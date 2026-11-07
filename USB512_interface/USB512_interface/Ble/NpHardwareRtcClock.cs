@@ -70,14 +70,20 @@ namespace CE32_console {
     }
     internal sealed class NpHardwareRtcCalibration {
         byte[] request,acknowledgement,lastReply;
+        readonly List<object> pcObservations=new List<object>();
+        internal object[] PcObservations {get{return pcObservations.ToArray();}}
         internal byte[] CommitRequest {get{return request==null?null:(byte[])request.Clone();}}
         internal byte[] CommitAcknowledgement {get{return acknowledgement==null?null:(byte[])acknowledgement.Clone();}}
         internal byte[] LastReply {get{return lastReply==null?null:(byte[])lastReply.Clone();}}
         internal bool CommitAttempted,Confirmed;
         internal uint Observations,ReadbackQueries,PcUncertaintyUs;
         internal long BestRoundTripUs,PhaseLowerUs,PhaseUpperUs;
+        internal long PcAnchorUncertaintyUs;
+        internal object PcClock;
         internal NpHardwareRtcReply Accepted,Receipt;
         internal string Error;
+        internal void Observation(byte[] query,byte[] reply,long start,long end){pcObservations.Add(new {
+            request_base64=Convert.ToBase64String(query),reply_base64=reply==null?null:Convert.ToBase64String(reply),pc_send_us=start,pc_receive_us=end});}
         internal void BeforeCommit(byte[] raw){request=(byte[])raw.Clone();CommitAttempted=true;}
         internal void Acknowledged(byte[] raw,NpHardwareRtcReply reply){acknowledgement=(byte[])raw.Clone();Accepted=reply;}
         internal void Observed(byte[] raw,NpHardwareRtcReply reply){lastReply=(byte[])raw.Clone();Receipt=reply;}
@@ -134,19 +140,22 @@ namespace CE32_console {
             upper=checked(tx+uncertainty+r.PcUncertainty+r.QuantumUs-(long)r.Utc);
         }
         internal static Task<NpHardwareRtcCalibration> Synchronize(Func<byte[],CancellationToken,Task<byte[]>> exchange,Func<uint> nextId,Func<uint,bool> isStoppedState,CancellationToken cancel){
-            long utc=(DateTime.UtcNow.Ticks-621355968000000000L)/10,tick=Stopwatch.GetTimestamp();
-            Func<long> now=()=>utc+(long)((Stopwatch.GetTimestamp()-tick)*1000000.0/Stopwatch.Frequency);
-            return Synchronize(exchange,nextId,isStoppedState,now,cancel);
+            // Use the same monotonic PC coordinate as NP/GPIO observations.
+            // Taking a new wall-clock anchor here would give each device a
+            // different epoch if Windows adjusted the clock between setups.
+            return Synchronize(exchange,nextId,isStoppedState,()=>NpHostClock.NowUs,cancel,
+                NpHostClock.Receipt,checked((long)Math.Ceiling(NpHostClock.AnchorHalfWidthUs)+1));
         }
-        internal static async Task<NpHardwareRtcCalibration> Synchronize(Func<byte[],CancellationToken,Task<byte[]>> exchange,Func<uint> nextId,Func<uint,bool> isStoppedState,Func<long> now,CancellationToken cancel){
+        internal static async Task<NpHardwareRtcCalibration> Synchronize(Func<byte[],CancellationToken,Task<byte[]>> exchange,Func<uint> nextId,Func<uint,bool> isStoppedState,Func<long> now,CancellationToken cancel,object pcClock=null,long pcAnchorUncertaintyUs=0){
             if(exchange==null||nextId==null||isStoppedState==null||now==null)throw new ArgumentNullException("Explicit transport/ID/stopped-state/monotonic PC clock required.");
-            var result=new NpHardwareRtcCalibration();var ids=new HashSet<uint>();long lastNow=long.MinValue;
+            if(pcAnchorUncertaintyUs<0)throw new ArgumentOutOfRangeException("pcAnchorUncertaintyUs");
+            var result=new NpHardwareRtcCalibration{PcClock=pcClock,PcAnchorUncertaintyUs=pcAnchorUncertaintyUs};var ids=new HashSet<uint>();long lastNow=long.MinValue;
             Func<long> stamp=()=>{long value=now();Need(value>=lastNow,"PC observation coordinate went backwards");lastNow=value;return value;};
             Func<uint> id=()=>{uint value=nextId();Need(value!=0&&ids.Add(value),"fresh nonzero request ID required");return value;};
             try{
                 NpHardwareRtcReply best=null;long bestUtc=0,bestError=long.MaxValue,referenceLower=long.MinValue,referenceUpper=long.MaxValue;uint expected=0,lastTx=0,firstTx=0;
                 for(uint i=0;i<ObservationCount;i++){
-                    cancel.ThrowIfCancellationRequested();var request=Request(0,id());long start=stamp();var raw=await exchange((byte[])request.Clone(),cancel).ConfigureAwait(false);long end=stamp();result.Observed(raw,null);cancel.ThrowIfCancellationRequested();
+                    cancel.ThrowIfCancellationRequested();var request=Request(0,id());long start=stamp();var raw=await exchange((byte[])request.Clone(),cancel).ConfigureAwait(false);long end=stamp();result.Observation(request,raw,start,end);result.Observed(raw,null);cancel.ThrowIfCancellationRequested();
                     var r=Parse(raw,request);result.Observed(raw,r);Admit(r,isStoppedState);
                     if(i==0){expected=r.Generation;firstTx=r.Tx;}else Need(r.Generation==expected&&unchecked(r.Tx-lastTx)<0x80000000U,"RTC setting generation/HAL lifetime changed during observations");
                     long error,utc=NpV2OnlineClock.MidpointUtc(start,end,r.Rx,r.Tx,out error);
@@ -156,9 +165,10 @@ namespace CE32_console {
                     if(error<bestError){best=r;bestUtc=utc;bestError=error;result.BestRoundTripUs=end-start;}
                     lastTx=r.Tx;result.Observations++;
                 }
-                Need(best!=null&&bestError<=MaximumPcUncertainty&&bestUtc>=0,"PC uncertainty is too large; no commit attempted");
+                long pcError=checked(bestError+pcAnchorUncertaintyUs);
+                Need(best!=null&&pcError<=MaximumPcUncertainty&&bestUtc>=0,"PC uncertainty is too large; no commit attempted");
                 uint delta=unchecked(lastTx-best.Tx);Need(delta<0x80000000U,"HAL reference lifetime is ambiguous");
-                ulong reference=checked((ulong)bestUtc+(ulong)delta*1000);result.PcUncertaintyUs=(uint)Math.Max(MinimumPcUncertainty,bestError);
+                ulong reference=checked((ulong)bestUtc+(ulong)delta*1000);result.PcUncertaintyUs=(uint)Math.Max(MinimumPcUncertainty,pcError);
                 var commit=Request(1,id(),lastTx,reference,result.PcUncertaintyUs,expected);cancel.ThrowIfCancellationRequested();
                 result.BeforeCommit(commit); // Retained BEFORE the single delivery attempt.
                 var ackRaw=await exchange((byte[])commit.Clone(),cancel).ConfigureAwait(false);result.Acknowledged(ackRaw,null);var ack=Parse(ackRaw,commit);result.Acknowledged(ackRaw,ack);Admit(ack,isStoppedState);cancel.ThrowIfCancellationRequested();
@@ -171,7 +181,7 @@ namespace CE32_console {
                     cancel.ThrowIfCancellationRequested();var request=Request(0,id());result.ReadbackQueries++;long start=stamp();byte[] raw;
                     try{raw=await exchange((byte[])request.Clone(),cancel).ConfigureAwait(false);}
                     catch(TimeoutException){continue;} // Fresh read-only IDs only; never re-COMMIT.
-                    long end=stamp();result.Observed(raw,null);cancel.ThrowIfCancellationRequested();var r=Parse(raw,request);result.Observed(raw,r);Admit(r,isStoppedState);
+                    long end=stamp();result.Observation(request,raw,start,end);result.Observed(raw,null);cancel.ThrowIfCancellationRequested();var r=Parse(raw,request);result.Observed(raw,r);Admit(r,isStoppedState);
                     Need(r.Generation==ack.Generation,"RTC setting generation changed during readback");
                     if(!r.PcCalibrated)continue; // SHPF may still be pending.
                     Need(r.PcUncertainty==result.PcUncertaintyUs,"RTC calibration uncertainty was not retained");

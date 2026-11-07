@@ -70,7 +70,8 @@ namespace USB512_interface
         async Task V2Helper(V2Target target,string operation)
         {
             status.Text="Working on V2 UID "+target.Uid+"…";
-            string output=await NpV2FirmwareForm.RunHelper(target.Uid,operation,null);Append(output.Trim());status.Text=output.Trim();
+            string output=await NpV2FirmwareForm.RunHelper(target.Uid,operation,null);Append(output.Trim());
+            status.Text=target.Boot?"V2 recovery loader responded. Details are in the log.":"V2 USB service responded. Details are in the log.";
         }
         async Task ReadV2Status()
         {

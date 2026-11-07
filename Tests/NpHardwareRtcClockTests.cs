@@ -97,6 +97,29 @@ static class NpHardwareRtcClockTests {
         Need(r.Confirmed&&r.CommitAttempted&&r.Observations==8&&r.ReadbackQueries==3&&f.Commits==1&&r.Accepted.Generation==909&&r.Receipt.Generation==909,"pending commit/readback lifecycle");Need(r.PcUncertaintyUs==5000&&r.BestRoundTripUs==10000&&r.PhaseLowerUs<=0&&r.PhaseUpperUs>=0,"measured PC phase bounds/uncertainty");Need(f.Calls.Count==12&&f.Calls.Select(q=>U(q,12)).Distinct().Count()==12,"bounded fresh read-only requests");
         var raw=r.CommitRequest;raw[16]^=1;Need(!r.CommitRequest.SequenceEqual(raw),"commit evidence is mutable");Need(U(r.CommitRequest,32)==37&&BitConverter.ToUInt64(r.CommitRequest,20)==Epoch+76000,"best observation transport/reference mapping");if(hal==unchecked(0U-76U))Need(U(r.CommitRequest,16)==0,"HALref0 was treated as unavailable");
     }var fresh=new Fake{Generation=0,Pending=0};Need((await NpHardwareRtcClock.Synchronize(fresh.Exchange,fresh.Id,s=>s==1,fresh.Now,CancellationToken.None)).Confirmed,"initial opaque generation0 rejected");}
+    static async Task AnchorBudget(){
+        var clock=new {host_epoch="injected-test-clock",network_correction=false};
+        var f=new Fake{Pending=0};var r=await NpHardwareRtcClock.Synchronize(f.Exchange,f.Id,s=>s==1,f.Now,CancellationToken.None,clock,27);
+        Need(r.Confirmed&&r.PcUncertaintyUs==5027&&U(r.CommitRequest,28)==5027,"PC anchor uncertainty was omitted or counted more than once");
+        Need(ReferenceEquals(r.PcClock,clock)&&r.PcAnchorUncertaintyUs==27,"calibration lost its PC clock provenance");
+        Need(r.PcObservations.Length==r.Observations+r.ReadbackQueries,"bounded calibration query evidence was lost");
+        var first=r.PcObservations[0];var shape=first.GetType();
+        Need(Convert.ToInt64(shape.GetProperty("pc_send_us").GetValue(first,null))==(long)Epoch&&
+            Convert.ToInt64(shape.GetProperty("pc_receive_us").GetValue(first,null))==(long)Epoch+f.RoundTripUs&&
+            Convert.FromBase64String((string)shape.GetProperty("request_base64").GetValue(first,null)).SequenceEqual(f.Calls[0]),
+            "calibration query evidence lost exact request or PC observation bounds");
+        var snapshot=r.PcObservations;snapshot[0]=null;Need(r.PcObservations[0]!=null,"query evidence array was externally mutable");
+        Need(BitConverter.ToUInt64(r.CommitRequest,20)==Epoch+76000,"anchor budget changed the chosen device reference time");
+        var unknown=new Fake();unknown.Mutate=(b,n)=>{if(n==9)throw new TimeoutException("lost commit");return b;};
+        try{await NpHardwareRtcClock.Synchronize(unknown.Exchange,unknown.Id,s=>s==1,unknown.Now,CancellationToken.None,clock,27);throw new Exception("lost commit accepted");}
+        catch(NpHardwareRtcCalibrationException e){Need(e.Attempt.CommitAttempted&&!e.Attempt.Confirmed&&ReferenceEquals(e.Attempt.PcClock,clock)&&e.Attempt.PcAnchorUncertaintyUs==27&&unknown.Commits==1&&e.Attempt.PcObservations.Length==8,"ambiguous commit lost its original PC clock/query evidence or was replayed");}
+        var excessive=new Fake{RoundTripUs=1000000,Pending=0};
+        try{await NpHardwareRtcClock.Synchronize(excessive.Exchange,excessive.Id,s=>s==1,excessive.Now,CancellationToken.None,clock,1);throw new Exception("anchor budget exceeded wire limit");}
+        catch(NpHardwareRtcCalibrationException e){Need(!e.Attempt.CommitAttempted&&excessive.Commits==0&&ReferenceEquals(e.Attempt.PcClock,clock),"combined uncertainty sent an out-of-range commit");}
+        var negative=new Fake();
+        try{await NpHardwareRtcClock.Synchronize(negative.Exchange,negative.Id,s=>s==1,negative.Now,CancellationToken.None,clock,-1);throw new Exception("negative anchor budget accepted");}
+        catch(ArgumentOutOfRangeException){Need(negative.Calls.Count==0,"invalid anchor budget performed device I/O");}
+    }
     static async Task Failures(){
         foreach(int mode in Enumerable.Range(0,8)){
             int failure=mode;var f=new Fake();f.Mutate=(b,n)=>{if(n!=2)return b;if(failure==0)return Change(b,48,2);if(failure==1)return Change(b,56,U(b,56)|8);if(failure==2)return Change(b,28,38);if(failure==3)return Reply(f.Calls.Last(),0,37,0,0);if(failure==4)return Change(b,16,777);if(failure==5)return Change(b,4,1);if(failure==6){b[60]^=1;return b;}throw new TimeoutException();};
@@ -120,5 +143,5 @@ static class NpHardwareRtcClockTests {
         var stopped=new Fake{Pending=0};stopped.Mutate=(b,n)=>Change(b,48,5);Need((await NpHardwareRtcClock.Synchronize(stopped.Exchange,stopped.Id,s=>s==5,stopped.Now,CancellationToken.None)).Confirmed,"caller stopped-state predicate was replaced by V2 assumptions");
         var requestMutation=new Fake();requestMutation.OnCall=(q,n)=>{if(n==1){Put(q,12,999);Seal(q);}};await Fails(requestMutation,e=>Need(!e.Attempt.CommitAttempted&&e.Attempt.LastReply!=null,"mutated transport request changed original reply binding"));
     }
-    static int Main(){try{Codec();Success().GetAwaiter().GetResult();Failures().GetAwaiter().GetResult();Settling().GetAwaiter().GetResult();Console.WriteLine("PASS "+checks+" hardware RTC v2 codec/calibration checks; deterministic fake transport, no hardware");return 0;}catch(Exception e){Console.Error.WriteLine(e);return 1;}}
+    static int Main(){try{Codec();Success().GetAwaiter().GetResult();AnchorBudget().GetAwaiter().GetResult();Failures().GetAwaiter().GetResult();Settling().GetAwaiter().GetResult();Console.WriteLine("PASS "+checks+" hardware RTC v2 codec/calibration checks; deterministic fake transport, no hardware");return 0;}catch(Exception e){Console.Error.WriteLine(e);return 1;}}
 }

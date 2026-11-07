@@ -333,6 +333,7 @@ namespace USB512_interface
         internal int Period { get; private set; }
         internal readonly short[] Samples;
         internal NpDisplayHighPass HighPass;
+        internal Action<short[],int,long> RowCopied;
         private readonly long[] stamps;
         internal long Written { get; private set; }
         internal long CopiedRows { get; private set; }
@@ -358,6 +359,7 @@ namespace USB512_interface
             if(HighPass==null)Buffer.BlockCopy(source,offset*2,Samples,phase*128,128);
             else HighPass.Apply(source,offset,Samples,phase*64,index);
             stamps[phase]=index+1;Written=Math.Max(Written,index+1);CopiedRows++;initialized=true;
+            if(RowCopied!=null)RowCopied(Samples,phase*64,index);
         }
         internal void AdvanceTo(long written) { Written=Math.Max(Written,written); }
         internal bool IsValid(int phase)
@@ -441,6 +443,12 @@ namespace USB512_interface
         private readonly NumericUpDown bankBox = new NumericUpDown();
         private readonly NumericUpDown durationBox = new NumericUpDown();
         private readonly NumericUpDown gainBox = new NumericUpDown();
+        private readonly CheckBox spectrumBox=new CheckBox{Text="Spectrum",AutoSize=true,Location=new Point(8,86)};
+        private readonly ComboBox spectrumChannel=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Location=new Point(112,83),Width=250,AccessibleName="Spectrum channel in current preview page"};
+        private readonly NpSpectrumPanel spectrum=new NpSpectrumPanel{Visible=false};
+        private NpPreviewPage spectrumPage;
+        private int spectrumRow;
+        private Action<short[],int,long> spectrumRowCopied;
         private readonly Label report = new Label();
         internal Func<string> RecordingInfo;
         private readonly Label recordingInfo=new Label{AutoEllipsis=true,TextAlign=ContentAlignment.MiddleLeft,Visible=false};
@@ -453,7 +461,7 @@ namespace USB512_interface
         private volatile bool renderRunning;
         private volatile bool displayActive;
         private readonly object viewLock=new object();
-        private struct ViewState { internal bool Lfp; internal int Bank,Generation,Samples,Width,Height,Probe,Palette; internal float Gain; internal double HighPassHz; internal NpPreviewDefinition Definition; internal NpPreviewPage Page; }
+        private struct ViewState { internal bool Lfp,Spectrum; internal int Bank,Generation,Samples,Width,Height,Probe,Palette,SpectrumRow; internal float Gain; internal double HighPassHz; internal NpPreviewDefinition Definition; internal NpPreviewPage Page; }
         private ViewState view;
         private ViewState drawnView;
         private NpSweepBuffer sweep;
@@ -550,6 +558,13 @@ namespace USB512_interface
             graph.Height-=24;
             recordingInfo.SetBounds(8,0,ClientSize.Width-16,24);recordingInfo.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
             Controls.Add(recordingInfo);
+            spectrumChannel.FormattingEnabled=true;
+            spectrumChannel.Format+=delegate(object sender,ListControlConvertEventArgs e){e.Value=((NpPreviewSite)e.ListItem).Label;};
+            spectrumChannel.SelectedIndexChanged+=delegate{if(!updatingView){previewQueue.InvalidateView();UpdateView();}};
+            spectrumBox.CheckedChanged+=delegate{previewQueue.InvalidateView();LayoutSpectrum();UpdateView();};
+            Controls.Add(spectrum);Controls.Add(spectrumBox);Controls.Add(spectrumChannel);
+            spectrumRowCopied=(data,offset,index)=>spectrum.Append(data[offset+spectrumRow],checked((ulong)index),1);
+            Resize+=delegate{LayoutSpectrum();};LayoutSpectrum();
             UpdateView();
             // Large managed/native allocations and first-use rendering happen
             // before capture START, never when a recording preview is opened.
@@ -576,6 +591,14 @@ namespace USB512_interface
         }
 
         void RefreshRecordingInfo(){try{string text=RecordingInfo==null?null:RecordingInfo();recordingInfo.Text=String.IsNullOrWhiteSpace(text)?String.Empty:text;recordingInfo.Visible=recordingInfo.Text.Length!=0;}catch(Exception ex){recordingInfo.Text="Recording information unavailable: "+ex.Message;recordingInfo.Visible=true;}}
+
+        private void LayoutSpectrum()
+        {
+            bool shown=spectrumBox.Checked;spectrum.Visible=shown;spectrumChannel.Enabled=shown;
+            int height=Math.Min(220,Math.Max(140,ClientSize.Height/3));
+            spectrum.SetBounds(8,ClientSize.Height-height-8,Math.Max(1,ClientSize.Width-16),height);
+            graph.Top=116;graph.Height=Math.Max(20,ClientSize.Height-graph.Top-8-(shown?height+8:0));
+        }
 
         internal void PushSamples(short[] apSamples, int apFrames, short[] lfpSamples, int lfpFrames)
         {PushSamples(1,apSamples,apFrames,lfpSamples,lfpFrames);}
@@ -661,12 +684,21 @@ namespace USB512_interface
                 bankBox.Maximum=definition.Pages.Length-1;
                 pageLabel.Text=definition.Physical?"Page (64 sites)":"Page (64 ch)";
                 NpPreviewPage page=definition.Pages[(int)bankBox.Value];
+                if(spectrumPage!=page){
+                    var previous=spectrumChannel.SelectedItem as NpPreviewSite;int selected=0;
+                    spectrumChannel.Items.Clear();
+                    for(int i=0;i<page.Count;i++){spectrumChannel.Items.Add(page.Sites[i]);if(previous!=null&&previous.Channel==page.Sites[i].Channel)selected=i;}
+                    if(page.Count>0)spectrumChannel.SelectedIndex=selected;spectrumPage=page;
+                }
+                int spectralRow=Math.Max(0,spectrumChannel.SelectedIndex);
                 previewQueue.Select(lfpBand,(int)bankBox.Value,probe,page.Channels);
+                if(view.Generation!=previewQueue.Generation)spectrum.Clear();
+                spectrum.Configure(lfpBand?lfpSampleRate:apSampleRate,"P"+probe+" · "+(lfpBand?"LFP":"AP")+" · "+(page.Count>0?page.Sites[spectralRow].Label:"no channel")+(highPassControl.CutoffHz>0?" · display HPF":""));
                 view=new ViewState { Lfp=lfpBand,Probe=probe, Bank=(int)bankBox.Value, Generation=previewQueue.Generation,
                     Samples=(int)Math.Round((double)durationBox.Value*(lfpBand?lfpSampleRate:apSampleRate)),
                     Gain=(float)gainBox.Value, Width=Math.Min(RenderWidth,graph.ClientSize.Width),
                     Height=Math.Min(RenderHeight,graph.ClientSize.Height),Definition=definition,Page=page,
-                    Palette=Math.Max(0,paletteBox.SelectedIndex) };
+                    Palette=Math.Max(0,paletteBox.SelectedIndex),Spectrum=spectrumBox.Checked&&page.Count>0,SpectrumRow=spectralRow };
                 view.HighPassHz=highPassControl.CutoffHz;
             }
             UpdateReport();
@@ -711,6 +743,7 @@ namespace USB512_interface
             if(sweep==null)throw new InvalidOperationException("Preview history was not prepared before capture.");
             if(reset) {
                 sweep.Reset(period);sweepReferences=null;
+                if(settings.Spectrum)spectrum.Input.Clear();
                 displayHighPass.Configure(settings.Lfp?lfpSampleRate:apSampleRate,settings.HighPassHz);
                 displayHighPass.Reset();sweep.HighPass=settings.HighPassHz==0?null:displayHighPass;
             }
@@ -718,7 +751,15 @@ namespace USB512_interface
             // Read the producer clock BEFORE taking its published queue limit.
             // Missing display rows remain blank, with the true sample phase.
             long written=previewQueue.Written(settings.Lfp,settings.Probe);
-            bool changed=previewQueue.DrainTo(sweep,settings.Generation);
+            bool changed;
+            // UI selection and display-owned feed change together. Recording
+            // producers never take viewLock or perform spectral work.
+            lock(viewLock){
+                if(view.Generation!=settings.Generation||view.Spectrum!=settings.Spectrum||view.SpectrumRow!=settings.SpectrumRow)return;
+                spectrumRow=settings.SpectrumRow;sweep.RowCopied=settings.Spectrum?spectrumRowCopied:null;
+                changed=previewQueue.DrainTo(sweep,settings.Generation);
+                if(settings.Spectrum&&written>sweep.Written)spectrum.Input.Clear();
+            }
             sweep.AdvanceTo(written);changed|=sweep.Written!=oldWritten;
             if(!changed && !reset && settings.Width==drawnView.Width &&
                settings.Height==drawnView.Height && settings.Gain==drawnView.Gain && settings.Palette==drawnView.Palette)return;

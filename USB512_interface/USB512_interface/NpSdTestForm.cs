@@ -61,7 +61,7 @@ namespace USB512_interface
             rates.SelectedIndexChanged+=(s,e)=>{if(rates.SelectedItems.Count==1&&sweepResult!=null){var item=sweepResult.Profiles.FirstOrDefault(p=>p.SampleHz==(uint)rates.SelectedItems[0].Tag);if(item!=null)gapDetails.Text=GapDescription(item.Gaps);}};
             var statistics=new Button {Text="Statistics…",AutoSize=true};statistics.Click+=(s,e)=>MessageBox.Show(this,gapDetails.Text,"SD test statistics",MessageBoxButtons.OK,MessageBoxIcon.Information);
             var details=Table();details.ColumnCount=2;details.ColumnStyles.Clear();details.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));details.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));details.Controls.Add(gapDetails,0,0);details.Controls.Add(statistics,1,0);loggerRows.Controls.Add(details,0,6);
-            loggerRows.Controls.Add(new Label {AutoSize=true,Dock=DockStyle.Fill,Text="Test recordings stay on SD. Readback is required for a pass. Cancel waits for Stop. — unavailable."},0,7);
+            loggerRows.Controls.Add(new Label {AutoSize=true,Dock=DockStyle.Fill,Text="Test recordings stay on SD. Readback is required for a pass. Cancel waits for Stop. A dash means the firmware does not report that statistic."},0,7);
             foreach(var probe in probes)probe.CheckedChanged+=(s,e)=>UpdateRates();
             usb.SelectedIndexChanged+=async(s,e)=>{if(!discovering&&cancellation==null)await Inspect();};
             start.Click+=async(s,e)=>await Logger();

@@ -5,7 +5,9 @@ param(
     [ValidateRange(0,10000000)][double]$LatencyMicroseconds=0,
     [switch]$Recurse,
     [switch]$ReplaceDerived,
-    [switch]$DeviceRtcOnly
+    [switch]$DeviceRtcOnly,
+    [string]$CompareStartFolder,
+    [string]$OutputDirectory
 )
 $ErrorActionPreference='Stop'
 if(-not $ConsoleExecutable){$ConsoleExecutable=Join-Path ([IO.Path]::GetDirectoryName($MyInvocation.MyCommand.Path)) 'WILDX_console.exe'}
@@ -14,12 +16,40 @@ if($PSVersionTable.PSEdition -eq 'Core') {
     if($Recurse){$childArgs+='-Recurse'}
     if($ReplaceDerived){$childArgs+='-ReplaceDerived'}
     if($DeviceRtcOnly){$childArgs+='-DeviceRtcOnly'}
+    if($CompareStartFolder){$childArgs+=@('-CompareStartFolder',$CompareStartFolder)}
+    if($OutputDirectory){$childArgs+=@('-OutputDirectory',$OutputDirectory)}
     & powershell.exe @childArgs
     if($LASTEXITCODE){throw 'Timestamp correction failed'}
     return
 }
 # Load only the file-processing engine. The GUI entry point and USB APIs do not run.
 $assembly=[Reflection.Assembly]::LoadFrom([IO.Path]::GetFullPath($ConsoleExecutable))
+if($CompareStartFolder){
+    if($DeviceRtcOnly -or $Recurse -or $ReplaceDerived -or $LatencyMicroseconds -ne 0){throw 'Start comparison is a separate read-only mode; correction options cannot be combined.'}
+    $reference=[IO.Path]::GetFullPath($Folder.Trim().Trim('"'))
+    $compared=[IO.Path]::GetFullPath($CompareStartFolder.Trim().Trim('"'))
+    $compareType=$assembly.GetType('USB512_interface.NpGpioTimeCorrection',$false)
+    $compareMethod=if($compareType){$compareType.GetMethod('CompareStarts',[Reflection.BindingFlags]'Static,NonPublic')}else{$null}
+    if($null -eq $compareMethod){throw 'This WILDX build does not support read-only recording-start comparison.'}
+    $output=$null
+    if($OutputDirectory){
+        $selectedOutput=[IO.Path]::GetFullPath($OutputDirectory.Trim().Trim('"'))
+        foreach($inputFolder in @($reference,$compared)){
+            $prefix=$inputFolder.TrimEnd([IO.Path]::DirectorySeparatorChar)+[IO.Path]::DirectorySeparatorChar
+            if($selectedOutput.TrimEnd([IO.Path]::DirectorySeparatorChar).Equals($inputFolder.TrimEnd([IO.Path]::DirectorySeparatorChar),[StringComparison]::OrdinalIgnoreCase) -or $selectedOutput.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase)){throw 'Comparison output must be outside both recording folders.'}
+        }
+        for($ancestor=$selectedOutput;$ancestor;$ancestor=[IO.Path]::GetDirectoryName($ancestor)){
+            if([IO.Directory]::Exists($ancestor) -and ([IO.File]::GetAttributes($ancestor) -band [IO.FileAttributes]::ReparsePoint) -ne 0){throw 'Linked comparison output folders are not followed.'}
+        }
+        $output=Join-Path $selectedOutput 'recording_start_comparison.json'
+        if([IO.File]::Exists($output)){throw 'Comparison output already exists; choose a fresh output folder.'}
+    }
+    $comparison=$compareMethod.Invoke($null,[object[]]@($reference,$compared))
+    if($output){[void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($output));[IO.File]::WriteAllText($output,$comparison+"`n",[Text.UTF8Encoding]::new($false))}
+    Write-Output $comparison
+    return
+}
+if($OutputDirectory){throw '-OutputDirectory requires -CompareStartFolder.'}
 if($DeviceRtcOnly){
     # Refresh existing source-bound device RTC evidence only. This never calls
     # the PC/IMU/GPIO correction engines or reconstructs missing source context.
