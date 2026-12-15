@@ -1,27 +1,36 @@
-# V1 camera firmware — explicit selection only
+# V1 Camera40 only — 40 fps USB Stop fix
 
-This is the published camera40 candidate, reconfirmed by its owner on
-2026-10-17. It is a separate V1 camera-board target. It is not a successor to
-the Neuropixels APP121 / USB91 bundle, despite sharing version 1.0.121 and ABI258.
+Select **V1 Camera40** explicitly. This is not the V1 NP default. The change is
+in **USB 1.0.117-camera40-stop** (CRC 0FDC4738); programming the
+unchanged APP alone does not install it. Only program an idle V1 camera board.
 
-- APP: 1.0.121-camera40-default-candidate / CRC99BA4F27.
-- Fused image: matching APP, USB83 / CRC82C6E21A, and recovery; configuration omitted.
-- Original artifact publication: `31e1d51571f9ea0b80699c98b547a434f7c11c45`.
-- Exact artifacts retained at `e831a5f10c28c1df596766b195d4a48aeb38991d`
-  under `LATEST_FIRMWARE/legacy/camera40_20261014` in XE_NP.
+- [Fused camera HEX](V1_fused_bootloader_USB_SD_BLE_camera40_APP121_USB117_0FDC4738.hex): verified V1 recovery + USB camera service +
+  the existing Camera40 APP. Use the supported fused/factory workflow, not the
+  protected APP-only updater. Address 0x0801C000–0x0801DFFF is excluded; do
+  not mass-erase. Saved settings are not migrated. Select 40 fps.
+- [Camera APP only](V1_SD_BLE_app_only_v1.0.121-camera40-default-candidate_20261015T012531Z.hex): unchanged APP121 CRC 99BA4F27. Prior SD
+  evidence is in [the archived camera notes](../legacy/V1Camera/APP121_USB83/source-validation.md).
+- The component images in [components](components) are for service assembly,
+  not selectable APP or full firmware. [Manifest and hashes](release.json).
 
-In WILDX 1.0.0.35 or later, open **Advanced → Firmware Update**, select
-**V1 Camera40 — candidate** under **Firmware target**, then **Use bundled APP…**
-after confirming the physical camera target. **V1 NP (91k/91k)** remains the
-default; shared versions/ABI never select a target automatically. Only the APP-only HEX
-belongs in the compatible protected APP updater. Fused programming uses the
-documented separate factory/recovery workflow without mass erase.
+Camera-only Stop waits for the outstanding frame's last USB packet before
+acknowledging. A stalled transfer times out instead of claiming completion.
+Cold startup drains a delayed sensor prime; the active camera uses only
+the current training block for alignment. The linked DMA issues the SPI
+clock stop after the last raster byte. A weak PG3 pull-down provides a defined
+idle SDAT level in camera-only mode. An in-flight USB frame can finish even
+when the next camera acquisition fails; errors remain visible.
 
-Forty fps is the highest tested steady camera rate. Saved rates are not migrated;
-select and apply 40 fps explicitly. A short BLE SD camera40 / ADC200k / latest-value
-IMU capture passed. Strict USB completeness failed with 11 reported camera drops.
-Rates 41–49 and 50 fps remain unqualified. No endurance, implant, NP-probe or new
-installer-pair qualification is implied.
+## USB development evidence — 2026-12-15
 
-See `release.json` for hashes, `source-manifest.json` and `source-README.md` for
-unchanged owner distribution records, and `source-validation.md` for evidence.
+WILDX 1.0.0.298 used its actual media controls and decoder on the connected V1.
+The 60 s window following the first frame at 40 fps delivered 2,402
+complete frames (384,320,000 bytes). The final index entry was complete and
+the application reported recording_complete=True. Zero sequence gaps,
+missed deadlines, drops, SPI/DMA errors or held images. The raw guard audit
+and preview decoder covered all complete frames; 299 needed
+realignment. [Run evidence](camera40-evidence.json).
+
+The USB service was read back on hardware and tested with the bench's
+existing APP; the assembled Camera40 fusion was not separately flashed.
+No new BLE/SD, 50 fps, NP, long-duration or installer-pair claim.

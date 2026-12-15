@@ -1,0 +1,61 @@
+{
+  "cameraTarget": "explicit only",
+  "recordedUTC": "2026-12-15T23:13:58.733177+00:00",
+  "firmwareBuildUTC": "20261215T230918Z",
+  "usbCRC32": "0FDC4738",
+  "usbABI": 258,
+  "cameraAppCRC32": "99BA4F27",
+  "bootSHA256": "02807C6AF1784D05E76F0D8B9F621CE7B178D4012CC6986F6EE92C5C662BE4C9",
+  "configurationIncluded": false,
+  "fused": {
+    "path": "V1_fused_bootloader_USB_SD_BLE_camera40_APP121_USB117_0FDC4738.hex",
+    "sha256": "A27C5513268E6809FA995D00E152580B39E51117AE04BFB999C8CD344AC334F5"
+  },
+  "app": {
+    "path": "V1_SD_BLE_app_only_v1.0.121-camera40-default-candidate_20261015T012531Z.hex",
+    "sha256": "6A6A45857B73F0D55EFF308312A7BFF4D841AFB8DFFFE02A26435072360DDB16"
+  },
+  "components": [
+    {
+      "path": "components/V1_BOOT_USB_camera40_0FDC4738.hex",
+      "sha256": "11E793E2C4C6DA2D9BF95C32A610BA2F253A2C68A0DEABA081C1B9575B86DE9C"
+    },
+    {
+      "path": "components/V1_USB_service_candidate_v1.0.117-camera40-stop_20261215T230918Z.hex",
+      "sha256": "0DF6C2E2111E0F8D473D195A02D5AA2C5E80EFE4CF7CD000889CC40A692EA19F"
+    }
+  ],
+  "evidence": "USB component on V1, host 1.0.0.298; end-to-end WILDX Start, recording, Stop, file and decoder checks. Earlier camera APP acceptance remains separate.",
+  "usbSource": {
+    "header": "7DB2CAE5B63044959055D962FF3C1022EEBD10AF1DDDCF9D3E0E424BA22AFDAD",
+    "stop": "7AB6D36C9151381212F43D90C3AF1090ADBA81694DC0280EF46957D88AEE3228",
+    "stream": "01C4CC7DF81493BCF36A7A2A475568FF351BCFB0319C23F0E6DB2D23A0B9D845",
+    "source": "5145C22856B6EE8D74C2ABBCE51E379F932B6A791F016FCFAC10C12851C5CAC1"
+  },
+  "arenaSHA256": "62BE44E6606D845FE07E71B3AD50D85A11AF0DEEBDD4A42B07536E4DB484AF73",
+  "transportSHA256": "F928A7308D300F34D287CF08442CB48CFF6E8BF27A5F03B9E257B0E10368BA6C",
+  "seimGuardSHA256": "6E940682BFE4E941E4D8EEB0DC977C7F68C075D6975BF770C2B2D4876F111B88",
+  "usbMaxStackBytes": 3016,
+  "hostSHA256": "C0C917D8DD82F90C7E8F2F5F8647E3255DD25886482781647FD3FE54FCFD7969",
+  "usbFps": 40,
+  "spiHz": 75000000,
+  "frameBytes": 160000,
+  "missedDeadlines": 0,
+  "drops": 0,
+  "gaps": 0,
+  "holds": 0,
+  "failedTransfers": 0,
+  "partialFrames": 0,
+  "runs": [
+    {
+      "seconds": 60,
+      "frames": 2402,
+      "bytes": 384320000,
+      "packets": 761434,
+      "sha256": "8705D62CADC4A73D47332D665C101804E3084E6EFA8E7B2735D6E82304A8CCA7",
+      "raw_aligned": 2103,
+      "corrected": 299,
+      "decoder": "Frames=2402 Held/null=0 Recovery=299 frames realigned; 0 frames held"
+    }
+  ]
+}
