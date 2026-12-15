@@ -140,6 +140,7 @@ namespace CE32_console
 
         sealed class PrefixPoint {
             internal USB512_interface.NpImuGridWriter.Checkpoint Grid;
+            internal NpV1SdAdc.Cursor Adc;
             internal uint Chunks,LastImu;internal bool HaveImu;
             internal long ImuGaps;internal long[] Lengths,OptionalLengths,NativeBytes,ApRows,LfpRows;internal uint[] ValidCounts;
         }
@@ -269,6 +270,7 @@ namespace CE32_console
             uint? firstBadChunk=null;string firstBadReason=null,sensorError=null;FileStream sensorFine=null;
             USB512_interface.NpFineSdCompanion fineCapture=null;USB512_interface.NpSdFineAnalogResult fineGrid=null;
             USB512_interface.NpImuGridWriter indexedGrid=null;bool gridDeclared=false,gridDisabled=false;byte[] gridClock=null;
+            NpV1SdAdc extIoAdc=null;
             ulong fineEnd=0,fineExpected=0;bool fineExtentVerified=false,gridFirstSourceVerified=false,gridStartLossOrderKnown=true;
             Action<string> sensorIoError=message=>{sensorIoErrors++;sensorError=message;};
             uint recoveredChunks=0;bool prefixFinished=false;string prefixBoundary="not scanned";
@@ -338,6 +340,10 @@ namespace CE32_console
                 // CE64 calls this the misc stream, but the host convention
                 // uses analogin.dat for the one retained low-rate sidecar.
                 var misc=create(gridDeclared?"analogin.dat.legacy_chunk":"analogin.dat");
+                if(NpV1SdAdc.Declared(h)){
+                    extIoAdc=new NpV1SdAdc(h,f,create("adc.dat"));
+                    recordingSettings.Context("dat_files","np1_ap.dat, np1_lfp.dat, analogin.dat, adc.dat");
+                }
                 if(gridDeclared){
                     try{
                         gridClock=NpDownloadCatalog.Sector(card,start+5);
@@ -379,11 +385,13 @@ namespace CE32_console
                 var firstPoint=new PrefixPoint[3];var lastPoint=new PrefixPoint[3];var rejectedDecoder=new bool[3];
                 Func<USB512_interface.NpImuGridWriter.Checkpoint> gridPoint=()=>{if(indexedGrid==null||gridDisabled)return null;try{return indexedGrid.Mark();}catch(Exception ex) when(SensorFailure(ex)){gridDisabled=true;sensorIoError("Indexed grid checkpoint: "+ex.Message);indexedGrid.Report(sensorError);return null;}};
                 Func<uint,PrefixPoint> savePoint=index=>new PrefixPoint{Chunks=index,Lengths=opened.Select(file=>file.Position).ToArray(),
+                    Adc=extIoAdc==null?default(NpV1SdAdc.Cursor):extIoAdc.State,
                     OptionalLengths=optionalOpened.Select(file=>file.Position).ToArray(),
                     NativeBytes=(long[])nativeBytes.Clone(),ApRows=(long[])apRows.Clone(),LfpRows=(long[])lfpRows.Clone(),ValidCounts=(uint[])validCounts.Clone(),
                     LastImu=lastImu,HaveImu=haveImu,ImuGaps=imuGaps,Grid=gridPoint()};
                 Action<PrefixPoint> restorePoint=point=>{
                     for(int i=0;i<opened.Count;i++){opened[i].SetLength(point.Lengths[i]);opened[i].Position=point.Lengths[i];}
+                    if(extIoAdc!=null)extIoAdc.State=point.Adc;
                     for(int i=0;i<optionalOpened.Count;i++)try {long length=i<point.OptionalLengths.Length?point.OptionalLengths[i]:0;optionalOpened[i].SetLength(length);optionalOpened[i].Position=length;}
                         catch(Exception ex) when(SensorFailure(ex)){sensorWriteDisabled=fineWriteDisabled=true;sensorIoError("Optional sensor prefix rollback: "+ex.Message);}
                     Array.Copy(point.NativeBytes,nativeBytes,3);Array.Copy(point.ApRows,apRows,3);Array.Copy(point.LfpRows,lfpRows,3);Array.Copy(point.ValidCounts,validCounts,3);
@@ -404,20 +412,21 @@ namespace CE32_console
                     if(cancelled!=null && cancelled())throw new OperationCanceledException("NP export cancelled; saved outputs are incomplete");
                     Exact(card,raw,recoverPowerCut?cancelled:null);Exact(card,m,recoverPowerCut?cancelled:null);
                     phase="descriptor";
-                    int gridSpan=0;
+                    int gridSpan=0,adcSpan=0;
                     if(paired) {
                         var d=new byte[512];Buffer.BlockCopy(raw,61632,d,0,512);
                         if(Encoding.ASCII.GetString(d,0,8)!="NPSDBLK1" || U(d,508)!=Crc(d,508))throw new InvalidDataException("NP chunk descriptor CRC/signature failure");
                         NpSdGeometry.Descriptor(h,d,chunk,start+hs+(long)chunk*128);
                         gridSpan=USB512_interface.NpImuGridCarrier.SdSpan(h,d);
+                        if(extIoAdc!=null)adcSpan=extIoAdc.Feed(d,raw);
                         if(closedLoop!=null)closedLoop.ObserveV1Descriptor(d,0);
                         if(U(h,8)==6)decoders[selected].DeclareFixedWord((ushort)U(d,100));
                     }else NpV1StoreBinding.Validate(h,raw,61632);
                     // Known sensor formats reserve164B core plus exactly28B
                     // optional evidence. All remaining transport padding stays strict.
-                    USB512_interface.NpImuGridCarrier.SdPadding(raw,gridSpan);
+                    if(extIoAdc==null)USB512_interface.NpImuGridCarrier.SdPadding(raw,gridSpan);
                     for(int j=payloadBytes+(sensors?192:0);j<raw.Length;j++)
-                        if(gridDeclared&&j>=USB512_interface.NpImuGridCarrier.SdOffset&&j<USB512_interface.NpImuGridCarrier.SdOffset+gridSpan)continue;
+                        if(j>=USB512_interface.NpImuGridCarrier.SdOffset&&j<USB512_interface.NpImuGridCarrier.SdOffset+gridSpan+adcSpan)continue;
                         else
                         if(!(paired && j>=61632 && j<62144) && raw[j]!=0)throw new InvalidDataException("Nonzero NP ephys transport padding");
                     if(gridDeclared&&!gridDisabled&&indexedGrid!=null)try{
@@ -564,6 +573,7 @@ namespace CE32_console
                     }catch(Exception ex) when(SensorFailure(ex)){sensorIoError("Indexed grid first-source association: "+ex.Message);}
                 }
                 complete=!recoverPowerCut && chunks>0 && U(f,60)==3 && U(f,64)==0;
+                if(extIoAdc!=null&&!extIoAdc.Committed)sampleLoss=true;
                 report.AppendLine("lossless="+(complete && !sampleLoss));
                 report.AppendLine("download_complete="+(!recoverPowerCut)).AppendLine("stored_state="+U(f,60)).AppendLine("stored_fault="+U(f,64));
                 if(recoverPowerCut){failure="Power-interrupted, incomplete recording; recovered prefix is not firmware-committed or lossless.";if(prefixError!=null)throw prefixError;}
@@ -600,6 +610,7 @@ namespace CE32_console
                     if(fineCapture==null||!fineCapture.FineCounter64)report.AppendLine("fine_sensor_clock_qualified=False");
                 }
                 foreach(var file in opened)file.Dispose();
+                if(extIoAdc!=null)extIoAdc.Describe(output,report,recordingSettings,complete);
                 if(indexedGrid!=null){
                     try{indexedGrid.Complete(fineEnd,fineCapture.Bound.Receipt.SourceHz,fineCapture.Bound.Receipt.ReferenceTick,fineExtentVerified&&!gridDisabled,gridFirstSourceVerified&&!gridDisabled);}
                     catch(Exception ex) when(SensorFailure(ex)){gridDisabled=true;sensorIoError("Indexed grid finalization: "+ex.Message);indexedGrid.Report(sensorError);}

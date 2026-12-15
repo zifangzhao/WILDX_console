@@ -74,6 +74,7 @@ namespace USB512_interface
         readonly Label previewAvailability=new Label{AutoSize=true,Visible=false,MaximumSize=new Size(850,0)};
         volatile int previewClosedLoop=-1; // Per connection: unknown/off/configured, from device receipts.
         long previewLeaseRetireUntil;
+        bool extIoAdc;
         bool? PreviewClosedLoop {get{return previewClosedLoop<0?(bool?)null:previewClosedLoop!=0;}}
         NpSdStatus current;
         int recorderVersion;
@@ -318,7 +319,8 @@ namespace USB512_interface
             syncTime.Enabled=ready && current!=null && current.Fault==0 && (V2?NpV2SdControl.CanConfigure(current):NpV1BleProtocol.CanConfigure(current) && (ModernBleRtc || (current.Flags&NpV1BleProtocol.Clock)!=0));
             recoverCatalog.Enabled=ready && (V2?NpV2SdControl.CanRecover(current):NpV1BleProtocol.CanConfigure(current) && current.Capacity>8192);
             bool devicePreview=V2?NpV2SdControl.CanPreview(current):NpV1BlePreviewForm.CanPreview(current);
-            previewButton.Visible=recorderVersion!=0;previewButton.Enabled=ready && CanPreviewHost(devicePreview,PreviewClosedLoop);
+            previewButton.Visible=recorderVersion!=0;previewButton.Enabled=ready && !extIoAdc &&
+                (V2 || current==null || (current.Flags&NpV1BleProtocol.ExtIoOn)==0) && CanPreviewHost(devicePreview,PreviewClosedLoop);
             previewAvailability.Text=PreviewBlockedReason(PreviewClosedLoop);
             previewAvailability.Visible=connection.Connected && recorderVersion!=0 && previewAvailability.Text.Length!=0;
             recordingsButton.Enabled=ready && (V2?NpV2SdControl.CanPrepareStorage(current) || NpV2BleCatalog.CanRead(current) || current!=null && current.State==4:NpV1BleProtocol.CanManageStorage(current));
@@ -454,6 +456,8 @@ namespace USB512_interface
             ObserveSdProfileContext(s);
             if(!V2 && s.Fault!=0 && (current==null || current.Fault!=s.Fault || current.Chunks!=s.Chunks))Append("V1 "+NpV1BleProtocol.StateText(s));
             current=s;state.Text=V2?NpV2SdControl.Describe(s):"WILD-X V1 — "+NpV1BleProtocol.StateText(s);
+            if(!V2 && s.State==1 && (s.Flags&NpV1BleProtocol.ExtIoOn)!=0)state.Text+=" · ExtIO ADC 200 kS/s";
+            else if(!V2 && extIoAdc && s.State==1 && s.Chunks!=0)state.Text+=" · WARNING: ADC not running; check saved data";
             if(V2 || s.Mask!=0 || s.Chunks==0)recordingSeconds=V2?NpV2SdControl.RecordedSeconds(s):NpV1BleProtocol.RecordedSeconds(s);
             recordingTime.Text=RecordingTimeText(recordingSeconds)+RecordingStorageText(V2,s);
             firmwareStatus.Visible=recorderVersion!=0;firmwareStatus.Text="Firmware: "+NpFirmwareCatalog.Bundled.Installed((uint)recorderVersion,firmwareIdentity);
@@ -533,6 +537,7 @@ namespace USB512_interface
             uint capacity=current==null?0:current.Capacity;
             return new NpUsbRecordingProfile {
                 AvailableMask=choices.Aggregate(0,(mask,p)=>mask|(int)p.Mask),SelectedMask=selected==null?0:(int)selected.Mask,
+                ExtIoAvailable=!V2&&current!=null&&(current.Flags&NpV1BleProtocol.ExtIoCap)!=0,
                 SelectedHz=selected==null?0:(int)selected.Hz,Rates=choices.Select(p=>(int)p.Hz).Distinct().OrderBy(hz=>hz).ToArray(),
                 Status="Neuropixels V"+recorderVersion+" · SD recording\r\n"+(V2?NpV2SdControl.Describe(current):NpV1BleProtocol.StateText(current)),
                 Validate=(mask,hz)=>choices.Any(p=>p.Mask==(uint)mask && p.Hz==(uint)hz)?null:"This probe combination / sample rate is not supported by the device.",
@@ -551,7 +556,11 @@ namespace USB512_interface
                 Read=async()=>{await ReadStatus();return RecordingProfile();},Configure=ConfigureChannels
             };
             using(var dialog=new NpRecordingDialog(V2,p==null?0:(int)p.Mask,p==null?0:(int)p.Hz,false,false,false,RecordingProfile,null,options)) {
+                dialog.ExtIoAdc=extIoAdc;
                 if(dialog.ShowDialog(DialogOwner)!=DialogResult.OK)return;
+                if(dialog.ExtIoAdc && MessageBox.Show(DialogOwner,
+                    "Record P1 at 30 kHz with ExtIO at 200 kS/s? If factory trims are unavailable, use nominal probe settings and save raw counts for later calibration. No closed-loop or preview.",
+                    "V1 ExtIO ADC",MessageBoxButtons.OKCancel,MessageBoxIcon.Information)!=DialogResult.OK)return;
                 RequireStartNotCanceled();
 #if NP_PREPARATION_ENABLE
                 await RetireBleProbePreparationForSettings();RequireStartNotCanceled();
@@ -560,6 +569,7 @@ namespace USB512_interface
                 mediaCamera.Checked=options.Camera;mediaMicrophone.Checked=options.Microphone;mediaRate.Value=options.CameraHz;
                 uint mask=options.Media?0U:(uint)dialog.ProbeMask,hz=options.Media?0U:(uint)dialog.SampleHz;
                 profiles.SelectedItem=profiles.Items.Cast<Profile>().Single(choice=>choice.Mask==mask && choice.Hz==hz);
+                extIoAdc=dialog.ExtIoAdc;
             }
             var selected=profiles.SelectedItem as Profile;
             var status=await ReadStatus();
@@ -572,10 +582,11 @@ namespace USB512_interface
 #if NP_PREPARATION_ENABLE
             await PrepareBleProbes(status);
 #endif
-            Append("Recording settings saved on the device.");
+            Append(extIoAdc?"P1 30 kHz selected. Start will request ExtIO ADC 200 kS/s, allowing nominal probe settings.":"Recording settings saved on the device.");
         }
         void Profiles(NpSdStatus s)
         {
+            if(s==null)extIoAdc=false;
             var previous = profiles.SelectedItem as Profile;var choices=new List<Profile>();
             if (V2) {
                 foreach(uint mask in new uint[]{1U,3U,7U})if((np2AvailableMask&mask)==mask)
@@ -695,6 +706,10 @@ namespace USB512_interface
             var p = profiles.SelectedItem as Profile; var s = await ReadStatus();
             RequireStartNotCanceled();
             if(p==null)throw new IOException("Select recording settings before Start.");
+            bool adc=!V2&&extIoAdc;
+            if(adc && (p.Mask!=1||p.Hz!=30000||duration!=0||prepared!=null||
+                (s.Flags&NpV1BleProtocol.ExtIoCap)==0||NpClosedLoopSettings.Load(false).Enabled))
+                throw new IOException("Select V1 P1 at 30 kHz, disable closed-loop and use manual Start with ADC firmware.");
             if(V2 && !NpV2SdControl.IsProfile(p.Mask,p.Hz))throw new IOException("Invalid V2 recording profile.");
             BeginBleSessionStorage();
             if(p.Mask!=s.Mask || p.Hz!=s.Hz || !V2 && p.Mask==0 && mediaSettingsChanged){await Apply();s=await ReadStatus();}
@@ -746,8 +761,19 @@ namespace USB512_interface
                 await StageRecordingConfigurations(s);
                 RequireStartNotCanceled();
 #if NP_IMU_GRID_ENABLE && NP_FIRST_SYNC_ENABLE
-                if(s.Mask!=0){int gridEpoch=connection.Epoch;ulong gridPeer=connectedAddress;s=await NpImuGridControl.PrepareBle(s,Send,ReadStatus,true);RequireStartNotCanceled();if(!connection.Connected||connection.Epoch!=gridEpoch||connectedAddress!=gridPeer)throw new IOException("Connection changed during grid selection; recording was not started.");}
+                if(s.Mask!=0){int gridEpoch=connection.Epoch;ulong gridPeer=connectedAddress;s=await NpImuGridControl.PrepareBle(s,Send,ReadStatus,!adc);RequireStartNotCanceled();if(!connection.Connected||connection.Epoch!=gridEpoch||connectedAddress!=gridPeer)throw new IOException("Connection changed during grid selection; recording was not started.");}
 #endif
+                if(adc){
+                    // The first-sync envelope does not carry the ADC rate and nominal policy.
+                    // Send the same immediate NLD1 request as the five-minute SD check.
+                    s=await ReadStatus();RequireStartNotCanceled();
+                    if(!extIoAdc)throw new IOException("ADC selection changed; no Start sent.");
+                    var command=NpV1BleProtocol.ExtIoStart(s,NpV1BleProtocol.EndLba(s,0),session==0?1U:session);
+                    BeginBleRecordingMetadata(s,command);
+                    await Send(command);
+                    Append("P1 Start requested; waiting for ExtIO ADC running status.");
+                    return;
+                }
                 var start=NpSdControl.Request(2, NpSdControl.NextId(s), s.Mask, s.Hz, s.Start, end, session == 0 ? 1U : session, s.Qualified ? 0U : 1U);
                 if(prepared!=null)prepared(s,start);
                 BeginBleRecordingMetadata(s,start);await SendBleSdStart(start);
@@ -896,9 +922,9 @@ namespace USB512_interface
         }
         async Task RequirePreviewRetiredForClosedLoop(NpClosedLoopSettings settings,NpSdStatus s)
         {
-            if(!settings.Enabled || !NpClosedLoopSettings.CanUseDetectors(V2,true,s.Mask,s.Hz,settings.Channels.Length) ||
-                !NpClosedLoopSettings.CanUseSources(V2,true,settings.Channels) || settings.Channels.Any(c=>c==null || c.Filter!=6))return;
-            if(preview!=null && !preview.IsDisposed)throw new IOException("Close NP Preview before configuring closed-loop. Recording has not started.");
+            if(!extIoAdc && (!settings.Enabled || !NpClosedLoopSettings.CanUseDetectors(V2,true,s.Mask,s.Hz,settings.Channels.Length) ||
+                !NpClosedLoopSettings.CanUseSources(V2,true,settings.Channels) || settings.Channels.Any(c=>c==null || c.Filter!=6)))return;
+            if(preview!=null && !preview.IsDisposed)throw new IOException("Close NP Preview before configuring closed-loop or ExtIO ADC. Recording has not started.");
             if(previewLeaseRetireUntil!=0){
                 // Start's successful ReadStatus is a connection-transaction
                 // barrier behind the closed preview's last write. Age its

@@ -26,6 +26,14 @@ namespace CE32_console {
   }
  }
  internal static class NpV1BleProtocol {
+  internal const uint ExtIoCap=32,ExtIoOn=64;
+  internal static byte[] ExtIoStart(NpSdStatus s,uint end,uint session){
+   // Only immediate NLD1 carries NAD1 and opt-in nominal fallback in words 9/10.
+   if(!CanStart(s)||s.Mask!=1||s.Hz!=30000||(s.Flags&(ExtIoCap|ExtIoOn|0x40000000U))!=ExtIoCap||
+      session==0||end<=s.Start||end>s.Capacity)
+    throw new IOException("ExtIO ADC requires idle V1 ADC firmware, P1 at 30 kHz, grid off and writable SD. No Start was sent.");
+   return NpSdControl.Request(2,NpSdControl.NextId(s),1,30000,s.Start,end,session,(s.Qualified?0U:1U)|6U,200000);
+  }
   internal const uint Schedule=1024, Preview=128, Clock=256, Modes=8192;
   // NLD1 destination values differ from the resident boot target numbers.
   internal const uint DestinationLoader=1,DestinationUsbStreaming=2,DestinationDfu=3,DestinationUsbDownload=4;

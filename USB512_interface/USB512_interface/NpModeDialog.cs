@@ -9,6 +9,11 @@ namespace USB512_interface {
   // Null preserves the firmware's default.  A non-null object represents the
   // user's intent, not a promise that the device can attain that exact mode.
   private NpCaptureRequest npRequestedMode;
+  // Bind the explicit opt-in to this device and request, never an exploration or a default.
+  private NpCaptureRequest adcRequest;
+  private string adcDevicePath;
+  private bool npV1ExtAdc {get{return selectedDeviceKind!=DeviceKind.NpV2 && adcRequest!=null &&
+    ReferenceEquals(npRequestedMode,adcRequest) && String.Equals(adcDevicePath,devicePath,StringComparison.OrdinalIgnoreCase);}}
   private NpCaptureSession npCaptureSession;
   // Preferences apply only when the accepted profile makes them meaningful:
   // one probe is already a single file and 30 kHz is already native AP rate.
@@ -104,6 +109,7 @@ namespace USB512_interface {
     if(!caps.Selectable){rates.Clear();rates.Add(caps.ApHz);}
     return new NpUsbRecordingProfile {
      AvailableMask=caps.Selectable?caps.AvailableMask:caps.ActiveMask,SelectedMask=caps.ActiveMask,SelectedHz=caps.ApHz,Rates=rates.ToArray(),
+     ExtIoAvailable=(caps.AvailableMask&1)!=0 && (caps.Rates[0]&NpCaptureMode.RateBit(30000))!=0,
      Status="Device: Neuropixels V1\r\n"+(service!=null && service.Role==3?"SD-download mode; Start prepares USB streaming.\r\n":"")+"Available: "+NpCaptureRequest.Ports(caps.AvailableMask)+"; active: "+NpCaptureRequest.Ports(caps.ActiveMask)+" at "+caps.ApHz+" Hz\r\n384 AP + 384 LFP channels per probe. The firmware resolves the requested rate; the accepted rate is saved with the recording.\r\nMisc signals retain device timestamps; analogin.dat uses a held-value 1,250 Hz grid.",
      Validate=(mask,hz)=>{
       if(mask==0 || (mask&~caps.AvailableMask)!=0)return "Select available connectors.";
@@ -141,6 +147,7 @@ namespace USB512_interface {
     using(var dialog=new NpRecordingDialog(np2,np2?(int)npV2RequestedProbeMask:npRequestedMode==null?0:npRequestedMode.ProbeMask,
     np2?(int)npV2RequestedSampleHz:npRequestedMode==null?30000:npRequestedMode.RequestedApHz,
     npMergeProbeDat,npUpsampleAp15To20,npRecordMiscSignals,ReadNpRecordingProfile,ShowNpProbeConfiguration)) {
+    dialog.ExtIoAdc=npV1ExtAdc;
     if(dialog.ShowDialog(this)==DialogResult.OK) {
      if(npPreparationStopRequested)throw new OperationCanceledException("Settings canceled by Stop.");
 #if NP_PREPARATION_ENABLE
@@ -150,6 +157,8 @@ namespace USB512_interface {
      if(np2){npV2RequestedProbeMask=(uint)dialog.ProbeMask;npV2RequestedSampleHz=(uint)dialog.SampleHz;}
      else {var profile=ReadNpRecordingProfile();int mask=dialog.ProbeMask==0?profile.SelectedMask:dialog.ProbeMask;npRequestedMode=mask==0?null:new NpCaptureRequest(mask,dialog.SampleHz);}
      npMergeProbeDat=dialog.Merge;npUpsampleAp15To20=dialog.Upsample;npRecordMiscSignals=dialog.Misc;
+     adcRequest=!np2&&dialog.ExtIoAdc?npRequestedMode:null;
+     adcDevicePath=adcRequest==null?null:devicePath;
 #if NP_FIRST_SYNC_ENABLE
      BeginUsbRtcSettingsSetup(np2?NpV2FirmwareForm.Uid(devicePath):NpV1Management.UidFromPath(devicePath),np2?2:1,
       np2?npV2RequestedProbeMask:npRequestedMode==null?0U:(uint)npRequestedMode.ProbeMask,

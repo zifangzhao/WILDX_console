@@ -262,6 +262,7 @@ namespace USB512_interface
         internal int PendingLanePackets { get { return lane; } }
         ushort miscSequence;bool haveMisc;
         internal Action<byte[],int,int> OnMisc;
+        internal Action<byte[],long> OnExtIoPacket;
         internal Action OnTransportLoss;
         internal Action<byte[],int,int,byte,ushort> OnCamera;
         internal NpTaggedPacketParser(int mask,int batchPackets) : this(mask,batchPackets,false) {}
@@ -304,6 +305,10 @@ namespace USB512_interface
                     target=packet[2]==3?6+NpCameraRecording.PayloadLength(packet[3]):512;
                     if(stored!=target)continue;
                     if(BitConverter.ToUInt16(packet,0)!=0xa512)throw new IOException("NP packet magic lost.");
+                    if(OnExtIoPacket!=null) {
+                        OnExtIoPacket(packet,Packets);
+                        if(packet[2]==0x7A) {stored=0;continue;}
+                    }
                     ushort seq=BitConverter.ToUInt16(packet,4);
                     if(packet[2]==3) {
                         if(PairedRaw && lane!=0)throw new IOException("Camera packet interrupted a paired NP four-lane group.");
@@ -785,6 +790,7 @@ namespace USB512_interface
         internal readonly List<NpProbeRecording> Probes=new List<NpProbeRecording>();
         readonly NpProbeRecording[] byProbe=new NpProbeRecording[4];
         internal Action<byte[],int,int> OnMisc;
+        internal Action<byte[],long> OnExtIoPacket;
         internal Action<byte[],int,int,byte,ushort> OnCamera;
         internal Action OnTransportLoss;
         internal Action<int,short[],int,short[],int> OnSamples;
@@ -881,6 +887,12 @@ namespace USB512_interface
             if(caps!=null && (caps.WireId==0x76 || caps.WireId==0x77))
                 tagged=new NpTaggedPacketParser(ProbeMask,caps.BatchPackets,caps.WireId==0x77,
                     synchronous && ProbeMask==3 && ApHz==20000 && caps.WireId==0x77 && !UpsampledAp && OnCamera==null);
+            if(OnExtIoPacket!=null) {
+                if(!synchronous || !Tagged || ProbeMask!=1 || ApHz!=30000 || caps.WireId!=0x76 ||
+                   caps.BatchPackets!=112 || OnCamera!=null || OnMisc==null)
+                    throw new IOException("Unsupported V1 ExtIO ADC recording profile.");
+                tagged.OnExtIoPacket=OnExtIoPacket;
+            }
             var active=new List<int>();foreach(int id in new[]{1,2,3})if((ProbeMask&(1<<(id-1)))!=0)active.Add(id);
             if(options.MergeProbeDat && active.Count>1){
                 merged=new NpMergedDatWriter(folder,active.ToArray(),UpsampledAp);

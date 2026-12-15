@@ -147,6 +147,7 @@ namespace USB512_interface
         // Camera is part of the normal recording stream.  The preview window only
         // controls display; it never changes which sources are recorded.
         private bool captureCameraEnabled;
+        private bool captureV1ExtIoAdc;
         private ushort requestedStreams = (ushort)(USB512WinUsbDevice.StreamMaskEphys |
                                                    USB512WinUsbDevice.StreamMaskImu |
                                                    USB512WinUsbDevice.StreamMaskCamera |
@@ -946,6 +947,16 @@ namespace USB512_interface
         {
             if (usbQualityRunning || running || npSettingsApplying || systemInfoActive!=0 || String.IsNullOrWhiteSpace(devicePath) || String.IsNullOrWhiteSpace(saveFolder))
                 return;
+            // Freeze the explicit dialog choice before a V1 clock-mode reconnect
+            // can change the device path. Preview and preparation never arm ADC.
+            captureV1ExtIoAdc=selectedDeviceKind==DeviceKind.XeNp && npV1ExtAdc;
+            if(captureV1ExtIoAdc && (NpExplorationActive || npCameraEnabled || !npRecordMiscSignals ||
+                npRequestedMode==null || npRequestedMode.ProbeMask!=1 || npRequestedMode.RequestedApHz!=NpV1UsbAdc.ApHz ||
+                npPreviewShowRequested || (neuropixelsPreview!=null && !neuropixelsPreview.IsDisposed && neuropixelsPreview.Visible))) {
+                MessageBox.Show(this,"ExtIO ADC requires P1 at 30 kHz with Misc signals enabled. Close preview and turn off camera and exploration.",
+                    "V1 ExtIO ADC",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+                return;
+            }
             if (selectedDeviceKind == DeviceKind.NpUnavailable)
             {
                 MessageBox.Show(this, "This NP USB device did not answer its protocol-status request. When the device is idle, reconnect it and Refresh before recording.",
@@ -1353,6 +1364,7 @@ namespace USB512_interface
             USB512WinUsbQueuedReader reader=null;
             XeNpStatus profile=null;
             var parser=new NpCaptureSession();
+            NpV1UsbAdc extIo=null;
             if(npRunCalibration!=null)parser.SampleCorrection=npRunCalibration.Correct;
             NpRecordingSettings settings=npRecordingSettings;
             NpCameraRecording camera=null;
@@ -1432,6 +1444,15 @@ namespace USB512_interface
                 }
                 profile=device.GetStatus();
                 npFreshStartAvailable=profile.SupportsFreshStart;
+                if(captureV1ExtIoAdc) {
+                    if(modeCaps==null || modeCaps.ActiveMask!=1 || modeCaps.ApHz!=NpV1UsbAdc.ApHz ||
+                       modeCaps.WireId!=0x76 || modeCaps.BatchPackets!=NpV1UsbAdc.Batch ||
+                       !modeCaps.SupportsStartupAdmission || !profile.UsesV1SynchronousReads || !profile.SupportsFreshStart)
+                        throw new IOException("ExtIO ADC requires the V1 P1/30 kHz USB firmware. No fallback or START sent.");
+                    if(NpClosedLoopSettings.Load(false).Enabled)
+                        throw new IOException("Turn off closed-loop before V1 ExtIO ADC recording. No START sent.");
+                    modeResolution+="; ExtIO ADC 200 kS/s requested";
+                }
                 int captureRateHz=modeCaps==null?profile.ApSampleRateHz:modeCaps.ApHz;
                 if(modeCaps==null)profile.RequireCaptureProfile(captureRateHz,profile.Layout);
                 if(modeCaps==null && requestedMode!=null)
@@ -1439,7 +1460,12 @@ namespace USB512_interface
                 synchronousV1=profile.UsesV1SynchronousReads;
                 if(synchronousV1) {
                     readBytes=128*1024;
-                    readDepth=16;
+                    // The paired native profiles need queued WinUSB credit to
+                    // keep the device draining during a Windows scheduling stall.
+                    bool pairedHighRate=modeCaps!=null &&
+                        ((captureRateHz==20000 && modeCaps.WireId==0x77) ||
+                         (captureRateHz==15000 && modeCaps.ActiveMask==3));
+                    readDepth=pairedHighRate || captureV1ExtIoAdc ? 64 : 16;
                 }
                 // Only a user-initiated new recording may acknowledge an old
                 // fault, and only with firmware advertising fresh START reset.
@@ -1494,6 +1520,7 @@ namespace USB512_interface
 #endif
                 parser.OnMisc=delegate(byte[] bytes,int offset,int length) {
                     if(NpImuGridCarrier.IsUsb(bytes,offset,length)){
+                        if(extIo!=null)throw new IOException("Unexpected timing grid in ExtIO ADC mode.");
 #if NP_IMU_GRID_ENABLE && NP_FIRST_SYNC_ENABLE
                         if(imuGrid!=null)imuGrid.Feed(bytes,offset,length);
 #endif
@@ -1515,6 +1542,10 @@ namespace USB512_interface
                     }
                 };
                 parser.OnTransportLoss=delegate {if(sensors!=null)sensors.NotifyTransportLoss();};
+                if(captureV1ExtIoAdc) {
+                    extIo=NpV1UsbAdc.Create(runFolder);
+                    parser.OnExtIoPacket=extIo.Observe;
+                }
                 parser.Configure(runFolder,profile,modeCaps,new NpCaptureOptions(npMergeProbeDat,npUpsampleAp15To20));
                 if(settings!=null) {
                     settings.Requested(requestedMode==null?null:(int?)requestedMode.RequestedApHz,
@@ -1525,6 +1556,7 @@ namespace USB512_interface
                     settings.Context("physical_ports_known",parser.PhysicalPortsKnown);
                     settings.Streams(npRecordMiscSignals,null,captureCameraEnabled);
                     settings.Context("misc_signals_requested",npRecordMiscSignals);
+                    if(extIo!=null)settings.Context("extio_adc_requested_hz",NpV1UsbAdc.Rate);
                     settings.PlannedLayout(parser.ProbeMask,parser.MergedDat,parser.Probes.Count>1 && !parser.MergedDat);
                     settings.Write();
                 }
@@ -1620,7 +1652,9 @@ namespace USB512_interface
                         message=>File.AppendAllText(Path.Combine(runFolder,"closed_loop_setup_status.txt"),message+Environment.NewLine),runFolder).GetAwaiter().GetResult();
                     acquisitionTiming.Observe(device.GetFreshDeviceTick);
                     acquisitionTiming.ObserveCycleClock(device.GetCycleClock);
-                    usbTiming=NpUsbTimingSession.Prepare(runFolder,NpV1Management.UidFromPath(devicePath),1,
+                    // The P1+ADC profile uses ordinary sensor packets, not the
+                    // optional first-sync/timing or indexed IMU grid carriers.
+                    if(extIo==null)usbTiming=NpUsbTimingSession.Prepare(runFolder,NpV1Management.UidFromPath(devicePath),1,
                         device.GetUsbTimingInfo,device.SetUsbTiming,device.GetUsbTimingPrearm,device.CreateUsbTimingOut
 #if NP_FIRST_SYNC_ENABLE
                         ,device.GetUsbFirstSyncInfo
@@ -1640,8 +1674,21 @@ namespace USB512_interface
                     if(sensors!=null&&!imuGridSelected)sensors.ConfigureFine(NpV1Management.UidFromPath(devicePath),()=>usbTiming==null?null:usbTiming.FineRoot);
                     if(!running)throw new OperationCanceledException("Recording stopped before capture started.");
 #endif
+                    if(extIo!=null) {
+                        var loopSettings=NpClosedLoopSettings.Load(false);
+                        if(loopSettings.Enabled || loopSettings.MayBeConfigured || imuGridSelected)
+                            throw new IOException("ExtIO ADC requires closed-loop and the timing grid off. No START sent.");
+                        device.SelectV1ExtIoAdc();
+                    }
                 });
                 if(usbTiming!=null)usbTiming.Start();
+                if(extIo!=null) {
+                    var admission=device.StartupAdmission;
+                    if(admission==null || admission.State!=2 || admission.RequestedMask!=1 || admission.AcceptedMask!=1 ||
+                       admission.ApHz!=NpV1UsbAdc.ApHz || admission.SessionId!=profile.SessionId)
+                        throw new IOException("ExtIO ADC requires exact P1/30 kHz admission. Capture was not released.");
+                    extIo.Bind(profile.SessionId);
+                }
                 if(profile.ApSampleRateHz!=parser.ApHz)
                     throw new IOException("Actual READY NP rate differs from the configured parser. Capture was not released.");
                 if(device.StartupAdmission!=null) {
@@ -1821,6 +1868,16 @@ namespace USB512_interface
                     foreach(var probe in parser.Probes)if(probe.ApRows==0 || probe.LfpRows==0)
                         failure="Probe "+probe.Probe+" produced no complete AP/LFP rows; recording is not qualified.";
                 }
+                if(extIo!=null) {
+                    try {
+                        using(extIo) {
+                            if(failure==null && finalStatusRead)extIo.Complete(parser.Probes[0].ApRows);
+                        }
+                    } catch(Exception ex) {
+                        cleanupSafe=timelineClosureSafe=false;
+                        if(failure==null)failure="ExtIO ADC save failed: "+ex.Message;
+                    }
+                }
                 if(device!=null && stoppedForProbeMetadata && parser.Probes.Count>0) {
                     acquisitionTiming.Read(device.GetAcquisitionAnchor);
                     acquisitionTiming.Observe(device.GetFreshDeviceTick);
@@ -1900,6 +1957,11 @@ namespace USB512_interface
                     settings.Finished(failure==null && finalStatusRead,failure);
                     settings.Streams(npRecordMiscSignals,sensors==null?(bool?)false:sensors.ImuSamples>0,captureCameraEnabled);
                     settings.Context("imu_valid_samples",sensors==null?null:(object)sensors.ImuSamples);
+                    if(extIo!=null) {
+                        settings.Context("extio_adc_samples",extIo.Samples);
+                        settings.Context("extio_adc_file","adc.dat");
+                        if(extIo.Samples>0)settings.Context("extio_adc_rate_hz",NpV1UsbAdc.Rate);
+                    }
                     settings.Context("probe_metadata_status",probeMetadataStatus);
                     settings.Context("lfp_time_output",parser.LfpTimeOutputs);
                     settings.Context("timestamp_calibration_file",NpTimeCorrection.ReportName);
@@ -2017,6 +2079,7 @@ namespace USB512_interface
                         "counter_errors="+parser.CounterErrors,
                         "startup_discarded_bytes="+parser.StartupDiscardedBytes
                     });
+                    if(extIo!=null)File.AppendAllLines(Path.Combine(runFolder,"neuropixels_capture_status.txt"),extIo.Status());
                 } catch(Exception ex) { cleanupSafe=timelineClosureSafe=false; if(failure==null)failure="Could not save recording status: "+ex.Message; }
                 // Final sidecars must exist before copying/indexing the segment,
                 // including a failed segment that will immediately reconnect.
@@ -4209,6 +4272,10 @@ namespace USB512_interface
 
         private void btnScope_Click(object sender, EventArgs e)
         {
+            if(running && captureV1ExtIoAdc) {
+                lblRecInfo.Text="V1 ExtIO ADC recording is active. Stop before opening preview.";
+                return;
+            }
             if (selectedDeviceKind == DeviceKind.XeNp || selectedDeviceKind == DeviceKind.NpV2)
             {
                 bool np2=selectedDeviceKind==DeviceKind.NpV2;

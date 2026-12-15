@@ -18,7 +18,7 @@ namespace USB512_interface
         uint selectedFamily;
         bool IsV2 {get{return selectedFamily==2;}}
         internal void SelectFullBundle(){bundledPart.SelectedIndex=1;}
-        void SetFirmwareTargets(){firmwareTarget.Items.Clear();firmwareTarget.Items.AddRange(IsV2?new object[]{"V2 Neuropixels"}:new object[]{"V1 Neuropixels","V1 Camera"});firmwareTarget.SelectedIndex=0;}
+        void SetFirmwareTargets(){firmwareTarget.Items.Clear();firmwareTarget.Items.AddRange(IsV2?new object[]{"V2 Neuropixels"}:new object[]{"V1 Neuropixels","V1 Camera","V1 NP1 + ExtIO ADC (P1 30 kHz)"});firmwareTarget.SelectedIndex=0;}
         string DeviceUid(object target){var v1=target as NpV1Target;var v2=target as V2Target;return v1!=null?v1.Uid:v2==null?null:v2.Uid;}
         void SelectDevice()
         {
@@ -49,6 +49,7 @@ namespace USB512_interface
         async Task UpdateBundledFirmware()
         {
             var release=SelectedFirmwareTarget;if(working||release==null)return;
+            if(IsAdcTarget && bundledPart.SelectedIndex!=1)throw new IOException("The V1 ADC profile needs the full APP + USB + boot bundle.");
             if(bundledPart.SelectedIndex==0){
                 if(IsV2){string path=NpFirmwareNotice.SelectAppPath(this,release);if(path!=null)await UpdateV2App(path);}
                 else await UseBundledApp(r=>NpFirmwareNotice.SelectAppPath(this,r),path=>UpdateApp(path));

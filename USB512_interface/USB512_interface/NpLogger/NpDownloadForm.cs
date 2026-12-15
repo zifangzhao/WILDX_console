@@ -341,7 +341,7 @@ namespace CE32_console
                 // Revalidate directory on the new connection; never trust stale UI extents.
                 var current=ReadCatalog(stream,source,null,listedRecoverySearch);
                 for(int i=0;i<chosen.Count;i++) {
-                    var r=chosen[i];if(!current.Any(n=>n.Downloadable&&n.Start==r.Start&&n.End==r.End&&n.Session==r.Session&&n.Chunks==r.Chunks&&n.State==r.State&&n.Fault==r.Fault&&n.FormatVersion==r.FormatVersion&&n.CameraHz==r.CameraHz&&n.MicrophoneHz==r.MicrophoneHz&&n.ProbeMask==r.ProbeMask&&n.ApHz==r.ApHz))throw new IOException("Recording directory changed. Refresh before downloading.");
+                    var r=chosen[i];if(!current.Any(n=>n.Downloadable&&n.Start==r.Start&&n.End==r.End&&n.Session==r.Session&&n.Chunks==r.Chunks&&n.State==r.State&&n.Fault==r.Fault&&n.FormatVersion==r.FormatVersion&&n.CameraHz==r.CameraHz&&n.MicrophoneHz==r.MicrophoneHz&&n.ProbeMask==r.ProbeMask&&n.ApHz==r.ApHz&&n.ExtIoAdc==r.ExtIoAdc))throw new IOException("Recording directory changed. Refresh before downloading.");
                     string name=USB512_interface.NpFolderNaming.DownloadName(label,NpDownloadCatalog.RecordingStartTime(stream,r),"NP_"+r.Session+"_LBA"+r.Start);
                     using(var destination=USB512_interface.NpFolderNaming.Reserve(root,name)) {
                     string output=destination.Path;int index=i;
@@ -404,6 +404,8 @@ namespace CE32_console
                         }catch(Exception ex){System.Diagnostics.Trace.WriteLine("Download timing report unavailable: "+ex.Message);}
                     }
                     nativeDone+=sourceBytes(r);nativeSeconds+=watch.Elapsed.TotalSeconds;
+                    if(r.ExtIoAdc!=null)foreach(string line in File.ReadLines(Path.Combine(output,NpV1SdAdc.EncodingFile)))
+                        if(line.StartsWith("warning=",StringComparison.Ordinal))conversionWarnings.Add("Session "+r.Session+": "+line.Substring(8));
                     if(merge && !r.Media && (r.Chunks>0 || recoverInterrupted&&r.PowerInterruptedRecovery))NpSdDatMerge.ExportTimed(output,r.V2,(int)r.ProbeMask,(int)r.ApHz,()=>cancelled,
                         (p,message)=>((IProgress<Tuple<int,string>>)ui).Report(Tuple.Create((index*100+70+Math.Min(29,p*29/100))/chosen.Count,message+"\r\n"+output)));
                     if(r.RecoveryNotice!=null)File.WriteAllText(Path.Combine(output,"download_catalog.txt"),

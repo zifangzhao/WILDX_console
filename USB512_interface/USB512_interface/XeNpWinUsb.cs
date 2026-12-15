@@ -222,6 +222,19 @@ namespace USB512_interface
             return caps;
         }
 
+        // One-shot selector for the next START, never for preview or Prepare.
+        // Do not retry an ambiguous OUT; its actual effect is checked on wire.
+        internal void SelectV1ExtIoAdc()
+        {
+            var caps=GetModeCapabilities();
+            var status=GetStatus();
+            if(status.Streaming || !status.UsesV1SynchronousReads || !status.SupportsFreshStart ||
+               caps==null || !caps.SupportsStartupAdmission || caps.ActiveMask!=1 ||
+               caps.ApHz!=30000 || caps.WireId!=0x76 || caps.BatchPackets!=112)
+                throw new IOException("ExtIO ADC needs idle V1 P1 at 30 kHz with tagged admission. No START sent.");
+            VendorOut(0xDB,200,0xA1D1);
+        }
+
         internal XeNpStatus Start(ushort mcoDivider)
         {return StartPrepared(mcoDivider,null);}
         internal XeNpStatus StartPrepared(ushort mcoDivider,Action beforeStart)

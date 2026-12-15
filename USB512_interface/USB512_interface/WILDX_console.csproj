@@ -125,6 +125,8 @@
     <Compile Include="..\..\Neuropixels\USBConsoleV2\NpV2UsbConsole.cs"><Link>NpV2UsbConsole.cs</Link></Compile>
     <Compile Include="XeNpStreamDecoder.cs" />
     <Compile Include="NpCaptureModes.cs" />
+    <Compile Include="NpV1UsbAdc.cs" />
+    <Compile Include="NpLogger\NpV1SdAdc.cs" />
     <Compile Include="NpModeDialog.cs" />
     <Compile Include="NpProbePreparation.cs" />
     <Compile Include="NpRecordingUtc.cs" />
@@ -315,7 +317,7 @@
       <Link>Firmware\%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="..\..\Firmware\V1\*.hex;..\..\Firmware\V1\README.md">
+    <Content Include="..\..\Firmware\V1\*.hex;..\..\Firmware\V1\README.md;..\..\Firmware\V1\NPADC.json">
       <Link>Firmware\V1\%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>

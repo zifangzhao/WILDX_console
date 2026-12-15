@@ -16,6 +16,7 @@ namespace CE32_console
         internal long CatalogEnd,CommittedEnd;
         internal bool OpenTail;
         internal string RecoveryNotice;
+        internal string ExtIoAdc;
         internal bool Downloadable{get{return string.IsNullOrEmpty(ValidationError);}}
         internal bool V2{get{return FormatVersion==11 || FormatVersion==12 || FormatVersion==13 || FormatVersion==14 || FormatVersion==15 || FormatVersion==16;}}
         internal bool Media{get{return (FormatVersion==7 || FormatVersion==8) && ProbeMask==0 && ApHz==0;}}
@@ -40,6 +41,7 @@ namespace CE32_console
             if(V2)return string.Format("Session {0} | NP2 {1} | {2:N0} samples/s | {3:N1} s | {4} | {5}{6}",Session,V2ProbeLabel,ApHz,V2DurationSeconds,RecordedSize,state,RecoveryNotice==null?"":" — "+RecoveryNotice);
             string notice=RecoveryNotice==null?"":" — "+RecoveryNotice;
             if(Media)return string.Format("Session {0} | Camera {1} fps / microphone {2:N0} Hz | {3} | {4}",Session,CameraHz,MicrophoneHz,RecordedSize,state)+notice;
+            if(ExtIoAdc!=null)state=ExtIoAdc+" | "+state;
             return string.Format("Session {0} | mask "+ProbeMask+" | AP {1:N0} / LFP {2:N0} Hz | {3:N1} s | {4} | {5}",Session,ApHz,LfpHz,Chunks*(LaneBytes*4.0)/(ApHz*780.0*NpSdGeometry.Count(ProbeMask)),RecordedSize,state)+notice;
         }
     }
@@ -249,7 +251,7 @@ namespace CE32_console
                         catch(InvalidDataException ex){validationError=ex.Message;}
                     }else NpSdGeometry.Validate(h,f,start,end);
                     uint chunks=NpDownloadStream.U(f,68),rate=NpDownloadStream.U(h,24);
-                    return new NpDownloadRecord{ValidationError=validationError,FormatVersion=NpDownloadStream.U(h,8),CameraHz=NpDownloadStream.U(h,112),MicrophoneHz=NpDownloadStream.U(h,116),ProbeMask=NpDownloadStream.U(h,16),LaneBytes=NpDownloadStream.U(h,32),Start=start,End=end,Session=NpDownloadStream.U(h,12),Chunks=chunks,ApHz=rate,LfpHz=rate/12,State=NpDownloadStream.U(f,60),Fault=NpDownloadStream.U(f,64)};
+                    return new NpDownloadRecord{ValidationError=validationError,ExtIoAdc=NpV1SdAdc.Label(h,f),FormatVersion=NpDownloadStream.U(h,8),CameraHz=NpDownloadStream.U(h,112),MicrophoneHz=NpDownloadStream.U(h,116),ProbeMask=NpDownloadStream.U(h,16),LaneBytes=NpDownloadStream.U(h,32),Start=start,End=end,Session=NpDownloadStream.U(h,12),Chunks=chunks,ApHz=rate,LfpHz=rate/12,State=NpDownloadStream.U(f,60),Fault=NpDownloadStream.U(f,64)};
         }
     }
     internal static class NpCardFormat {

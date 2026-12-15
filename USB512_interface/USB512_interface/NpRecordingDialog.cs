@@ -13,6 +13,7 @@ namespace USB512_interface
     {
         internal int AvailableMask, SelectedMask, SelectedHz;
         internal int[] Rates;
+        internal bool ExtIoAvailable;
         internal string Status;
         internal Func<int,int,string> Validate;
         internal Func<int,int,string> Warning;
@@ -37,6 +38,9 @@ namespace USB512_interface
         readonly CheckBox merge = new CheckBox { Text="Merge active probes into one DAT per signal band", AutoSize=true };
         readonly CheckBox upsample = new CheckBox { Text="Resample 15 kHz AP output to 20 kHz", AutoSize=true };
         readonly CheckBox misc = new CheckBox { Text="Record misc signals (IMU, analog input and clock)", AutoSize=true };
+        readonly CheckBox extIo = new CheckBox { Text="ExtIO ADC · 200 kS/s (P1 only, 30 kHz AP · requires V1 ADC firmware)", AutoSize=true };
+        bool restoreAdc;
+        internal bool ExtIoAdc { get { return extIo.Enabled && extIo.Checked; } set { restoreAdc=value; } }
         readonly Button accept = new Button { Text="Save settings", AutoSize=true, Enabled=false };
         readonly Button refresh = new Button { Text="Read device status", AutoSize=true };
         readonly ComboBox source = new ComboBox { DropDownStyle=ComboBoxStyle.DropDownList, Width=200 };
@@ -72,7 +76,8 @@ namespace USB512_interface
             StartPosition=FormStartPosition.CenterParent;Icon=NpPreviewTheme.ApplicationIcon;
             var layout=new TableLayoutPanel { Dock=DockStyle.Fill,ColumnCount=1,RowCount=8,Padding=new Padding(18) };
             foreach(int height in new[]{36,40,42,28,0,sd==null?88:0,44,46})layout.RowStyles.Add(new RowStyle(height==0?SizeType.Percent:SizeType.Absolute,height==0?100:height));
-            if(sd!=null){layout.RowStyles[5].SizeType=SizeType.Absolute;layout.RowStyles[5].Height=0;}
+            if(sd!=null)layout.RowStyles[5].SizeType=SizeType.Absolute;
+            if(!np2)layout.RowStyles[5].Height=sd==null?120:36;
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));Controls.Add(layout);
             var heading=new FlowLayoutPanel {Dock=DockStyle.Fill};heading.Controls.Add(WildXTheme.Label(sd!=null&&sd.MediaAvailable?"Recording source":"Connectors",true));
             source.Items.AddRange(new object[]{"Neuropixels","Camera / Microphone"});source.SelectedIndex=sd!=null&&sd.Media?1:0;
@@ -91,6 +96,14 @@ namespace USB512_interface
             var options=new FlowLayoutPanel { Dock=DockStyle.Fill,FlowDirection=FlowDirection.TopDown,WrapContents=false };
             merge.Checked=mergeProbes;upsample.Checked=resample;upsample.Visible=!np2;misc.Checked=recordMisc;
             if(sd==null)options.Controls.AddRange(new Control[]{merge,upsample,misc});
+            if(!np2){
+                options.Controls.Add(extIo);
+                extIo.CheckedChanged+=delegate {
+                    if(extIo.Checked && sd==null)misc.Checked=true;
+                    misc.Enabled=!extIo.Checked;
+                    UpdateSelection();
+                };
+            }
             layout.Controls.Add(options,0,5);
             configuration=new Button { Text="Probe configuration…",AutoSize=true };
             configuration.Click+=async delegate {
@@ -150,6 +163,8 @@ namespace USB512_interface
                 rate.SelectedIndex=Array.IndexOf(next.Rates,wanted);
                 if(rate.SelectedIndex<0 && rate.Items.Count>0)rate.SelectedIndex=0;
                 profile=next;UpdateSelection();
+                if(restoreAdc && extIo.Enabled)extIo.Checked=true;
+                restoreAdc=false;
         }
         void UpdateSelection()
         {
@@ -160,9 +175,13 @@ namespace USB512_interface
             for(int i=0;i<3;i++)ports[i].Enabled=profile!=null && !automatic.Checked && (profile.AvailableMask&(1<<i))!=0;
             rate.Enabled=profile!=null && rate.Items.Count>0;
             int effective=profile==null?0:automatic.Checked?profile.SelectedMask:ProbeMask;
+            extIo.Visible=!np2&&!Media;
+            extIo.Enabled=!np2&&!Media&&profile!=null&&profile.ExtIoAvailable&&effective==1&&SampleHz==30000;
+            if(!extIo.Enabled)extIo.Checked=false;
             closedLoop.Enabled=!loading&&(NpClosedLoopSettings.CanUseDetectors(np2,sd!=null,(uint)effective,(uint)SampleHz,1)||
                 NpClosedLoopSettings.CanUseDetectors(np2,sd!=null,(uint)effective,(uint)SampleHz,2));
             merge.Enabled=NpCaptureMode.Count(effective)>1;
+            if(ExtIoAdc)closedLoop.Enabled=false;
             upsample.Enabled=SampleHz==15000;
             string problem=profile==null?null:Media?(!camera.Checked&&!microphone.Checked?"Select camera or microphone.":null):profile.Validate(effective,SampleHz);
             accept.Enabled=!loading && profile!=null && (Media||SampleHz!=0) && problem==null;

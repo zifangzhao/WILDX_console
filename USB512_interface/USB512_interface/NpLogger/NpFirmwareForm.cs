@@ -16,6 +16,9 @@ namespace USB512_interface
         readonly ComboBox firmwareTarget=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Dock=DockStyle.Fill,AccessibleName="Bundled firmware"};
         readonly NpFirmwareRelease cameraTarget;
         readonly string cameraTargetError;
+        readonly NpFirmwareRelease adcTarget;
+        readonly string adcTargetError;
+        bool IsAdcTarget {get{return !IsV2 && firmwareTarget.SelectedIndex==2;}}
         protected readonly Label status=new Label{Text="Refresh to discover V1/V2 loggers (identified by MCU UID).",AutoSize=true,MaximumSize=new Size(810,0)};
         readonly Label progressText=new Label{AutoSize=true,Text="Idle",MaximumSize=new Size(850,0)};
         readonly ProgressBar progress=new ProgressBar{Dock=DockStyle.Fill};
@@ -52,6 +55,7 @@ namespace USB512_interface
             Icon=NpPreviewTheme.ApplicationIcon;
             ClientSize=new Size(900,560);MinimumSize=new Size(780,510);StartPosition=FormStartPosition.CenterParent;
             try{cameraTarget=ReadCameraTarget();}catch(Exception error){cameraTargetError=error.Message;}
+            try{adcTarget=ReadAdcTarget();}catch(Exception error){adcTargetError=error.Message;}
             SetFirmwareTargets();
             bundledPart.Items.AddRange(new object[]{"APP only","Full bundle: APP + USB + boot"});bundledPart.SelectedIndex=0;
             var layout=new TableLayoutPanel{Dock=DockStyle.Fill,Padding=new Padding(12),ColumnCount=1,RowCount=8};
@@ -77,7 +81,7 @@ namespace USB512_interface
             moreTools.Click+=delegate{toolsExpanded=!toolsExpanded;firmwareTools.Visible=toolsExpanded;moreTools.Text=toolsExpanded?"Fewer tools":"More tools…";};
             refresh.Click+=delegate{Discover();};inspect.Click+=async delegate{await InspectStatus();};
             devices.SelectedIndexChanged+=delegate{SelectDevice();};
-            firmwareTarget.SelectedIndexChanged+=delegate{status.Text=(deviceStatus==null?"Read status before updating or changing mode on this device.":deviceStatus.Description)+FirmwareVersions();UpdateControls();};
+            firmwareTarget.SelectedIndexChanged+=delegate{if(IsAdcTarget)SelectFullBundle();else bundledPart.SelectedIndex=0;status.Text=(deviceStatus==null?"Read status before updating or changing mode on this device.":deviceStatus.Description)+FirmwareVersions();UpdateControls();};
             update.Click+=async delegate{await UpdateApp();};abortUpdate.Click+=async delegate{await AbortUpdate();};romDfu.Click+=async delegate{await RequestRomDfu();};
             exitRecovery.Click+=async delegate{if(IsV2)await V2Mode("--stream");else await SwitchMode(2,"USB streaming");};
             flash.Click+=async delegate{await FlashFirmware();};locateCli.Click+=delegate{LocateCli();};
@@ -92,7 +96,21 @@ namespace USB512_interface
             status.ForeColor=progressText.ForeColor=WildXTheme.Muted;status.Text+=FirmwareVersions();
         }
         void Discover(){DiscoverDevices();}
-        NpFirmwareRelease SelectedFirmwareTarget {get{return IsV2?NpFirmwareCatalog.Bundled.For(2):firmwareTarget.SelectedIndex==0?NpFirmwareCatalog.Bundled.For(1):firmwareTarget.SelectedIndex==1?cameraTarget:null;}}
+        NpFirmwareRelease SelectedFirmwareTarget {get{return IsV2?NpFirmwareCatalog.Bundled.For(2):firmwareTarget.SelectedIndex==0?NpFirmwareCatalog.Bundled.For(1):firmwareTarget.SelectedIndex==1?cameraTarget:IsAdcTarget?adcTarget:null;}}
+        static NpFirmwareRelease ReadAdcTarget()
+        {
+            var catalog=NpFirmwareCatalog.Bundled;
+            var manifest=new FileInfo(Path.Combine(catalog.Root,"V1","NPADC.json"));
+            if(!manifest.Exists || manifest.Length>16384)throw new IOException("V1 ADC bundle not installed.");
+            var r=new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<NpFirmwareRelease>(File.ReadAllText(manifest.FullName));
+            if(r==null||r.family!=1||r.appCrc32!="893AD2DE"||r.usbCrc32!="33D2B6D0"||r.full==null||
+                r.full.path!="V1/V1_FUSED_BOOT_USB33D2B6D0_APP893AD2DE.hex"||
+                r.full.sha256!="8852340D4F5A44D5252DFFACF2A302D35AF24FF263AF582C21DC38BB9399B2BF"||
+                r.files==null||!r.files.Any(x=>x.path==r.full.path&&x.sha256==r.full.sha256))
+                throw new IOException("Unexpected V1 ExtIO ADC firmware identity.");
+            foreach(var file in r.files)catalog.CheckedPath(file);
+            return r;
+        }
         static NpFirmwareRelease ReadCameraTarget()
         {
             var catalog=NpFirmwareCatalog.Bundled;
@@ -118,7 +136,7 @@ namespace USB512_interface
         {
             var release=SelectedFirmwareTarget;
             return "\r\nInstalled: "+NpFirmwareCatalog.Bundled.Installed(selectedFamily,firmwareIdentity)+"\r\nBundled: "+(release==null?"Unavailable":release.Versions)+
-                (release==null?"\r\n"+(!IsV2&&firmwareTarget.SelectedIndex==1?cameraTargetError:NpFirmwareCatalog.Bundled.Error):"")+
+                (release==null?"\r\n"+(IsAdcTarget?adcTargetError:!IsV2&&firmwareTarget.SelectedIndex==1?cameraTargetError:NpFirmwareCatalog.Bundled.Error):"")+
                 (firmwareIdentity==null?"\r\nVersion comparison unavailable; installed firmware does not report image versions.":"");
         }
         async Task UseBundledApp(Func<NpFirmwareRelease,string> selectApp,Func<string,Task> applyApp)
@@ -133,6 +151,7 @@ namespace USB512_interface
         {
             moreTools.Enabled=!working;flash.Visible=abortUpdate.Visible=!IsV2;
             firmwareTarget.Enabled=bundledPart.Enabled=devices.Enabled=refresh.Enabled=!working;inspect.Enabled=!working && devices.SelectedItem!=null;
+            if(IsAdcTarget)bundledPart.Enabled=false;
             if(IsV2){UpdateV2Controls();return;}
             bool manage=!working && deviceStatus!=null && deviceStatus.Split && deviceStatus.Busy==0 && deviceStatus.PendingMode==0;
             foreach(var button in modeButtons)button.Enabled=manage;

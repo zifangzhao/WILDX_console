@@ -1,0 +1,63 @@
+{
+  "family": 1,
+  "boardIds": [
+    65537
+  ],
+  "board": "V1 NP1 + ExtIO ADC",
+  "release": "V1_NP1_ADC200K_20261215",
+  "stage": "P1_30K_ADC200K_BOUNDED_COMPONENT_TESTS",
+  "limits": "P1 only, AP 30 kHz, PC4 200 kS/s. Independent 300 s USB and BLE/SD component readbacks. Fused combination and installed GUI not device tested. Nominal probe settings allowed; verify calibration separately.",
+  "appVersion": "build893AD2DE",
+  "usbVersion": "build33D2B6D0",
+  "recoveryVersion": "Unchanged bootloader / ABI258",
+  "appCrc32": "893AD2DE",
+  "usbCrc32": "33D2B6D0",
+  "app": {
+    "path": "V1/V1_APP893AD2DE.hex",
+    "sha256": "0976D5A314626B843BB0CF94AE2FC93FE3E3A6F528A23299C26591164352EBC9"
+  },
+  "full": {
+    "path": "V1/V1_FUSED_BOOT_USB33D2B6D0_APP893AD2DE.hex",
+    "sha256": "8852340D4F5A44D5252DFFACF2A302D35AF24FF263AF582C21DC38BB9399B2BF"
+  },
+  "files": [
+    {
+      "path": "V1/V1_APP893AD2DE.hex",
+      "sha256": "0976D5A314626B843BB0CF94AE2FC93FE3E3A6F528A23299C26591164352EBC9"
+    },
+    {
+      "path": "V1/V1_USB33D2B6D0.hex",
+      "sha256": "398076E7F6A48A7466019540185A513DF9F943CCD3029D1685CDFA690696B9E1"
+    },
+    {
+      "path": "V1/V1_BOOT_USB33D2B6D0.hex",
+      "sha256": "87D15FDCB09A3D9E38E3C2369839E992ED3393B23E5993DEC6647A06C80F3106"
+    },
+    {
+      "path": "V1/V1_FUSED_BOOT_USB33D2B6D0_APP893AD2DE.hex",
+      "sha256": "8852340D4F5A44D5252DFFACF2A302D35AF24FF263AF582C21DC38BB9399B2BF"
+    }
+  ],
+  "appIdentity": {
+    "imageId": 1095782449,
+    "baseAddress": 134348800,
+    "bytes": 316348,
+    "codeCrc32": "893AD2DE",
+    "buildIdHex": "3435373762333133363938396339626532636366363135323964363264636163",
+    "manifestFlags": 0,
+    "minimumLoaderAbi": 258,
+    "generation": 1
+  },
+  "usbIdentity": {
+    "imageId": 1431519793,
+    "baseAddress": 135790592,
+    "bytes": 429796,
+    "codeCrc32": "33D2B6D0",
+    "buildIdHex": "3835303939336433636235653361343039373530613461396163396338373164",
+    "manifestFlags": 1,
+    "minimumLoaderAbi": 258,
+    "generation": 1
+  },
+  "previousApps": [],
+  "previousUsb": []
+}
