@@ -1,0 +1,49 @@
+{
+  "version": "1.0.0.304",
+  "scope": "Existing console and SDK binaries. Software and offline export checks only. No new device or endurance qualification.",
+  "checks": {
+    "bme-tests.log": [
+      "PASS USB snapshot writer, validity, grouping, rollover, expiry and isolation.",
+      "PASS usb-fine host writer.",
+      "PASS usb-grid-plain host writer.",
+      "PASS usb-grid-fine host writer.",
+      "PASS sd11plain SDK export with matched neural, sensor and validity files.",
+      "PASS sd11fine SDK export with matched neural, sensor and validity files.",
+      "PASS sd16plain SDK export with matched neural, sensor and validity files.",
+      "PASS sd16fine SDK export with matched neural, sensor and validity files.",
+      "PASS 209 environment checks, console 1.0.0.304"
+    ],
+    "sd_imu.log": [
+      "PASS 174 SD SNS2 parsing/CRC/geometry/dedup/optional-isolation/1250Hz-grid checks; no hardware."
+    ],
+    "sensor_fine_time.log": [
+      "PASS 304 legacy + 465 continuous64 pure relative sensor/root/age/CRC/factory/header checks; synthetic evidence, no I/O or hardware."
+    ],
+    "usb_fine_sensors.log": [
+      "PASS 645 actual USB sensor/NN/fine-grid checks; synthetic carriers, no hardware",
+      "PASS 52 actual native verifier/carrier/legacy/auxiliary isolation checks; no hardware",
+      "PASS actual source guards: exact UID/root provider and completed NN/decode drain before optional grid rebuild"
+    ]
+  },
+  "previous_replay_version": "1.0.0.303",
+  "replay": {
+    "row_count": 5515,
+    "checked_env_values": 3676,
+    "distinct_BME": 5,
+    "changed_bytes": 7352,
+    "VBAT_and_all_other_bytes": "unchanged",
+    "original_sha256": "5FE9C9F4EE3CAA44EE47E0707F6C392D819FFF54A95012CBFBFCF93E6326EB62",
+    "sns1_sha256": "951786B4A01E75010D1C0B6E5F3859CC1666F91A12BB18892DB214744071171F",
+    "replay_sha256": "6299458FE472C01FC5EE27CB9C282D840329D8FBFDB7BDF0A17DF59E5D4792CB",
+    "encoding_sha256": "3905BF07AA5503BD8BBA537F97D592911C19DFFC6F743DC541C40A9030B4C05A"
+  },
+  "firmware": "Automatic V1 and V2 catalog and firmware retained from 1.0.0.255. Explicit V1 Camera40 from main at 828b1b58e0bb053f2c9901ec2d8ac0b0d46b3037. Its original limits apply. No V3 firmware included.",
+  "terasort": "Bundled CPU runtime uses the previously checked live and paired engines. Best effort only. No new live hardware benchmark.",
+  "cli": "VS 2022 Roslyn for standalone checks, with unsafe and first-sync files for the legacy USB verifier.",
+  "package": {
+    "started": "2026-12-19T05:10:41.955096+00:00",
+    "ready": "2026-12-19T05:13:52.900777+00:00",
+    "files": 1936,
+    "bytes": 214210808
+  }
+}
