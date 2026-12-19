@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.0.315",
-  "packageId": "1.0.0.315",
-  "runtimeVersion": "1.0.0.315",
-  "releaseId": "WILDX_1.0.0.315",
-  "baselineVersion": "1.0.0.304",
-  "publicationParent": "20912c04ec305494dd85b7e880e1cebfaa2f5fec",
+  "version": "1.0.0.317",
+  "packageId": "1.0.0.317",
+  "runtimeVersion": "1.0.0.317",
+  "releaseId": "WILDX_1.0.0.317",
+  "baselineVersion": "1.0.0.315",
+  "publicationParent": "bea90a4ab562c12d8eb36a2254f80d700ec4daff",
   "installer": {
-    "file": "WILDX_console-Setup-1.0.0.315.exe",
-    "sha256": "8440542CFCE90EC6FB0214BA3E3F1FDA5047D2C4E3A812365EB42A3F31F20125",
-    "bytes": 68115606
+    "file": "WILDX_console-Setup-1.0.0.317.exe",
+    "sha256": "F43720F923C5637A050709E1E5BCDFF471DC9600EC5A0C5F53EE64C7095D58C3",
+    "bytes": 69299016
   },
-  "guiSha256": "B29133428C89C405079E8C0D624CF68486D16F2FEAD33B8C9341C8F874DA7719",
-  "sdkSha256": "0B759DD7134AF6B6768367B698D60DE1541B73FE08B232AD4EE82371DBEE53C2",
+  "guiSha256": "854382420ED0FBBEB5C9D8CBEDF8281392951D53B7A45112E80F2C603002237B",
+  "sdkSha256": "1E17AA57F6133EE2EA923EC5407B2C73BB4B4B7279B381473A61A39A9D163BDE",
   "catalogSha256": "58BC369FEDB6FE16655FA09D53745EFBDB1C6DE2260329F3ABC2FF0D08B4F7BF",
   "firstSyncEnabled": true,
   "imuGridEnabled": true,
@@ -35,14 +35,31 @@
       "stage": "BOUNDED_IDLE_POWER_AND_SD_RECORDING_QUALIFIED"
     }
   ],
+  "v3ManualOnly": {
+    "target": "WILD-X V3 rev1",
+    "installation": "Manual selection from Advanced > Program New V3 Device",
+    "firmware": "Firmware/V3_NP2/V3_FUSED_BOOTDBCA35E8_USB34110BA4_APPB406ABBC.hex",
+    "sha256": "16AC8F30FFC61C9B7463966D9EA19A9A9621324C2F6A5567379FA59067E7E780",
+    "receipt": "Firmware/V3_NP2/package-receipt.json",
+    "receiptSha256": "E16449F2B8EC9240F7AE95A2309FDF9723975BFE9FC53B9E6BDB5EC3B97C5210",
+    "components": {
+      "loader": "DBCA35E8",
+      "usb": "34110BA4",
+      "app": "B406ABBC"
+    },
+    "hardwareTestedAsFused": false,
+    "releaseQualified": false,
+    "automaticUpdate": false,
+    "limits": "Software-checked V3 rev1 bench image only. First-boot HSLV provisioning belongs to the recovery bootloader. The fused image and option reload have not been tested on a physical board."
+  },
   "cameraManualOnly": {
     "app": "99BA4F27",
     "usb": "0FDC4738",
     "limits": "V1 camera only. Use the fused image for the USB fix; APP-only leaves USB unchanged. 40 fps USB on WILDX 1.0.0.298 passed 60 s after first frame with clean Stop. Same Camera40 APP121, prior SD evidence only. Assembled fusion not separately flashed. No NP, 50 fps, long-duration or installer qualification."
   },
-  "packageScope": "Installer-only publication of the checked 1.0.0.315 binaries. The publication parent is not a source snapshot of this build.",
-  "validation": "../ReleaseSources/1.0.0.315/qualification.json",
-  "expectedPayloadFiles": 1937,
+  "packageScope": "Installer-only publication of the checked 1.0.0.317 binaries. The publication parent is not a source snapshot of this build.",
+  "validation": "../ReleaseSources/1.0.0.317/qualification.json",
+  "expectedPayloadFiles": 1941,
   "payload": [
     {
       "path": "Correct-RecordingTime.ps1",
@@ -150,6 +167,21 @@
       "bytes": 15853
     },
     {
+      "path": "Firmware/V3_NP2/SHA256SUMS.txt",
+      "sha256": "E66CB69155E323749B5EB186508D108E9B8EA23968DC3628B7EBAAB99525BD0A",
+      "bytes": 116
+    },
+    {
+      "path": "Firmware/V3_NP2/V3_FUSED_BOOTDBCA35E8_USB34110BA4_APPB406ABBC.hex",
+      "sha256": "16AC8F30FFC61C9B7463966D9EA19A9A9621324C2F6A5567379FA59067E7E780",
+      "bytes": 5745164
+    },
+    {
+      "path": "Firmware/V3_NP2/package-receipt.json",
+      "sha256": "E16449F2B8EC9240F7AE95A2309FDF9723975BFE9FC53B9E6BDB5EC3B97C5210",
+      "bytes": 4504
+    },
+    {
       "path": "Firmware/releases.json",
       "sha256": "58BC369FEDB6FE16655FA09D53745EFBDB1C6DE2260329F3ABC2FF0D08B4F7BF",
       "bytes": 32378
@@ -196,8 +228,8 @@
     },
     {
       "path": "NpV2SdDatExport.dll",
-      "sha256": "0B759DD7134AF6B6768367B698D60DE1541B73FE08B232AD4EE82371DBEE53C2",
-      "bytes": 752640
+      "sha256": "1E17AA57F6133EE2EA923EC5407B2C73BB4B4B7279B381473A61A39A9D163BDE",
+      "bytes": 753152
     },
     {
       "path": "OpenTK.GLControl.dll",
@@ -9626,8 +9658,8 @@
     },
     {
       "path": "WILDX_console.exe",
-      "sha256": "B29133428C89C405079E8C0D624CF68486D16F2FEAD33B8C9341C8F874DA7719",
-      "bytes": 3122688
+      "sha256": "854382420ED0FBBEB5C9D8CBEDF8281392951D53B7A45112E80F2C603002237B",
+      "bytes": 3143168
     },
     {
       "path": "WILDX_console.exe.config",
@@ -9723,6 +9755,11 @@
       "path": "docs/v3-bme280-vbat.md",
       "sha256": "3D0F3360E57585441C98983474899081559C69B66BB452ABA0BE64F02507F5C1",
       "bytes": 3348
+    },
+    {
+      "path": "docs/v3-programming.md",
+      "sha256": "3275198B5D6229901892026FFEAF04392FA786D46A0CD21E564FAFF5C6BA6981",
+      "bytes": 3126
     },
     {
       "path": "wildx_terasort_online.py",

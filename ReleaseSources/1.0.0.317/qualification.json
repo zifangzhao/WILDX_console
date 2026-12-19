@@ -1,0 +1,52 @@
+{
+  "version": "1.0.0.317",
+  "scope": "Installer for the checked 1.0.0.317 console and SDK. No hardware was accessed or flashed. The bundled V3 test image requires explicit selection and board confirmation.",
+  "checks": {
+    "v3-final/checks.log": {
+      "checks": 241,
+      "sha256": "922CB10960B54199BAAEE237481F9881D89F66C4675E155F1EE8D78707BEFE92"
+    },
+    "compatibility/NpV2BundledUpdateTests.log": {
+      "checks": 130640,
+      "sha256": "B6520CE7BE0C890851A557CD8D63D7F3AEC3DBD4E458BE7DD8CF53CD72C051C8"
+    },
+    "compatibility/NpV3ConnectorTests.log": {
+      "checks": 175,
+      "sha256": "F0CF072BE2229BC11F3A246BB71851C3CE3391AC6263889B09CB7762C1E1B401"
+    },
+    "compatibility/NpFirmwareSharedWindowTests.log": {
+      "checks": 24,
+      "sha256": "14F1BC3A7CCB7078166E137A2A6B1F8A62CF381020F72B3F9CEB98A2D216E930"
+    },
+    "compatibility/NpFirmwareTargetTests.log": {
+      "checks": 38,
+      "sha256": "F1C81C585B57C10C4EDA644EF0B7ED0EA04ED4718DAE0581D19C127C41025989"
+    }
+  },
+  "firmware": "The V1, V1 Camera and V2 payloads and automatic catalog are unchanged from 1.0.0.315.",
+  "v3ManualOnly": {
+    "target": "WILD-X V3 rev1",
+    "installation": "Manual selection from Advanced > Program New V3 Device",
+    "firmware": "Firmware/V3_NP2/V3_FUSED_BOOTDBCA35E8_USB34110BA4_APPB406ABBC.hex",
+    "sha256": "16AC8F30FFC61C9B7463966D9EA19A9A9621324C2F6A5567379FA59067E7E780",
+    "receipt": "Firmware/V3_NP2/package-receipt.json",
+    "receiptSha256": "E16449F2B8EC9240F7AE95A2309FDF9723975BFE9FC53B9E6BDB5EC3B97C5210",
+    "components": {
+      "loader": "DBCA35E8",
+      "usb": "34110BA4",
+      "app": "B406ABBC"
+    },
+    "hardwareTestedAsFused": false,
+    "releaseQualified": false,
+    "automaticUpdate": false,
+    "limits": "Software-checked V3 rev1 bench image only. First-boot HSLV provisioning belongs to the recovery bootloader. The fused image and option reload have not been tested on a physical board."
+  },
+  "layoutViews": 18,
+  "package": {
+    "started": "2026-12-19T19:13:02.310784+00:00",
+    "stage_started": "2026-12-19T19:14:27.281060+00:00",
+    "ready": "2026-12-19T19:14:29.890206+00:00",
+    "files": 1941,
+    "bytes": 220094134
+  }
+}
