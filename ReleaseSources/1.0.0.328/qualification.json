@@ -1,0 +1,64 @@
+{
+  "version": "1.0.0.328",
+  "scope": "Installer for the checked 1.0.0.328 console and SDK. No hardware was accessed or flashed. The bundled V3 test image requires explicit selection and board confirmation.",
+  "checks": {
+    "checks/NpFolderHistoryTests-write.log": {
+      "checks": 44,
+      "sha256": "B2A80064A37E30E38DEA1294C09D1C33E76902245641DFD456946097E53DAAE9",
+      "results": [
+        "PASS 44 write checks on 1.0.0.328 (16 distinct paths, isolated user settings)"
+      ]
+    },
+    "checks/NpFolderHistoryTests-read.log": {
+      "checks": 26,
+      "sha256": "6FCFF4B00EDD9097AE7C15F66E012BF3C0EFEF193CC084AA9AF55DE7689856C1",
+      "results": [
+        "PASS 26 read checks on 1.0.0.328 (16 distinct paths, isolated user settings)"
+      ]
+    },
+    "checks/NpBleSessionFolderTests.log": {
+      "checks": 38,
+      "sha256": "2D357A85CF94C494B722E79E3D4713CB460A80068210AA423F50F7ABD6E02F91",
+      "results": [
+        "PASS 38 actual-app BLE folder admission/grouped evidence/GPIO opt-in checks; no hardware."
+      ]
+    },
+    "checks/NpGuiReviewTests.log": {
+      "checks": 49,
+      "sha256": "2AA7CB74BB9939690935BDD285587F26A91860AAAB485701CC7622C9D5D286F1",
+      "results": [
+        "PASS 49 delivered-assembly GUI readiness, legacy capability, active-operation and workflow checks; no transport opened."
+      ]
+    }
+  },
+  "firmware": "The V1, V1 Camera and V2 payloads and automatic catalog are unchanged from 1.0.0.324.",
+  "v3ManualOnly": {
+    "target": "WILD-X V3 rev1",
+    "installation": "Manual selection from Advanced > Program New V3 Device",
+    "firmware": "Firmware/V3_NP2/V3_FUSED_BOOTC1097D41_USBD97BB563_APPC073756A.hex",
+    "sha256": "7714E32B837C979E486843D14508109A03782302D1A6D52AD1EBA5B1C5C1787F",
+    "receipt": "Firmware/V3_NP2/package-receipt.json",
+    "receiptSha256": "ABB9A28E57F2B6E6B5FA65F96DF13BD3102D5D15922C63A01F6D0BDA8F5231D2",
+    "components": {
+      "loader": "C1097D41",
+      "usb": "D97BB563",
+      "app": "C073756A"
+    },
+    "hardwareTestedAsFused": false,
+    "releaseQualified": false,
+    "automaticUpdate": false,
+    "limits": "Software-checked V3 rev1 bench image only. First-boot HSLV provisioning belongs to the recovery bootloader. Hardware confirmation is pending for the fused image, one-second idle scan, IMU restart, first boot, P2 LED and SWD behavior."
+  },
+  "simulation": "Independent Windows per-user settings across two test processes using real Forms and the compiled console. File picker folders tested via direct preference writes. No native dialogs automated. No device I/O or recording qualification.",
+  "package": {
+    "started": "2026-12-19T22:55:26.770640+00:00",
+    "stage_started": "2026-12-19T22:56:03.699901+00:00",
+    "ready": "2026-12-19T22:56:06.358937+00:00",
+    "files": 1941,
+    "bytes": 220132627
+  },
+  "acceptanceSha256": "E1C713C6E31FCB184F4E0F4E336C225CB409C5F6BFAFCCA1F495DF2CF8112D23",
+  "guiSha256": "E74DEDB42AA6B64E036484F5FAD9F1EF19896F5784EDDFA4A7C7A755BBE6121A",
+  "sdkSha256": "3B94A2DA81F487522D4BA0755E555DED52DCF329DB888284C9656943586CD1B0",
+  "softwareChecks": 157
+}

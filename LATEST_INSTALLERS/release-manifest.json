@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.0.324",
-  "packageId": "1.0.0.324",
-  "runtimeVersion": "1.0.0.324",
-  "releaseId": "WILDX_1.0.0.324",
-  "baselineVersion": "1.0.0.319",
-  "publicationParent": "84fa5dd0e83835bfbb814b9535be3d69b88f862c",
+  "version": "1.0.0.328",
+  "packageId": "1.0.0.328",
+  "runtimeVersion": "1.0.0.328",
+  "releaseId": "WILDX_1.0.0.328",
+  "baselineVersion": "1.0.0.324",
+  "publicationParent": "78afad1fa5c9a8e01a78670b000cc7f1b0b47d0f",
   "installer": {
-    "file": "WILDX_console-Setup-1.0.0.324.exe",
-    "sha256": "17DDDBE03D620173E80908B461598CE0BC4FB5624371108464180BE063746DD9",
-    "bytes": 69321887
+    "file": "WILDX_console-Setup-1.0.0.328.exe",
+    "sha256": "CF5B796AFF47138C74EBA232DEBC44B1EA5DA8E224378004151ABBEDFB670F21",
+    "bytes": 69325631
   },
-  "guiSha256": "9A1A9B51AE97CF4165C44B7473249F4F99355DBE98AB794366C49B64ECE30608",
-  "sdkSha256": "7E4B9F42BF2105021D1D7742800CFD839C73EFDD58ABCB7D38F440123771F141",
+  "guiSha256": "E74DEDB42AA6B64E036484F5FAD9F1EF19896F5784EDDFA4A7C7A755BBE6121A",
+  "sdkSha256": "3B94A2DA81F487522D4BA0755E555DED52DCF329DB888284C9656943586CD1B0",
   "catalogSha256": "58BC369FEDB6FE16655FA09D53745EFBDB1C6DE2260329F3ABC2FF0D08B4F7BF",
   "firstSyncEnabled": true,
   "imuGridEnabled": true,
@@ -57,8 +57,8 @@
     "usb": "0FDC4738",
     "limits": "V1 camera only. Use the fused image for the USB fix; APP-only leaves USB unchanged. 40 fps USB on WILDX 1.0.0.298 passed 60 s after first frame with clean Stop. Same Camera40 APP121, prior SD evidence only. Assembled fusion not separately flashed. No NP, 50 fps, long-duration or installer qualification."
   },
-  "packageScope": "Installer-only publication of the checked 1.0.0.324 binaries. Includes the installer and verification records.",
-  "validation": "../ReleaseSources/1.0.0.324/qualification.json",
+  "packageScope": "Installer-only publication of the checked 1.0.0.328 binaries. Includes the installer and verification records.",
+  "validation": "../ReleaseSources/1.0.0.328/qualification.json",
   "expectedPayloadFiles": 1941,
   "payload": [
     {
@@ -228,8 +228,8 @@
     },
     {
       "path": "NpV2SdDatExport.dll",
-      "sha256": "7E4B9F42BF2105021D1D7742800CFD839C73EFDD58ABCB7D38F440123771F141",
-      "bytes": 756736
+      "sha256": "3B94A2DA81F487522D4BA0755E555DED52DCF329DB888284C9656943586CD1B0",
+      "bytes": 757248
     },
     {
       "path": "OpenTK.GLControl.dll",
@@ -9658,8 +9658,8 @@
     },
     {
       "path": "WILDX_console.exe",
-      "sha256": "9A1A9B51AE97CF4165C44B7473249F4F99355DBE98AB794366C49B64ECE30608",
-      "bytes": 3161600
+      "sha256": "E74DEDB42AA6B64E036484F5FAD9F1EF19896F5784EDDFA4A7C7A755BBE6121A",
+      "bytes": 3171840
     },
     {
       "path": "WILDX_console.exe.config",
