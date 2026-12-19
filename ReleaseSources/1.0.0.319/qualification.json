@@ -1,0 +1,52 @@
+{
+  "version": "1.0.0.319",
+  "scope": "Installer for the checked 1.0.0.319 console and SDK. No hardware was accessed or flashed. The bundled V3 test image requires explicit selection and board confirmation.",
+  "checks": {
+    "v3-final/checks.log": {
+      "checks": 285,
+      "sha256": "A6212E59EA7A2A59FD56CF05BAB4868603E5C1771C34833198FF811646B3D21E"
+    },
+    "compatibility/NpV2BundledUpdateTests.log": {
+      "checks": 130640,
+      "sha256": "B6520CE7BE0C890851A557CD8D63D7F3AEC3DBD4E458BE7DD8CF53CD72C051C8"
+    },
+    "compatibility/NpV3ConnectorTests.log": {
+      "checks": 175,
+      "sha256": "FA45A4D772AAE234C0F750EF0944DACAD7DD1582C0E8FD181CE7CA70B2083A58"
+    },
+    "compatibility/NpFirmwareSharedWindowTests.log": {
+      "checks": 24,
+      "sha256": "14F1BC3A7CCB7078166E137A2A6B1F8A62CF381020F72B3F9CEB98A2D216E930"
+    },
+    "compatibility/NpFirmwareTargetTests.log": {
+      "checks": 38,
+      "sha256": "F1C81C585B57C10C4EDA644EF0B7ED0EA04ED4718DAE0581D19C127C41025989"
+    }
+  },
+  "firmware": "The V1, V1 Camera and V2 payloads and automatic catalog are unchanged from 1.0.0.317.",
+  "v3ManualOnly": {
+    "target": "WILD-X V3 rev1",
+    "installation": "Manual selection from Advanced > Program New V3 Device",
+    "firmware": "Firmware/V3_NP2/V3_FUSED_BOOTC1097D41_USBB5621D5C_APP1C4EA7DF.hex",
+    "sha256": "B63CCDE5AE2D1ABF49E22942A56592FFE1403E124A9F9FA1F49FC492248BCEB1",
+    "receipt": "Firmware/V3_NP2/package-receipt.json",
+    "receiptSha256": "CBCE3059C4AFF17CCA7666A7590AD1A831E05C15AAE3BD17E2B7396B1984E7B4",
+    "components": {
+      "loader": "C1097D41",
+      "usb": "B5621D5C",
+      "app": "1C4EA7DF"
+    },
+    "hardwareTestedAsFused": false,
+    "releaseQualified": false,
+    "automaticUpdate": false,
+    "limits": "Software-checked V3 rev1 bench image only. First-boot HSLV provisioning belongs to the recovery bootloader. Bench confirmation is pending for the fused image, first boot, P2 LED and SWD behavior."
+  },
+  "simulation": "Blank DFU, existing V3, 6D52D5AE loader, full recovery, USB and APP upgrades from both 317 and 318 firmware fixtures, UID and image rejection, retained data, BOOT0, extra reset and same-UID idle service checks simulated. Firmware V1 and V2, camera, SDK and automatic catalog bytes unchanged.",
+  "package": {
+    "started": "2026-12-19T19:46:12.781563+00:00",
+    "stage_started": "2026-12-19T19:46:46.781424+00:00",
+    "ready": "2026-12-19T19:46:49.443352+00:00",
+    "files": 1941,
+    "bytes": 220097313
+  }
+}
