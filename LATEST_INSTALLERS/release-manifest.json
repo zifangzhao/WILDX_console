@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.0.304",
-  "packageId": "1.0.0.304",
-  "runtimeVersion": "1.0.0.304",
-  "releaseId": "WILDX_1.0.0.304",
-  "baselineVersion": "1.0.0.255",
-  "publicationParent": "828b1b58e0bb053f2c9901ec2d8ac0b0d46b3037",
+  "version": "1.0.0.315",
+  "packageId": "1.0.0.315",
+  "runtimeVersion": "1.0.0.315",
+  "releaseId": "WILDX_1.0.0.315",
+  "baselineVersion": "1.0.0.304",
+  "publicationParent": "20912c04ec305494dd85b7e880e1cebfaa2f5fec",
   "installer": {
-    "file": "WILDX_console-Setup-1.0.0.304.exe",
-    "sha256": "89853CF5BB3A2DE4241D7844CACB9E2A29737837B5FE7BB7A933FFEFB2E5879C",
-    "bytes": 68073203
+    "file": "WILDX_console-Setup-1.0.0.315.exe",
+    "sha256": "8440542CFCE90EC6FB0214BA3E3F1FDA5047D2C4E3A812365EB42A3F31F20125",
+    "bytes": 68115606
   },
-  "guiSha256": "1B15A981718E0346A0F3DC5B4A51209E3691E6943F74B4049EF2ACF32BA7DE74",
-  "sdkSha256": "FBF7750CEB797B36DCA8933F4A0CE7BC6D690AEE1E830472436663A4783FD7BB",
+  "guiSha256": "B29133428C89C405079E8C0D624CF68486D16F2FEAD33B8C9341C8F874DA7719",
+  "sdkSha256": "0B759DD7134AF6B6768367B698D60DE1541B73FE08B232AD4EE82371DBEE53C2",
   "catalogSha256": "58BC369FEDB6FE16655FA09D53745EFBDB1C6DE2260329F3ABC2FF0D08B4F7BF",
   "firstSyncEnabled": true,
   "imuGridEnabled": true,
@@ -40,9 +40,9 @@
     "usb": "0FDC4738",
     "limits": "V1 camera only. Use the fused image for the USB fix; APP-only leaves USB unchanged. 40 fps USB on WILDX 1.0.0.298 passed 60 s after first frame with clean Stop. Same Camera40 APP121, prior SD evidence only. Assembled fusion not separately flashed. No NP, 50 fps, long-duration or installer qualification."
   },
-  "packageScope": "Installer-only publication of the checked 1.0.0.304 binaries. The publication parent is not a source snapshot of this build.",
-  "validation": "../ReleaseSources/1.0.0.304/qualification.json",
-  "expectedPayloadFiles": 1936,
+  "packageScope": "Installer-only publication of the checked 1.0.0.315 binaries. The publication parent is not a source snapshot of this build.",
+  "validation": "../ReleaseSources/1.0.0.315/qualification.json",
+  "expectedPayloadFiles": 1937,
   "payload": [
     {
       "path": "Correct-RecordingTime.ps1",
@@ -196,8 +196,8 @@
     },
     {
       "path": "NpV2SdDatExport.dll",
-      "sha256": "FBF7750CEB797B36DCA8933F4A0CE7BC6D690AEE1E830472436663A4783FD7BB",
-      "bytes": 743936
+      "sha256": "0B759DD7134AF6B6768367B698D60DE1541B73FE08B232AD4EE82371DBEE53C2",
+      "bytes": 752640
     },
     {
       "path": "OpenTK.GLControl.dll",
@@ -9626,8 +9626,8 @@
     },
     {
       "path": "WILDX_console.exe",
-      "sha256": "1B15A981718E0346A0F3DC5B4A51209E3691E6943F74B4049EF2ACF32BA7DE74",
-      "bytes": 3049984
+      "sha256": "B29133428C89C405079E8C0D624CF68486D16F2FEAD33B8C9341C8F874DA7719",
+      "bytes": 3122688
     },
     {
       "path": "WILDX_console.exe.config",
@@ -9723,6 +9723,11 @@
       "path": "docs/v3-bme280-vbat.md",
       "sha256": "3D0F3360E57585441C98983474899081559C69B66BB452ABA0BE64F02507F5C1",
       "bytes": 3348
+    },
+    {
+      "path": "wildx_terasort_online.py",
+      "sha256": "3F006F6AB772EB3039FCDA6D0D1B92F0332D947360408EE96DEEBEDC6CEC2F10",
+      "bytes": 28016
     }
   ]
 }

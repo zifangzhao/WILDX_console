@@ -1,0 +1,53 @@
+{
+  "version": "1.0.0.315",
+  "scope": "Installer for the previously checked console and SDK. UI, software and simulated status checks only. No new hardware or endurance qualification.",
+  "checks": {
+    "flow.log": [
+      "PASS 125 actual-source BLE Apply/Start checks; fake transport only."
+    ],
+    "NpBleContinuousRecordingTests.log": [
+      "PASS 13 actual-assembly BLE continuous-recording and layout checks; no scan, connection or hardware recording."
+    ],
+    "NpBleRecordingSettingsTests.log": [
+      "PASS 92 actual-app BLE settings/capability/fault checks; no hardware."
+    ],
+    "NpBleRecordingTimeTests.log": [
+      "PASS 31 actual-app BLE recording-time checks; synthetic status only, no hardware."
+    ],
+    "NpBleSessionFolderTests.log": [
+      "PASS 38 actual-app BLE folder admission/grouped evidence/GPIO opt-in checks; no hardware."
+    ],
+    "NpGuiReviewTests.log": [
+      "PASS 49 delivered-assembly GUI readiness, legacy capability, active-operation and workflow checks; no transport opened."
+    ],
+    "NpProbeInfoLayoutTests.log": [
+      "PASS 142 actual-app probe metadata, legacy fallback, BLE lifecycle, native SD export and layout checks; no hardware/discovery/network."
+    ],
+    "NpRecordingSummaryTests.log": [
+      "PASS 16 delivered-GUI recording summary checks: V1/V2 first data, no preparation time, live file growth and disk space, Stop retention, fresh recordings, stale callbacks, >24h and resized rendering; no hardware."
+    ],
+    "NpStartProgressTests.log": [
+      "PASS 72 USB/BLE start-progress checks on 1.0.0.315 with simulated inputs, no hardware."
+    ],
+    "sync.log": [
+      "PASS 176 actual-source BLE Apply/Start checks; fake transport only.",
+      "PASS default-off actual warm-up stub; no connection/query/Form constructed.",
+      "PASS 351 actual-source NPSD Matches checks; opt-in False, no radio.",
+      "PASS 351 actual-source NPSD Matches checks; opt-in True, no radio."
+    ],
+    "UsbHealthTests.log": [
+      "PASS 69 actual-assembly USB health/quality accounting, bounds, ownership, routing and UI checks; no USB enumeration, hardware I/O, or ETW session."
+    ]
+  },
+  "counted_checks": 1525,
+  "firmware": "All firmware and the catalog are identical to 1.0.0.304. Camera40 remains manual. No V3 firmware included.",
+  "preparation": "USB waits for first data. BLE waits for confirmed recording. Timing estimates use previous successful setup in this process for a matching device and profile.",
+  "terasort": "Best effort. The CPU runtime is unchanged. No new live hardware benchmark.",
+  "package": {
+    "started": "2026-12-19T07:27:27.843060+00:00",
+    "stage_started": "2026-12-19T07:29:09.553567+00:00",
+    "ready": "2026-12-19T07:29:11.815853+00:00",
+    "files": 1937,
+    "bytes": 214320232
+  }
+}
