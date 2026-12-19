@@ -1,0 +1,68 @@
+{
+  "version": "1.0.0.324",
+  "scope": "Installer for the checked 1.0.0.324 console and SDK. No hardware was accessed or flashed. The bundled V3 test image requires explicit selection and board confirmation.",
+  "checks": {
+    "verification/checks.log": {
+      "checks": 346,
+      "sha256": "E7F5A6DB25D72A7A8AF3E3B5F9029271D0218F3D57AED93978C25D703731D69C",
+      "results": [
+        "PASS 346 actual-app USB DFU model and UI checks on 1.0.0.324. No device or option writes."
+      ]
+    },
+    "prep.log": {
+      "checks": 39,
+      "sha256": "F48BCF44A63735D01D8BA5BF67650C5CA1CB846904CCF95F9677A0AB81E4C854",
+      "results": [
+        "PASS 25 actual-source preparation host checks; no hardware.",
+        "PASS 14 actual-source preparation host checks; no hardware."
+      ]
+    },
+    "checks/NpV3ConnectorTests.log": {
+      "checks": 431,
+      "sha256": "2054E159D26DCF17906E40A225B496930317EBECA493CAE3F7D852DE0030C356",
+      "results": [
+        "PASS 431 offline connector checks on WILD-X 1.0.0.324"
+      ]
+    },
+    "checks/TestNpSystemInfo.log": {
+      "checks": 437,
+      "sha256": "6525815D802DF4DBDDFEA680B1893B112785584BE42E5B076DF1457C49ED83F1",
+      "results": [
+        "PASS: 437 system-info checks (passive protocol only)"
+      ]
+    },
+    "checks/NpBmeReportTests.log": {
+      "checks": 38,
+      "sha256": "B238E4F5D48B9A193684585727D37C7DD73932BF6085C2836AD164CB5522337E",
+      "results": [
+        "PASS 38 USB, BLE and BME280 report checks on 1.0.0.324. No device access."
+      ]
+    }
+  },
+  "firmware": "The V1, V1 Camera and V2 payloads and automatic catalog are unchanged from 1.0.0.319.",
+  "v3ManualOnly": {
+    "target": "WILD-X V3 rev1",
+    "installation": "Manual selection from Advanced > Program New V3 Device",
+    "firmware": "Firmware/V3_NP2/V3_FUSED_BOOTC1097D41_USBD97BB563_APPC073756A.hex",
+    "sha256": "7714E32B837C979E486843D14508109A03782302D1A6D52AD1EBA5B1C5C1787F",
+    "receipt": "Firmware/V3_NP2/package-receipt.json",
+    "receiptSha256": "ABB9A28E57F2B6E6B5FA65F96DF13BD3102D5D15922C63A01F6D0BDA8F5231D2",
+    "components": {
+      "loader": "C1097D41",
+      "usb": "D97BB563",
+      "app": "C073756A"
+    },
+    "hardwareTestedAsFused": false,
+    "releaseQualified": false,
+    "automaticUpdate": false,
+    "limits": "Software-checked V3 rev1 bench image only. First-boot HSLV provisioning belongs to the recovery bootloader. Hardware confirmation is pending for the fused image, one-second idle scan, IMU restart, first boot, P2 LED and SWD behavior."
+  },
+  "simulation": "V3 WXV3 idle refresh with NPS2 live capability. USB Auto rechecks before settings commit, profile setup and START. Simulated idle/complete guards, mask changes, stale reply, manual preservation, original V1/V2 selection, optional preparation and normal Start. Verified SHA256SUMS, receipt, picker, simulated DFU upgrades from 317, 318, 319, 322, 323 and blank target. Only USB component written from 322 and 323. One-second timer and handlers verified offline. Physical scan cadence, electrical behavior, IMU and recording integrity remain unverified on hardware.",
+  "package": {
+    "started": "2026-12-19T21:10:04+00:00",
+    "stage_started": "2026-12-19T21:10:46.386700+00:00",
+    "ready": "2026-12-19T21:10:49.008437+00:00",
+    "files": 1941,
+    "bytes": 220121875
+  }
+}
