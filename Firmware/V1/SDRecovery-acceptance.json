@@ -1,0 +1,69 @@
+{
+  "version": "1.0.0.340",
+  "scope": "V1 NP, 91k/91k only. A stopped SD/BLE mount can preserve a tagged incomplete recording and move the next write cursor safely. Read-only WILDX download validates contiguous format-6 data and reports duration from complete AP rows; not all samples at reset can be guaranteed. APP tested by MCU reset with card powered, P1 30 kHz + 200 kS/s ADC, USB 4F7B521A on bench. The standard installer retains USB 11646986. Software replay, not a live radio/installed-pair or power-loss test. Not Camera40 or the optional USB NPADC target.",
+  "appCrc32": "5BE9C7A6",
+  "usbCrc32": "11646986",
+  "components": [
+    {
+      "path": "V1/V1_APP5BE9C7A6.hex",
+      "sha256": "718F8595BC2FF120304D467F4C85C80CD3BB85FE92E0A086E7E81597F58CC872"
+    },
+    {
+      "path": "V1/V1_APP5BE9C7A6.xenp",
+      "sha256": "1E36F941765D71A4D9DE96B62039DA04A981779D3445D3A525554BACB6B93F90"
+    },
+    {
+      "path": "V1/V1_USB11646986.hex",
+      "sha256": "E75CD9CF54706DEE50E2918964D40520263942EE6C72473622AF45A3B944E5FD"
+    },
+    {
+      "path": "V1/V1_BOOT_DFU_unchanged_20261030.hex",
+      "sha256": "02807C6AF1784D05E76F0D8B9F621CE7B178D4012CC6986F6EE92C5C662BE4C9"
+    },
+    {
+      "path": "V1/V1_BOOT_USB11646986.hex",
+      "sha256": "116A26DAC3AF479DAA67404F0177D20B7FCBF7C954537498F4C02FE6C9ED1D4F"
+    },
+    {
+      "path": "V1/V1_FUSED_BOOT_USB11646986_APP5BE9C7A6.hex",
+      "sha256": "5BE4BD06F1062D402F77064A4F9CBE0821CCFCF133F6BB1BE79AC3B57E479C93"
+    }
+  ],
+  "source": {
+    "localV1Checkpoint": "e29e5f8c907a171354578602174bee53f8a2b497",
+    "consoleRecoveryCheckpoint": "181ea1d43357b611f137b3c75bcdaeb1fa59b40b",
+    "standaloneRebuildClaimed": false
+  },
+  "retainedConfigurationIncluded": false,
+  "appHardware": {
+    "resetWhileRecording": true,
+    "cardPowered": true,
+    "formatRequired": false,
+    "earlierCatalogEntriesUnchanged": 92,
+    "previousFiveMinuteRecordingHashMatched": true,
+    "interruptedChunks": 1296,
+    "interruptedFooterCommittedChunks": 0,
+    "nextRecordingChunks": 512,
+    "retainedExtentsHashMatched": true,
+    "radioTest": false
+  },
+  "replay": {
+    "consoleSha256": "D69C727DFE832BEF5E18881F136FB2827B70D664234B99F8424C65604F1A6593",
+    "apRows": 102084,
+    "lfpRows": 8506,
+    "adcSamples": 682035,
+    "seconds": 3.4028,
+    "status": "INCOMPLETE",
+    "stopAtFirstInvalidChunk": true,
+    "checks": 100
+  },
+  "software": {
+    "prefix": 218,
+    "catalog": 18,
+    "synthetic": 625,
+    "profiles": 26,
+    "negativeControl": "Legacy V2-format-disabled UI assertion failed on both baseline and early candidate; unrelated to V1 recovery."
+  },
+  "fusedHardwareTested": false,
+  "installedPairTested": false
+}

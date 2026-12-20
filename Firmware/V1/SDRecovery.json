@@ -1,0 +1,420 @@
+{
+  "family": 1,
+  "boardIds": [
+    65537
+  ],
+  "board": "V1 old NP board with 91k/91k battery divider; not V1Camera or V2",
+  "usbVersion": "build11646986",
+  "usbCrc32": "11646986",
+  "recoveryVersion": "Unchanged bootloader / ABI258",
+  "recoveryCrc32": null,
+  "usbIdentity": {
+    "imageId": 1431519793,
+    "baseAddress": 135790592,
+    "bytes": 398676,
+    "codeCrc32": "11646986",
+    "buildIdHex": "6465303633636630633837353434363565343335363463653565636133326239",
+    "manifestFlags": 1,
+    "minimumLoaderAbi": 258,
+    "generation": 1
+  },
+  "previousUsb": [
+    {
+      "imageId": 1431519793,
+      "baseAddress": 135790592,
+      "bytes": 383816,
+      "codeCrc32": "71AE291B",
+      "buildIdHex": "6461616336643866636536393338353638616666383865663966666531643966",
+      "manifestFlags": 1,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1431519793,
+      "baseAddress": 135790592,
+      "bytes": 384960,
+      "codeCrc32": "C91871BD",
+      "buildIdHex": "3137363561363831363438643730323964613034396535663162636435633934",
+      "manifestFlags": 1,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1431519793,
+      "baseAddress": 135790592,
+      "bytes": 384960,
+      "codeCrc32": "8454D202",
+      "buildIdHex": "3331303261623462386131643935633563613130383832626561393165646234",
+      "manifestFlags": 1,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1431519793,
+      "baseAddress": 135790592,
+      "bytes": 344000,
+      "codeCrc32": "EF0BC695",
+      "buildIdHex": "3738313739323736646631353332343136646531336330386337316537356234",
+      "manifestFlags": 1,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1431519793,
+      "baseAddress": 135790592,
+      "bytes": 330344,
+      "codeCrc32": "1E73A743",
+      "buildIdHex": "3466353665396462373865613166373362376366666233656531323639663630",
+      "manifestFlags": 1,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1431519793,
+      "baseAddress": 135790592,
+      "bytes": 330344,
+      "codeCrc32": "9D595E4D",
+      "buildIdHex": "6361636435353064306662323333616665313839306537393536636531303962",
+      "manifestFlags": 1,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1431519793,
+      "baseAddress": 135790592,
+      "bytes": 264808,
+      "codeCrc32": "4F7B521A",
+      "buildIdHex": "3634383838383933393633613764663131636134343462353837383563613936",
+      "manifestFlags": 1,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1431519793,
+      "baseAddress": 135790592,
+      "bytes": 248552,
+      "codeCrc32": "F2D80C4F",
+      "buildIdHex": "3664613030333361326137613962373337353665303965333466646134366437",
+      "manifestFlags": 1,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1431519793,
+      "baseAddress": 135790592,
+      "bytes": 248552,
+      "codeCrc32": "F8E721C2",
+      "buildIdHex": "3062343931383364333239356131353139373430383763343532333336303865",
+      "manifestFlags": 1,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1431519793,
+      "baseAddress": 135790592,
+      "bytes": 248552,
+      "codeCrc32": "B5FC4876",
+      "buildIdHex": "6637613863326236303266633134623663643238393962393031633637343863",
+      "manifestFlags": 1,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1431519793,
+      "baseAddress": 135790592,
+      "bytes": 248552,
+      "codeCrc32": "D75CA6F9",
+      "buildIdHex": "6635363336646238343734306535316532336432616362613363343630663135",
+      "manifestFlags": 1,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1431519793,
+      "baseAddress": 135790592,
+      "bytes": 248552,
+      "codeCrc32": "6CD1917C",
+      "buildIdHex": "3862656534316137316130633961363837653964396264313534623665626131",
+      "manifestFlags": 1,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1431519793,
+      "baseAddress": 135790592,
+      "bytes": 248552,
+      "codeCrc32": "037CF67C",
+      "buildIdHex": "6435336435363937633331643032666662313032373534396435336635333264",
+      "manifestFlags": 1,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1431519793,
+      "baseAddress": 135790592,
+      "bytes": 248552,
+      "codeCrc32": "22D0792B",
+      "buildIdHex": "6164393939666365633231663835623837303137343237623735316331373039",
+      "manifestFlags": 1,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1431519793,
+      "baseAddress": 135790592,
+      "bytes": 248552,
+      "codeCrc32": "0E542BBD",
+      "buildIdHex": "3562376436356661333739636538623534336465653464646566316134326637",
+      "manifestFlags": 1,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1431519793,
+      "baseAddress": 135790592,
+      "bytes": 248552,
+      "codeCrc32": "76E544AB",
+      "buildIdHex": "3062313861643431373365653131346131663262323562363133346465316436",
+      "manifestFlags": 1,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1431519793,
+      "baseAddress": 135790592,
+      "bytes": 248552,
+      "codeCrc32": "02FF93A9",
+      "buildIdHex": "3337393932383938376566366337613336323261653730666432393730613733",
+      "manifestFlags": 1,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1431519793,
+      "baseAddress": 135790592,
+      "bytes": 240488,
+      "codeCrc32": "40D39075",
+      "buildIdHex": "3934386332396537623530363963656166656433653063326162366635613962",
+      "manifestFlags": 1,
+      "minimumLoaderAbi": 258,
+      "generation": 0
+    },
+    {
+      "imageId": 1431519793,
+      "baseAddress": 135790592,
+      "bytes": 240488,
+      "codeCrc32": "681B6C2A",
+      "buildIdHex": "3035613735613038383534346236623564343433376566633166313730613163",
+      "manifestFlags": 1,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1431519793,
+      "baseAddress": 135790592,
+      "bytes": 240488,
+      "codeCrc32": "2F1C6BD5",
+      "buildIdHex": "3061393165653230303761656666636534656235613166623361376265383935",
+      "manifestFlags": 1,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    }
+  ],
+  "appVersion": "build5BE9C7A6",
+  "appCrc32": "5BE9C7A6",
+  "appIdentity": {
+    "imageId": 1095782449,
+    "baseAddress": 134348800,
+    "bytes": 333104,
+    "codeCrc32": "5BE9C7A6",
+    "buildIdHex": "6666366363326439396331343164366231613631306661383965323662346261",
+    "manifestFlags": 0,
+    "minimumLoaderAbi": 258,
+    "generation": 1
+  },
+  "previousApps": [
+    {
+      "imageId": 1095782449,
+      "baseAddress": 134348800,
+      "bytes": 421776,
+      "codeCrc32": "4A677F83",
+      "buildIdHex": "6535326131646137363736363661653361346166616266323961356264353431",
+      "manifestFlags": 0,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1095782449,
+      "baseAddress": 134348800,
+      "bytes": 409804,
+      "codeCrc32": "D05473D6",
+      "buildIdHex": "6662646333333361613662383136666633356632386639633938393261353365",
+      "manifestFlags": 0,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1095782449,
+      "baseAddress": 134348800,
+      "bytes": 409772,
+      "codeCrc32": "5F90FD3B",
+      "buildIdHex": "3532363038646636656435353332666461333435656237616362383335396331",
+      "manifestFlags": 0,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1095782449,
+      "baseAddress": 134348800,
+      "bytes": 377432,
+      "codeCrc32": "76302AC4",
+      "buildIdHex": "3663666662303831636634353662613735313031383666303735373331373637",
+      "manifestFlags": 0,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1095782449,
+      "baseAddress": 134348800,
+      "bytes": 366296,
+      "codeCrc32": "FFF283D9",
+      "buildIdHex": "3866366237323165306263343265323636326338366262656236373135666139",
+      "manifestFlags": 0,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1095782449,
+      "baseAddress": 134348800,
+      "bytes": 365520,
+      "codeCrc32": "87109990",
+      "buildIdHex": "3663643136636432326464303164303534316566653032326333336336306139",
+      "manifestFlags": 0,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1095782449,
+      "baseAddress": 134348800,
+      "bytes": 298268,
+      "codeCrc32": "B1758369",
+      "buildIdHex": "3862363563313361396133393262323438646237623230303835616236366236",
+      "manifestFlags": 0,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1095782449,
+      "baseAddress": 134348800,
+      "bytes": 296380,
+      "codeCrc32": "82E51DEA",
+      "buildIdHex": "3561636438633237373132353430633533616633346134636662393632613738",
+      "manifestFlags": 0,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1095782449,
+      "baseAddress": 134348800,
+      "bytes": 293564,
+      "codeCrc32": "CC50D8D2",
+      "buildIdHex": "3738666561656437363464643431396233386466386334613065333038616436",
+      "manifestFlags": 0,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1095782449,
+      "baseAddress": 134348800,
+      "bytes": 286012,
+      "codeCrc32": "654824DE",
+      "buildIdHex": "3833643434356263626333396334323666363332623962633832356333656265",
+      "manifestFlags": 0,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1095782449,
+      "baseAddress": 134348800,
+      "bytes": 272336,
+      "codeCrc32": "FA2016E7",
+      "buildIdHex": "6630396433303531666335636535363665303138636633636665316461663264",
+      "manifestFlags": 0,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    },
+    {
+      "imageId": 1095782449,
+      "baseAddress": 134348800,
+      "bytes": 272112,
+      "codeCrc32": "8FD89229",
+      "buildIdHex": "3466663135343162613266386430633239373231363634636261306232353839",
+      "manifestFlags": 1,
+      "minimumLoaderAbi": 258,
+      "generation": 0
+    },
+    {
+      "imageId": 1095782449,
+      "baseAddress": 134348800,
+      "bytes": 272080,
+      "codeCrc32": "BC6B506E",
+      "buildIdHex": "6439626331393337336338666131343262623961613939316264313965623931",
+      "manifestFlags": 1,
+      "minimumLoaderAbi": 258,
+      "generation": 0
+    },
+    {
+      "imageId": 1095782449,
+      "baseAddress": 134348800,
+      "bytes": 270512,
+      "codeCrc32": "BB1C7399",
+      "buildIdHex": "6633306230376638646337303461636636623963653161613536363632323066",
+      "manifestFlags": 0,
+      "minimumLoaderAbi": 258,
+      "generation": 1
+    }
+  ],
+  "release": "V1_SD_RECOVERY_APP5BE9C7A6_USB11646986_20261220",
+  "sourceCommit": "e29e5f8c907a171354578602174bee53f8a2b497",
+  "sourceCommitScope": "Scoped V1 recovery checkpoint; installed APP manifest and component hashes identify packaged bytes.",
+  "stage": "V1_RESET_RESTART_AND_HOST_REPLAY",
+  "app": {
+    "path": "V1/V1_APP5BE9C7A6.hex",
+    "sha256": "718F8595BC2FF120304D467F4C85C80CD3BB85FE92E0A086E7E81597F58CC872"
+  },
+  "full": {
+    "path": "V1/V1_FUSED_BOOT_USB11646986_APP5BE9C7A6.hex",
+    "sha256": "5BE4BD06F1062D402F77064A4F9CBE0821CCFCF133F6BB1BE79AC3B57E479C93"
+  },
+  "files": [
+    {
+      "path": "V1/V1_APP5BE9C7A6.hex",
+      "sha256": "718F8595BC2FF120304D467F4C85C80CD3BB85FE92E0A086E7E81597F58CC872"
+    },
+    {
+      "path": "V1/V1_USB11646986.hex",
+      "sha256": "E75CD9CF54706DEE50E2918964D40520263942EE6C72473622AF45A3B944E5FD"
+    },
+    {
+      "path": "V1/V1_APP5BE9C7A6.xenp",
+      "sha256": "1E36F941765D71A4D9DE96B62039DA04A981779D3445D3A525554BACB6B93F90"
+    },
+    {
+      "path": "V1/V1_BOOT_DFU_unchanged_20261030.hex",
+      "sha256": "02807C6AF1784D05E76F0D8B9F621CE7B178D4012CC6986F6EE92C5C662BE4C9"
+    },
+    {
+      "path": "V1/V1_FUSED_BOOT_USB11646986_APP5BE9C7A6.hex",
+      "sha256": "5BE4BD06F1062D402F77064A4F9CBE0821CCFCF133F6BB1BE79AC3B57E479C93"
+    },
+    {
+      "path": "V1/SDRecovery-acceptance.json",
+      "sha256": "4BE42B633564C0C6392DC3F47034A0FD339666156EAF6D41B8E4E2FA63B3392F"
+    },
+    {
+      "path": "V1/V1_BOOT_USB11646986.hex",
+      "sha256": "116A26DAC3AF479DAA67404F0177D20B7FCBF7C954537498F4C02FE6C9ED1D4F"
+    }
+  ],
+  "limits": "V1 NP, 91k/91k only. A stopped SD/BLE mount can preserve a tagged incomplete recording and move the next write cursor safely. Read-only WILDX download validates contiguous format-6 data and reports duration from complete AP rows; not all samples at reset can be guaranteed. APP tested by MCU reset with card powered, P1 30 kHz + 200 kS/s ADC, USB 4F7B521A on bench. The standard installer retains USB 11646986. Software replay, not a live radio/installed-pair or power-loss test. Not Camera40 or the optional USB NPADC target."
+}
