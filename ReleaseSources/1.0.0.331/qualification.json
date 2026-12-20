@@ -1,0 +1,67 @@
+{
+  "version": "1.0.0.331",
+  "scope": "Updated WILD-X logo for the console and installer. Reused the 1.0.0.328 SDK. No hardware was accessed or flashed. The bundled V3 test image requires explicit selection and board confirmation.",
+  "checks": {
+    "checks/NpGuiReviewTests.log": {
+      "checks": 49,
+      "sha256": "2AA7CB74BB9939690935BDD285587F26A91860AAAB485701CC7622C9D5D286F1",
+      "results": [
+        "PASS 49 delivered-assembly GUI readiness, legacy capability, active-operation and workflow checks; no transport opened."
+      ]
+    },
+    "checks/NpBrandingTests.log": {
+      "checks": 8,
+      "sha256": "F86D8B0032183E57CC37E7E2CB65037FBED4CEB37B51AA7FCF00AD0C25AE0A09",
+      "results": [
+        "PASS 8 WILD-X branding checks"
+      ]
+    }
+  },
+  "firmware": "The V1, V1 Camera and V2 payloads and automatic catalog are unchanged from 1.0.0.328.",
+  "v3ManualOnly": {
+    "target": "WILD-X V3 rev1",
+    "installation": "Manual selection from Advanced > Program New V3 Device",
+    "firmware": "Firmware/V3_NP2/V3_FUSED_BOOTC1097D41_USBD97BB563_APPC073756A.hex",
+    "sha256": "7714E32B837C979E486843D14508109A03782302D1A6D52AD1EBA5B1C5C1787F",
+    "receipt": "Firmware/V3_NP2/package-receipt.json",
+    "receiptSha256": "ABB9A28E57F2B6E6B5FA65F96DF13BD3102D5D15922C63A01F6D0BDA8F5231D2",
+    "components": {
+      "loader": "C1097D41",
+      "usb": "D97BB563",
+      "app": "C073756A"
+    },
+    "hardwareTestedAsFused": false,
+    "releaseQualified": false,
+    "automaticUpdate": false,
+    "limits": "Software-checked V3 rev1 bench image only. First-boot HSLV provisioning belongs to the recovery bootloader. Hardware confirmation is pending for the fused image, one-second idle scan, IMU restart, first boot, P2 LED and SWD behavior."
+  },
+  "simulation": {
+    "scope": "Branding only. Checked the actual executable, shared icon and navigation rendering in Windows Forms, including narrow layouts. Reused the 1.0.0.328 SDK, firmware, and runtime. Excluded local V3 development.",
+    "appIconSha256": "58F8C9E3A4112EA79D25597E437747DABA1DE7BA5055C966425369C154DF3C60",
+    "nativeIconSizes": [
+      16,
+      20,
+      24,
+      32,
+      40,
+      48,
+      64,
+      96,
+      128,
+      256
+    ],
+    "buildStart": "2026-12-20T01:16:34.7290511Z",
+    "buildEnd": "2026-12-20T01:16:40.4458777Z"
+  },
+  "package": {
+    "started": "2026-12-20T01:18:24.142208+00:00",
+    "stage_started": "2026-12-20T01:18:33.944025+00:00",
+    "ready": "2026-12-20T01:18:39.318343+00:00",
+    "files": 1941,
+    "bytes": 220229395
+  },
+  "acceptanceSha256": "F947D6FAC9FEFE819ADF6529D76E1763BCDE7297DA3D5A317ED7B18236B18131",
+  "guiSha256": "9760546EDA688A8C7B0230051FE21695464A1155ABB956286B5F1616D0105173",
+  "sdkSha256": "3B94A2DA81F487522D4BA0755E555DED52DCF329DB888284C9656943586CD1B0",
+  "softwareChecks": 57
+}

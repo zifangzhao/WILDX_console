@@ -1,0 +1,63 @@
+--- a/USB512_interface/USB512_interface/WILDX_console.csproj
++++ b/USB512_interface/USB512_interface/WILDX_console.csproj
+@@ -293,4 +293,8 @@
+     </EmbeddedResource>
+     <None Include="Resources\Waveform.svg" />
++    <EmbeddedResource Include="Resources\Logo-reverse.png">
++      <LogicalName>USB512_interface.Logo-reverse.png</LogicalName>
++    </EmbeddedResource>
++    <None Include="Resources\Logo*.svg;Resources\Waveform-*.svg;Resources\installer*.bmp;Resources\build-icon.cjs" />
+     <None Include="Resources\build-icon.ps1" />
+     <Compile Include="Properties\Resources.Designer.cs">
+--- a/USB512_interface/WILDX_console.nsi
++++ b/USB512_interface/WILDX_console.nsi
+@@ -20,4 +20,8 @@
+ !define MUI_ICON "USB512_interface\Resources\Waveform.ico"
+ !define MUI_UNICON "USB512_interface\Resources\Waveform.ico"
++!define MUI_HEADERIMAGE
++!define MUI_HEADERIMAGE_RIGHT
++!define MUI_HEADERIMAGE_BITMAP "USB512_interface\Resources\installerHeader.bmp"
++!define MUI_WELCOMEFINISHPAGE_BITMAP "USB512_interface\Resources\installerFinish.bmp"
+ !insertmacro MUI_PAGE_DIRECTORY
+ !insertmacro MUI_PAGE_INSTFILES
+--- a/USB512_interface/USB512_interface/WildXTheme.cs
++++ b/USB512_interface/USB512_interface/WildXTheme.cs
+@@ -82,4 +82,7 @@
+         internal static void Apply(Control root)
+         {
++#if WILDX_CONSOLE
++            if(root is Form window && window.ShowIcon)window.Icon=NpPreviewTheme.ApplicationIcon;
++#endif
+             if(root.Font.FontFamily.Name!=FontFamily.GenericMonospace.Name)root.Font=Body;
+             if(root.ForeColor==SystemColors.ControlText || root.ForeColor==Color.Black)root.ForeColor=Ink;
+@@ -104,4 +107,12 @@
+         int hover=-1;
+         static readonly Color Highlight=Color.FromArgb(76,217,189);
++        static readonly Bitmap BrandMark=LoadBrandMark();
++        static Bitmap LoadBrandMark()
++        {
++            using(var stream=typeof(WildXWorkspaceTabs).Assembly.GetManifestResourceStream("USB512_interface.Logo-reverse.png")){
++                if(stream==null)return null;
++                using(var image=Image.FromStream(stream))return new Bitmap(image);
++            }
++        }
+         internal WildXWorkspaceTabs()
+         {
+@@ -146,11 +157,12 @@
+             int markWidth=TextRenderer.MeasureText("WILD-X",WildXTheme.Title).Width;
+             int left=ClientSize.Width-markWidth-8*unit;
+-            if(left-20*unit<GetTabRect(TabCount-1).Right)return;
++            int size=h-4*unit,x=left-size-2*unit;
++            if(size<=0 || x-4*unit<GetTabRect(TabCount-1).Right)return;
+             TextRenderer.DrawText(g,"WILD-X",WildXTheme.Title,new Rectangle(left,0,markWidth,h),Color.White,
+                 TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine);
+-            int y=h/2,x=left-18*unit;
+-            using(var pen=new Pen(Highlight,unit){LineJoin=LineJoin.Round})
+-                g.DrawLines(pen,new[]{new Point(x,y),new Point(x+5*unit,y),new Point(x+7*unit,y-5*unit),
+-                    new Point(x+10*unit,y+5*unit),new Point(x+12*unit,y),new Point(x+17*unit,y)});
++            if(BrandMark!=null){
++                g.InterpolationMode=InterpolationMode.HighQualityBicubic;
++                g.DrawImage(BrandMark,x,(h-size)/2,size,size);
++            }
+         }
+     }

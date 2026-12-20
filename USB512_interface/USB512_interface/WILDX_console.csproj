@@ -274,6 +274,10 @@
       <LogicalName>USB512_interface.Waveform.ico</LogicalName>
     </EmbeddedResource>
     <None Include="Resources\Waveform.svg" />
+    <EmbeddedResource Include="Resources\Logo-reverse.png">
+      <LogicalName>USB512_interface.Logo-reverse.png</LogicalName>
+    </EmbeddedResource>
+    <None Include="Resources\Logo*.svg;Resources\Waveform-*.svg;Resources\installer*.bmp;Resources\build-icon.cjs" />
     <None Include="Resources\build-icon.ps1" />
     <Compile Include="Properties\Resources.Designer.cs">
       <AutoGen>True</AutoGen>

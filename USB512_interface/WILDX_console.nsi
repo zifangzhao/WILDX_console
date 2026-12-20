@@ -19,6 +19,10 @@ VIAddVersionKey /LANG=1033 "FileDescription" "${APP_NAME} installer"
 VIAddVersionKey /LANG=1033 "LegalCopyright" "Copyright (c) 2025"
 !define MUI_ICON "USB512_interface\Resources\Waveform.ico"
 !define MUI_UNICON "USB512_interface\Resources\Waveform.ico"
+!define MUI_HEADERIMAGE
+!define MUI_HEADERIMAGE_RIGHT
+!define MUI_HEADERIMAGE_BITMAP "USB512_interface\Resources\installerHeader.bmp"
+!define MUI_WELCOMEFINISHPAGE_BITMAP "USB512_interface\Resources\installerFinish.bmp"
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${APP_EXE}"
