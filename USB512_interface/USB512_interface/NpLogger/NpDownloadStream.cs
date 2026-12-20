@@ -27,6 +27,9 @@ namespace CE32_console
         private bool faulted;
         private bool validatedRead;
         private readonly bool qualityTestSession;
+        private readonly bool v1Device;
+        private uint catalogBlocks;
+        private bool firstV1Read;
         private bool qualityRequestPending;
         private bool canRecoverReads;
         private byte[] recoveryIdentity;
@@ -102,6 +105,8 @@ namespace CE32_console
         internal NpDownloadStream(string path,bool allowSynthetic,bool qualityTest) {
             qualityTestSession=qualityTest;
             if(path==null || path.IndexOf("vid_1209&pid_b386",StringComparison.OrdinalIgnoreCase)<0)throw new IOException("Not an NP WinUSB device.");
+            v1Device=path.IndexOf("#npv1-",StringComparison.OrdinalIgnoreCase)>=0;
+            firstV1Read=!qualityTest && v1Device;
             file=NpDownloadNative.CreateFile(path,0xc0000000,0,IntPtr.Zero,3,0x40000080,IntPtr.Zero);
             if(file.IsInvalid){file.Dispose();throw new Win32Exception(Marshal.GetLastWin32Error());}
             try {
@@ -187,6 +192,33 @@ namespace CE32_console
         }
         private void CheckRecoveryCancellation() {
             if(Cancelled!=null && Cancelled())throw new OperationCanceledException();
+        }
+        private bool FirstV1RequestWasNotAccepted() {
+            try {
+                byte[] info=Control(0xc0,0x60,0,0,32);
+                if(ValidateRecoveryInfo(info,epoch,sequence)!=0)return false;
+                ValidateRecoveryReceipt(Control(0xc0,0x6b,0,0,32),epoch,sequence);
+                ReadRecoveryIdentity();
+                return true;
+            } catch(Exception error) when(error is IOException || error is InvalidDataException) {
+                return false;
+            }
+        }
+        private void RequestRead(uint lba) {
+            bool verifyFirstRejection=firstV1Read && canRecoverReads;
+            firstV1Read=false;
+            try {
+                Control(0x40,0x61,(ushort)lba,(ushort)(lba>>16),0);
+            } catch(IOException error) when(verifyFirstRejection &&
+                error.InnerException is Win32Exception && ((Win32Exception)error.InnerException).NativeErrorCode==31) {
+                CheckRecoveryCancellation();
+                // A warm handoff can fail before the device claims the first read.
+                // Retry only with this exclusive handle's unchanged idle, epoch, sequence and card proof.
+                if(!FirstV1RequestWasNotAccepted())throw;
+                CheckRecoveryCancellation();
+                Trace.WriteLine("Retrying first V1 SD read after verified rejection at LBA "+lba);
+                Control(0x40,0x61,(ushort)lba,(ushort)(lba>>16),0);
+            }
         }
         private uint ValidateRecoveryInfo(byte[] info,uint expectedEpoch,uint expectedSequence) {
             if(U(info,0)!=0x3144504e || U(info,4)!=1 || U(info,8)!=(uint)(length/512) ||
@@ -302,25 +334,61 @@ namespace CE32_console
                 long sleeping=Stopwatch.GetTimestamp();Thread.Sleep(1);timing.ReadySleepTicks+=Stopwatch.GetTimestamp()-sleeping;
             }
         }
+        private const byte SparseCatalogRead=0x6c;
+        private void SetCatalogReadBlocks(uint blocks) {
+            catalogBlocks=blocks;
+            cache=wireBuffer=null;cacheStart=-1;cachePayloadCount=0;
+        }
+        internal static T WithCatalogReads<T>(Stream source,Func<T> read) {
+            var d=source as NpDownloadStream;
+            if(d==null || d.usb==IntPtr.Zero || !d.v1Device || d.qualityTestSession || d.IsSynthetic ||
+               d.catalogBlocks!=0 || d.burstOwned || d.burstMaximum!=0 || d.faulted)return read();
+            d.CheckRecoveryCancellation();
+            uint small=Math.Min(16U,d.maxBlocks),blocks=0;
+            try{
+                // NSR1 on 0x6c is a read-size capability, not the 0x69 reset receipt.
+                // The optional IN command cannot queue a payload read.
+                byte[] cap=d.Control(0xc0,SparseCatalogRead,0,0,32);
+                if(cap.Length==32 && U(cap,0)==0x3152534e && U(cap,4)==1 &&
+                   U(cap,8)==(uint)(d.length/512) && U(cap,12)==small && U(cap,16)==0 &&
+                   U(cap,20)==d.sequence && U(cap,24)==d.epoch && U(cap,28)==1)blocks=small;
+            }catch(IOException error) when(error.InnerException is Win32Exception &&
+                 (((Win32Exception)error.InnerException).NativeErrorCode==1 ||
+                  ((Win32Exception)error.InnerException).NativeErrorCode==31 ||
+                  ((Win32Exception)error.InnerException).NativeErrorCode==50)){
+                // Older firmware can reject the optional capability query.
+            }catch(InvalidDataException){
+                // A short capability does not authorize small reads.
+            }
+            d.CheckRecoveryCancellation();
+            if(blocks==0)return read();
+            d.SetCatalogReadBlocks(blocks);
+            try{return read();}
+            finally{d.SetCatalogReadBlocks(0);}
+        }
         private void Fill() {
             if(faulted)throw new IOException("This download connection failed; close and reopen it before retrying.");
             if(Cancelled!=null && Cancelled())throw new OperationCanceledException();
-            uint lba=checked((uint)(position/512)),blocks=(uint)Math.Min(maxBlocks,length/512-lba);
+            bool sparse=catalogBlocks!=0;
+            uint limit=sparse?catalogBlocks:maxBlocks;
+            uint lba=checked((uint)(position/512)),blocks=(uint)Math.Min(limit,length/512-lba);
             try {
               for(int retry=0;;retry++) {
                try {
                 if(retry!=0)CheckRecoveryCancellation();
                 // Host read completion may precede firmware's EP1 completion.
-                // Only a matching idle receipt permits the next request; never
-                // replay 0x61 after a failed control transfer.
-                bool burst=PrepareBurstRead(lba);
+                // Only a matching idle receipt permits the next request.
+                bool burst=!sparse && PrepareBurstRead(lba);
                 if(!burst){
                     if(validatedRead)WaitForDownloadReady();
                     if(qualityTestSession)qualityRequestPending=true;
-                    Control(0x40,0x61,(ushort)lba,(ushort)(lba>>16),0);
-                }
+                    if(sparse){
+                        firstV1Read=false;
+                        Control(0x40,SparseCatalogRead,(ushort)lba,(ushort)(lba>>16),0);
+                    }else RequestRead(lba);
+                }else firstV1Read=false;
                 int expected=checked(32+(int)blocks*512);
-                if(wireBuffer==null)wireBuffer=new byte[32+maxBlocks*512];
+                if(wireBuffer==null)wireBuffer=new byte[32+limit*512];
                 byte[] reply=wireBuffer;int got=0;
                 if(burst)got=TakeBurstReply(lba,out reply);
                 else{
@@ -375,7 +443,7 @@ namespace CE32_console
                } catch(NativeBulkReadFailure failure) {
                     cache=null;cachePayloadCount=0;cacheStart=-1;wireBuffer=null;
                     ReadRecoveryDiagnostics="native bulk failure; recovered="+RecoveredReads+" retries="+ReadRecoveryAttempts+"; "+failure.Message;
-                    if(burstOwned)throw; // Retire the bounded session; never replay its packets.
+                    if(burstOwned || sparse)throw; // Never replay or change the size of an accepted sparse/burst command.
                     if(!canRecoverReads || failure.NativeError==995 || failure.NativeError==1223)throw;
                     if(retry>=2) {
                         // Exhausted reads still own a firmware reply. Retire

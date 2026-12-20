@@ -16,21 +16,48 @@ namespace CE32_console
         Task<int> burstRead;
         byte[] burstReadBuffer,burstSpare;
         Exception burstFailure;
+        const int ClosedV1TailBytes=2*1020*512;
+        bool HasBurstGeometry=>!qualityTestSession&&!IsSynthetic&&maxBlocks==1020&&
+            TransportDescription.StartsWith("High-speed USB",StringComparison.Ordinal);
 
         // Only the bounded export wrapper opts in. Catalog/quality tests and
         // firmware without NBC1 keep the original single-request path.
-        internal void BeginSequentialRange(long first,long last)
+        internal bool BeginSequentialRange(long first,long last)
         {
             if(first<0||last<first||last>length)throw new ArgumentOutOfRangeException("last");
-            if(qualityTestSession||IsSynthetic||maxBlocks!=1020||first%512!=0||last%512!=0||
-               !TransportDescription.StartsWith("High-speed USB",StringComparison.Ordinal))return;
+            if(!HasBurstGeometry||first%512!=0||last%512!=0)return false;
             byte[] info;
             try{info=Control(0xc0,0x67,0,0,32);}
-            catch(IOException){return;} // Optional query cannot start a read.
+            catch(IOException){return false;} // Optional query cannot start a read.
             if(info.Length!=32||U(info,0)!=0x3143424e||U(info,4)!=1||U(info,8)<2||
-               U(info,8)>4096||U(info,12)!=1020||U(info,24)!=0||U(info,28)!=0)return;
+               U(info,8)>4096||U(info,12)!=1020||U(info,24)!=0||U(info,28)!=0)return false;
             if(U(info,16)!=0||U(info,20)!=epoch)throw new IOException("SD burst service changed before export; no burst started.");
             burstMaximum=Math.Min(256U,U(info,8));burstRangeEnd=last;
+            return true;
+        }
+
+        internal byte[] TryPinClosedV1Tail(long first,long last)
+        {
+            if(!v1Device||!HasBurstGeometry||first<8192L*512||last<first||last>length||
+               first%512!=0||last%512!=0||last-first<=ClosedV1TailBytes+8*512)return null;
+            if(faulted||catalogBlocks!=0||burstOwned||burstMaximum!=0)
+                throw new IOException("SD transport is not available for a closed V1 export.");
+            CheckRecoveryCancellation();
+            if(validatedRead)WaitForDownloadReady();
+            long tailStart=last-ClosedV1TailBytes;
+            if(!BeginSequentialRange(tailStart,last))return null; // No READ was issued.
+            long previous=position;uint startSequence=sequence,startEpoch=epoch;
+            try{
+                // A cached legacy reply must not replace either of the two
+                // complete replies ending exactly at the declared boundary.
+                cache=null;cachePayloadCount=0;cacheStart=-1;position=tailStart;
+                var tail=new byte[ClosedV1TailBytes];
+                if(Read(tail,0,tail.Length)!=tail.Length||position!=last||
+                   sequence!=unchecked(startSequence+2U)||epoch!=startEpoch||burstIssued!=2U||burstRemaining!=0U)
+                    throw new IOException("Bounded V1 final read did not validate both replies.");
+                WaitForDownloadReady();return tail;
+            }catch(Exception error){burstFailure=error;throw;}
+            finally{try{EndSequentialRange();}finally{position=previous;}}
         }
         internal void EndSequentialRange()
         {
