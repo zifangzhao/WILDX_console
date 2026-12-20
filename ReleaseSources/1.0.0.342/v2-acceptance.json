@@ -1,0 +1,183 @@
+{
+  "status": "VALIDATED_USB_DOWNLOAD_BOUNDED",
+  "family": "V2",
+  "app_crc32": "C88F3B27",
+  "usb_crc32": "204B778C",
+  "recovery_crc32": "6408DBB8",
+  "teamgroup": {
+    "card": "teamgroup",
+    "sectors": 1933017088,
+    "cid_words": [
+      "12345653",
+      "41544320",
+      "07B3A58B",
+      "B171A862"
+    ],
+    "app": "C88F3B27",
+    "usb": "204B778C",
+    "init_stage": 7,
+    "init_error": 0,
+    "pin_state": 3,
+    "native_cmd11_error": 268435456,
+    "downloads": [
+      {
+        "status": "AUX_WINDOW_UNVERIFIED",
+        "session": 3129042751,
+        "neural": {
+          "Source gap count": 0,
+          "Missing source ticks": 0,
+          "Dropped source blocks": 0,
+          "Physical overflow events": 0,
+          "Producer discarded raw ticks": 0
+        },
+        "probes": {
+          "1": {
+            "rows": 467096,
+            "sha256": "AA887C5CADF1E75F027834756902E03940D8E70FA74592FCDF87DE744AB02739",
+            "phase": 530
+          },
+          "2": {
+            "rows": 467096,
+            "sha256": "C7FD9CB4A6DE3A103491D805EB14DEA3D1CA551D8377CF594C9C6B7441BBB480",
+            "phase": 282
+          }
+        },
+        "grid": {
+          "queue_dropped": 0,
+          "scheduler_missing": 0,
+          "bad_sectors": 0,
+          "known_accepted_rows_not_persisted": 0,
+          "rows": 19462,
+          "invalid_rows": 0,
+          "phase_qualified": true,
+          "final_slot_known": false,
+          "source_window_verified": false
+        },
+        "native": {
+          "invalid_sensor_observations": 0,
+          "sequence_gaps": 0,
+          "reset_segments": 0,
+          "rows": 3098,
+          "ag_valid": 3098,
+          "mag_valid": 3097,
+          "env_enabled": 0,
+          "env_valid": 0,
+          "imu_errors": 0,
+          "mag_invalid_after_start": 0
+        },
+        "local_rtc_mapping": true,
+        "local_rtc_interval_us": 116,
+        "first_ap_pc_time_valid": false,
+        "source_seconds": 15.56992,
+        "mode": "2p30000",
+        "matched_prior_payload_sha256": {
+          "analogin.dat": "3B14C37623C3E7153FF7AD28BE92706083944F2B2691038CEF44A8BD26C6848F",
+          "analogin_validity.dat": "17934BF9B77F39CD79B961F79FF7AB7502C0A05B89F668642DE7201D86328365",
+          "imu_sd_records.sns2": "3E90347F8E9054A9AB9E58B3B1E3D8A6C8AB2C7A7D3188312E887DE39E51518E",
+          "neuropixels_probe1_ap.dat": "AA887C5CADF1E75F027834756902E03940D8E70FA74592FCDF87DE744AB02739",
+          "neuropixels_probe2_ap.dat": "C7FD9CB4A6DE3A103491D805EB14DEA3D1CA551D8377CF594C9C6B7441BBB480"
+        }
+      },
+      {
+        "status": "PASS",
+        "session": 3129010889,
+        "neural": {
+          "Source gap count": 0,
+          "Missing source ticks": 0,
+          "Dropped source blocks": 0,
+          "Physical overflow events": 0,
+          "Producer discarded raw ticks": 0
+        },
+        "probes": {
+          "1": {
+            "rows": 316620,
+            "sha256": "6F7A10993E7E72390129523487649133F35A869C3734D676C44EAAE0CE7373F4",
+            "phase": 1025
+          },
+          "2": {
+            "rows": 316620,
+            "sha256": "1946654D530A826CD8F6027B42AA48131AA702FC50337640C75A7602662AB5EA",
+            "phase": 791
+          },
+          "3": {
+            "rows": 316620,
+            "sha256": "F7F5C0FE1563A2F42EA07612FE5AC382F3C8186276D912FDF8D4CA99C44AF0E4",
+            "phase": 783
+          }
+        },
+        "grid": {
+          "queue_dropped": 0,
+          "scheduler_missing": 0,
+          "bad_sectors": 0,
+          "known_accepted_rows_not_persisted": 0,
+          "rows": 19787,
+          "invalid_rows": 0,
+          "phase_qualified": true,
+          "final_slot_known": false,
+          "source_window_verified": true
+        },
+        "native": {
+          "invalid_sensor_observations": 0,
+          "sequence_gaps": 0,
+          "reset_segments": 0,
+          "rows": 3081,
+          "ag_valid": 3081,
+          "mag_valid": 3081,
+          "env_enabled": 0,
+          "env_valid": 0,
+          "imu_errors": 0,
+          "mag_invalid_after_start": 0
+        },
+        "local_rtc_mapping": true,
+        "local_rtc_interval_us": 123,
+        "first_ap_pc_time_valid": false,
+        "source_seconds": 15.83104,
+        "mode": "3p20000",
+        "matched_prior_payload_sha256": {
+          "analogin.dat": "934BEA1F82A3F963C0B252A5B8C7AC2F7E65CD2EFBE9F3A11868DD0C16B9A71B",
+          "analogin_validity.dat": "64FA421F1A77477E519A9BF74CAC2B782282D7E519481620F7F06B6A8B7243A4",
+          "imu_sd_records.sns2": "77B143D97B23AB7059DB54285142EA5FE32239FD78B6E3BFC4057277544278C2",
+          "neuropixels_probe1_ap.dat": "6F7A10993E7E72390129523487649133F35A869C3734D676C44EAAE0CE7373F4",
+          "neuropixels_probe2_ap.dat": "1946654D530A826CD8F6027B42AA48131AA702FC50337640C75A7602662AB5EA",
+          "neuropixels_probe3_ap.dat": "F7F5C0FE1563A2F42EA07612FE5AC382F3C8186276D912FDF8D4CA99C44AF0E4"
+        }
+      }
+    ]
+  },
+  "delkin": {
+    "bytes": 256666238976,
+    "raw_only": true,
+    "blocks_per_window": 1020,
+    "windows": [
+      {
+        "lba": 0,
+        "sha256": "ECBDD3C1BB2B721F47DF93A74496283D34C88BF83A78AAF407C33CFD010DF353"
+      },
+      {
+        "lba": 8192,
+        "sha256": "E6B5E274CE500E2A412AF9E9277CC71DB8586DBE4F167260A53B0EFB898AA56E"
+      },
+      {
+        "lba": 250650624,
+        "sha256": "E6B5E274CE500E2A412AF9E9277CC71DB8586DBE4F167260A53B0EFB898AA56E"
+      },
+      {
+        "lba": 501300228,
+        "sha256": "E6B5E274CE500E2A412AF9E9277CC71DB8586DBE4F167260A53B0EFB898AA56E"
+      }
+    ],
+    "native_cmd11": true,
+    "fallback_used": false
+  },
+  "native_cmd11_regression_tests_passed": 2,
+  "runtime_version": "1.0.0.248",
+  "runtime_sha256": "364BE7FF77B45C4B959FB72FE9CB657E8F04CEDBCF4C21E3F8F2AC22890DAF30",
+  "sdk_sha256": "EBC98EEB84FDE42DEE06B713F1F6246B30B3527732075D9F84C6DF57BCA69EFB",
+  "limits": [
+    "TeamGroup 1 TB exported two saved sessions. AP, scheduled AUX and native IMU payload hashes matched the prior exports.",
+    "The two-probe 30 kHz AUX source window and both recordings\u2019 final scheduled AUX ordinals remain unverified.",
+    "Delkin V90 passed native CMD11 and repeat CRC-checked USB reads. Its recording catalog export remains unverified.",
+    "Validation used the WILD-X 1.0.0.248 production runtime APIs. Installer verification covers payload identity."
+  ],
+  "parent_acceptance_sha256": "A83AAC52D3509D763B2A806C42AF120FF90F9FA16EE31FEC36C1C238F2A2A39A"
+}

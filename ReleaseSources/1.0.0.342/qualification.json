@@ -1,0 +1,112 @@
+{
+  "version": "1.0.0.342",
+  "publicationParent": "2a721fe9f34ba1d68c16e5c08ba80fce642467c7",
+  "installer": {
+    "file": "WILDX_console-Setup-1.0.0.342.exe",
+    "sha256": "57F6CF7929DCA68211AC33218036AF6266F812A5B13C80E65AF025D45C94FD2F",
+    "bytes": 69394043
+  },
+  "guiSha256": "30354BA5A95CE66CC8C99BD91B3E1D8D954F3C8D31B3A0CD54EA68640C3E6776",
+  "sdkSha256": "3B94A2DA81F487522D4BA0755E555DED52DCF329DB888284C9656943586CD1B0",
+  "catalogSha256": "766F123D6FB9B91C9FBA109C938D91161D698B3E1B33BBDB5928D2D204ADB493",
+  "firstSyncEnabled": true,
+  "imuGridEnabled": true,
+  "buildFlags": [
+    "NP_FIRST_SYNC_ENABLE",
+    "NP_IMU_GRID_ENABLE"
+  ],
+  "sdkAndFirmwareUnchangedFrom": "1.0.0.333",
+  "allModeOrEnduranceQualified": false,
+  "hardwareRun": false,
+  "installerExecuted": false,
+  "v1Download": {
+    "scope": "Read-only replay of interrupted V1 format-6 NP1 and adjacent completed sessions. Kept the INCOMPLETE label and stopped at the first invalid chunk.",
+    "checksPassed": 100,
+    "recoveredChunks": 1296,
+    "recoveredSeconds": 3.4028,
+    "apRows": 102084,
+    "lfpRows": 8506,
+    "adcSamples": 682035,
+    "matchingReferenceFilesPerExport": 7,
+    "exportPathsChecked": 2,
+    "damagedChunkControl": "Kept five chunks before the damaged sixth chunk.",
+    "referenceReceiptSha256": "82224F0498CC71280C3F50F5270ECFFCFE2EB821392BB1B83766630F596D1A95",
+    "testExecutableSha256": "41F81BD5460204E808E727C43AB6E4B37EFB8120E6B0573F6C0936BD9A62C7D7",
+    "generalV1App": "4A677F83",
+    "onDeviceRestartRecoveryIncluded": false,
+    "optionalDeviceFirmware": "5BE9C7A6"
+  },
+  "assemblyMonitor": {
+    "softwareReplayOnly": true,
+    "referenceVersion": "1.0.0.337",
+    "referenceReceiptSha256": "55047A396DC488BCC37F11B6358E579BA5275DA0385C424A9FC402F131CF94CD",
+    "testExecutableSha256": "3C2105A50B25B5CE40B76B8021731DCD375FA445F0D9A74B7E34DCF78115D69A",
+    "profiles": {
+      "standard": {
+        "packets": 6000,
+        "alerts": 3,
+        "dropped": 0,
+        "gaps": 0,
+        "alertRowsExact": true,
+        "positions": 601,
+        "trajectorySha256": "BFBD90A36C8C15C208F45B2438191A86D209E54F10445557BE7B3A76DDA951E7",
+        "trajectoryExact": true,
+        "stopRestartAndGap": true
+      },
+      "paired": {
+        "packets": 6000,
+        "alerts": 2,
+        "dropped": 0,
+        "gaps": 0,
+        "alertRowsExact": true,
+        "positions": 600,
+        "trajectorySha256": "74703E95043216A4038838F2C9390FD854D7F92E9108D2104748CB57751DB610",
+        "trajectoryExact": true,
+        "stopRestartAndGap": true
+      },
+      "mapped_json": {
+        "packets": 6000,
+        "alerts": 3,
+        "dropped": 0,
+        "gaps": 0,
+        "alertRowsExact": true,
+        "positions": 601,
+        "trajectorySha256": "BFBD90A36C8C15C208F45B2438191A86D209E54F10445557BE7B3A76DDA951E7",
+        "trajectoryExact": true,
+        "stopRestartAndGap": true
+      }
+    },
+    "sameExcerpt": true,
+    "channels": 384,
+    "sampleRateHz": 30000,
+    "durationSeconds": 6,
+    "referenceChecks": {
+      "managed": 46,
+      "python": 11
+    },
+    "limits": "All profiles reused one NP1 input. The mapped profile tested the V2 transport with simulated metadata. The standard replay left 28 lookahead samples unsorted. No biological accuracy, sustained timing or physical V2 claim. Observation only."
+  },
+  "v3ManualOnly": {
+    "target": "WILD-X V3 rev1",
+    "installation": "Manual selection from Advanced > Program New V3 Device",
+    "firmware": "Firmware/V3_NP2/V3_FUSED_BOOTC1097D41_USBD97BB563_APPC073756A.hex",
+    "sha256": "7714E32B837C979E486843D14508109A03782302D1A6D52AD1EBA5B1C5C1787F",
+    "receipt": "Firmware/V3_NP2/package-receipt.json",
+    "receiptSha256": "ABB9A28E57F2B6E6B5FA65F96DF13BD3102D5D15922C63A01F6D0BDA8F5231D2",
+    "components": {
+      "loader": "C1097D41",
+      "usb": "D97BB563",
+      "app": "C073756A"
+    },
+    "hardwareTestedAsFused": false,
+    "releaseQualified": false,
+    "automaticUpdate": false,
+    "limits": "Software-checked V3 rev1 bench image only. First-boot HSLV provisioning belongs to the recovery bootloader. Hardware confirmation is pending for the fused image, one-second idle scan, IMU restart, first boot, P2 LED and SWD behavior."
+  },
+  "cameraManualOnly": {
+    "app": "99BA4F27",
+    "usb": "0FDC4738",
+    "limits": "V1 camera only. Use the fused image for the USB fix; APP-only leaves USB unchanged. 40 fps USB on WILDX 1.0.0.298 passed 60 s after first frame with clean Stop. Same Camera40 APP121, prior SD evidence only. Assembled fusion not separately flashed. No NP, 50 fps, long-duration or installer qualification."
+  },
+  "packageVerification": "package-verification.json"
+}
