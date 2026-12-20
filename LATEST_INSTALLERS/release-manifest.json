@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.0.331",
-  "packageId": "1.0.0.331",
-  "runtimeVersion": "1.0.0.331",
-  "releaseId": "WILDX_1.0.0.331",
-  "baselineVersion": "1.0.0.328",
-  "publicationParent": "243f85af05ee980407fcf6d2c708850c75defcf4",
+  "version": "1.0.0.333",
+  "packageId": "1.0.0.333",
+  "runtimeVersion": "1.0.0.333",
+  "releaseId": "WILDX_1.0.0.333",
+  "baselineVersion": "1.0.0.331",
+  "publicationParent": "52b3b202b7de53912d0499e848c4ba11db770858",
   "installer": {
-    "file": "WILDX_console-Setup-1.0.0.331.exe",
-    "sha256": "9596244B904616596D1E32A2666468F5717FDF4DB1C00994776AF953C4F4EA9B",
-    "bytes": 69392897
+    "file": "WILDX_console-Setup-1.0.0.333.exe",
+    "sha256": "1C5605F18CD21189F4C6C24A2AC7BC2F77D6DA16FD85897CECAB60F692D97892",
+    "bytes": 69396983
   },
-  "guiSha256": "9760546EDA688A8C7B0230051FE21695464A1155ABB956286B5F1616D0105173",
+  "guiSha256": "6E6838543AB41CF7EF1F5C1804A23EAFC9FE7BD83DDFB8922C8BD6EF3C174D86",
   "sdkSha256": "3B94A2DA81F487522D4BA0755E555DED52DCF329DB888284C9656943586CD1B0",
-  "catalogSha256": "58BC369FEDB6FE16655FA09D53745EFBDB1C6DE2260329F3ABC2FF0D08B4F7BF",
+  "catalogSha256": "766F123D6FB9B91C9FBA109C938D91161D698B3E1B33BBDB5928D2D204ADB493",
   "firstSyncEnabled": true,
   "imuGridEnabled": true,
   "allModeOrEnduranceQualified": false,
@@ -28,13 +28,22 @@
     },
     {
       "family": 2,
-      "release": "V2_IDLE_POWER_APPC88F3B27_USBE581FE41_20261106",
+      "release": "V2_USB_CMD11_APP_C88F3B27_USB_204B778C_20261110",
       "app": "C88F3B27",
-      "usb": "E581FE41",
+      "usb": "204B778C",
       "recovery": "6408DBB8",
-      "stage": "BOUNDED_IDLE_POWER_AND_SD_RECORDING_QUALIFIED"
+      "stage": "VALIDATED_BOUNDED_USB_DOWNLOAD"
     }
   ],
+  "teraSort": {
+    "version": "0.5.0",
+    "sourceCommit": "79027b95da1fca5de16067b6f4f4fade698fd9eb",
+    "runtimeFiles": 1883,
+    "publishedLiveSourcesMatched": 23,
+    "cpuLibrarySha256": "4B182B31E57C6912EBB5BD6C7C59635179237534CF9896A4A118F1D7DB5460E8",
+    "pairedLibrarySha256": "EB54C99C28AE6A223E605E685F6A015A7C2735146C08EA774780207AC5CD824B",
+    "gpuIncluded": false
+  },
   "v3ManualOnly": {
     "target": "WILD-X V3 rev1",
     "installation": "Manual selection from Advanced > Program New V3 Device",
@@ -57,8 +66,8 @@
     "usb": "0FDC4738",
     "limits": "V1 camera only. Use the fused image for the USB fix; APP-only leaves USB unchanged. 40 fps USB on WILDX 1.0.0.298 passed 60 s after first frame with clean Stop. Same Camera40 APP121, prior SD evidence only. Assembled fusion not separately flashed. No NP, 50 fps, long-duration or installer qualification."
   },
-  "packageScope": "Branding update for the app and installer. Runtime files other than the executable match 1.0.0.328.",
-  "validation": "../ReleaseSources/1.0.0.331/qualification.json",
+  "packageScope": "BLE device filtering, V3 controls, and the V2 USB CMD11 firmware with its matching catalog. Includes the verified TeraSort CPU runtime.",
+  "validation": "../ReleaseSources/1.0.0.333/qualification.json",
   "expectedPayloadFiles": 1941,
   "payload": [
     {
@@ -147,14 +156,14 @@
       "bytes": 381856
     },
     {
-      "path": "Firmware/V2/V2_FUSED_BOOT_USBE581FE41_APPC88F3B27.hex",
-      "sha256": "F39CF11B896C51244F86E2B0C90F6A221B6BF56D1BEC7FF3F9C120984FA221DB",
+      "path": "Firmware/V2/V2_FUSED_BOOT_USB204B778C_APPC88F3B27.hex",
+      "sha256": "043BEA1B8463D062CF6138BA9C87AC2838192ABBA72F4100C68EACFEBDA395AD",
       "bytes": 5745164
     },
     {
-      "path": "Firmware/V2/V2_USBE581FE41.hex",
-      "sha256": "783C4043E9CECC084C5AEDAB6126DD4941ECC60F476AFE97F670BF847BFF3B00",
-      "bytes": 989464
+      "path": "Firmware/V2/V2_USB204B778C.hex",
+      "sha256": "9EFE8599DE75F9F0514B61B2CB224B5A7520166EF5F0F20135909CA0FE74DC67",
+      "bytes": 997912
     },
     {
       "path": "Firmware/V2/V2_recovery_only_6408DBB8_20261012.hex",
@@ -163,8 +172,8 @@
     },
     {
       "path": "Firmware/V2/acceptance.json",
-      "sha256": "A83AAC52D3509D763B2A806C42AF120FF90F9FA16EE31FEC36C1C238F2A2A39A",
-      "bytes": 15853
+      "sha256": "7085A5CABC66C951E6512C7605B620F8F0D8E12A161C848A3AB22AC39783E388",
+      "bytes": 6495
     },
     {
       "path": "Firmware/V3_NP2/SHA256SUMS.txt",
@@ -183,8 +192,8 @@
     },
     {
       "path": "Firmware/releases.json",
-      "sha256": "58BC369FEDB6FE16655FA09D53745EFBDB1C6DE2260329F3ABC2FF0D08B4F7BF",
-      "bytes": 32378
+      "sha256": "766F123D6FB9B91C9FBA109C938D91161D698B3E1B33BBDB5928D2D204ADB493",
+      "bytes": 31351
     },
     {
       "path": "FirmwareUpdater/XeNpFirmwareUpdater.deps.json",
@@ -9658,8 +9667,8 @@
     },
     {
       "path": "WILDX_console.exe",
-      "sha256": "9760546EDA688A8C7B0230051FE21695464A1155ABB956286B5F1616D0105173",
-      "bytes": 3268608
+      "sha256": "6E6838543AB41CF7EF1F5C1804A23EAFC9FE7BD83DDFB8922C8BD6EF3C174D86",
+      "bytes": 3274240
     },
     {
       "path": "WILDX_console.exe.config",

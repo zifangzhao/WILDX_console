@@ -1,0 +1,197 @@
+{
+  "version": "1.0.0.333",
+  "scope": "BLE discovery filtering, V3 controls and matched V2 USB download firmware. Standard and two-template CPU sorting checked by replay.",
+  "checks": {
+    "checks/discovery.log": {
+      "sha256": "F27D5203A3ACFA404FA512695EA7BCA16A8A31F06D549C1F90B8590E265E1568",
+      "checks": 7,
+      "results": [
+        "7 passed in 0.62s"
+      ]
+    },
+    "checks/model-input.log": {
+      "sha256": "E07C0CB3D4CF340EB9A2808419E44F7B4F08DDA27C994D9EF7372EC799BA4956",
+      "checks": 1,
+      "results": [
+        "PASS completed and native-rate input, probe geometry, noncontiguous combined ports and per-probe refresh"
+      ]
+    },
+    "checks/NpBleDiscoveryTests.log": {
+      "sha256": "130EA2BCD82C8ECFF9F019197349D64C7839792F7D9738AE33FCE2527C0DF875",
+      "checks": 55,
+      "results": [
+        "PASS 55 actual-app BLE discovery/selection checks; no radio started or device connected."
+      ]
+    },
+    "checks/NpFirmwareBundleTests.log": {
+      "sha256": "831F09787275BFAC405CAEA931F7342C1688E4188F1F2B518945C580E6898E51",
+      "checks": 595,
+      "results": [
+        "PASS 595 firmware bundle/identity/prompt/offline UI checks; no hardware or firmware writes."
+      ]
+    },
+    "checks/NpFirmwareMismatchTests.log": {
+      "sha256": "4387831C6AE3219C38EE30D69FE8B42BFD888D762ECF95B9F71BEACC081284ED",
+      "checks": 30,
+      "results": [
+        "PASS 30 actual-source mismatch/prompt/bundle checks; no hardware or firmware writes."
+      ]
+    },
+    "checks/NpFirmwareNoticeTests.log": {
+      "sha256": "E5C1937D79749723425D5908ADE01B173768225CD9B3C930462CE783A50D983F",
+      "checks": 102,
+      "results": [
+        "PASS 102 firmware notice checks covering current, missing, mismatched and verified older images. No hardware access."
+      ]
+    },
+    "checks/NpFirmwareSharedWindowTests.log": {
+      "sha256": "14F1BC3A7CCB7078166E137A2A6B1F8A62CF381020F72B3F9CEB98A2D216E930",
+      "checks": 24,
+      "results": [
+        "PASS 24 shared V1/V2 window, bundle/UID selection, unsupported-command and layout checks; no discovery or hardware writes."
+      ]
+    },
+    "checks/NpFirmwareTargetTests.log": {
+      "sha256": "F1C81C585B57C10C4EDA644EF0B7ED0EA04ED4718DAE0581D19C127C41025989",
+      "checks": 38,
+      "results": [
+        "PASS 38 actual-dialog target/APP-handler checks covering NP/camera mapping, displayed versions, switching, cancel, stale-choice and UID/busy gates. No discovery or hardware."
+      ]
+    },
+    "checks/NpTeraSortTrainingGuiTests.log": {
+      "sha256": "07A0835A754378D1D595A39FCE7A995D27D1D7AD86593BE405379CE6BE39FAA5",
+      "checks": 1,
+      "results": [
+        "PASS training progress, successful publication, error and recording cancellation preserve prior model"
+      ]
+    },
+    "checks/NpV2BundledUpdateTests.log": {
+      "sha256": "B6520CE7BE0C890851A557CD8D63D7F3AEC3DBD4E458BE7DD8CF53CD72C051C8",
+      "checks": 130640,
+      "results": [
+        "PASS 130640 actual-app V2 bundle/parser/guarded DFU model/UI checks; fake programmer only, no device access or real firmware writes."
+      ]
+    },
+    "checks/NpV3AdvertisementTests.log": {
+      "sha256": "9B8EAA4EF5665DA0705A20C3C9EDB827ABEE573724651B14F23BFD582CD096AF",
+      "checks": 152,
+      "results": [
+        "PASS 152 V3 advertising and disconnected BLE display checks. Radio never started."
+      ]
+    },
+    "checks/NpV3ProgrammingTests.log": {
+      "sha256": "63A4AACC7FE89409BB5888BD0D6FC61C4EA392868959891A7317BA0CC190CDDC",
+      "checks": 246,
+      "results": [
+        "PASS 246 actual-app USB DFU model and UI checks on 1.0.0.333. No device or option writes."
+      ]
+    },
+    "checks/replay-mapped.log": {
+      "sha256": "4549D173E58AC1877797464187EECB678A8C06AEF6491DD7BFD7657E38F5F0FA",
+      "checks": 1,
+      "results": [
+        "Batch compute p99 0.395 ms over 1024 batches; displayed units 451.",
+        "PASS real TeraSort GUI, format 2 mapped, unit 1, clean end, independent Stop, restart and marked source gap"
+      ]
+    },
+    "checks/replay-paired.log": {
+      "sha256": "1823A8EBC2F3E17E2054726945C903346DD0B3E0D906AF54F3EEA5C3D807DBD8",
+      "checks": 1,
+      "results": [
+        "Batch compute p99 0.594 ms over 1024 batches; displayed units 445.",
+        "PASS real TeraSort GUI, format 1 TCP, unit 1, clean end, independent Stop, restart and marked source gap"
+      ]
+    },
+    "checks/replay-standard.log": {
+      "sha256": "3B37B3EEC6DBE861315DB611015E32E0270D30D78096DA5078EC6787EEDF113B",
+      "checks": 1,
+      "results": [
+        "Batch compute p99 0.585 ms over 1024 batches; displayed units 451.",
+        "PASS real TeraSort GUI, format 1 TCP, unit 1, clean end, independent Stop, restart and marked source gap"
+      ]
+    },
+    "checks/worker.log": {
+      "sha256": "C8D7C578E14E810C6F43B7BEA48FA8D481FF62D584D564A92627ACF190C2466E",
+      "checks": 1,
+      "results": [
+        "TeraSort 0.5.0 private CPU worker imports passed on Python 3.11.16"
+      ]
+    }
+  },
+  "firmware": [
+    {
+      "family": 1,
+      "release": "V1_FS2_DELETE_APP4A677F83_USB11646986_20261105",
+      "app": "4A677F83",
+      "usb": "11646986",
+      "recovery": null,
+      "stage": "BOUNDED_RECORDING_CRASH_SAFE_DELETE_QUALIFIED"
+    },
+    {
+      "family": 2,
+      "release": "V2_USB_CMD11_APP_C88F3B27_USB_204B778C_20261110",
+      "app": "C88F3B27",
+      "usb": "204B778C",
+      "recovery": "6408DBB8",
+      "stage": "VALIDATED_BOUNDED_USB_DOWNLOAD"
+    }
+  ],
+  "firmwareLimits": "TeamGroup 1 TB exported two saved sessions. AP, scheduled AUX and native IMU payload hashes matched the prior exports. The two-probe 30 kHz AUX source window and both recordings\u2019 final scheduled AUX ordinals remain unverified. Delkin V90 passed native CMD11 and repeat CRC-checked USB reads. Its recording catalog export remains unverified. Validation used the WILD-X 1.0.0.248 production runtime APIs. Installer verification covers payload identity.",
+  "v3ManualOnly": {
+    "target": "WILD-X V3 rev1",
+    "installation": "Manual selection from Advanced > Program New V3 Device",
+    "firmware": "Firmware/V3_NP2/V3_FUSED_BOOTC1097D41_USBD97BB563_APPC073756A.hex",
+    "sha256": "7714E32B837C979E486843D14508109A03782302D1A6D52AD1EBA5B1C5C1787F",
+    "receipt": "Firmware/V3_NP2/package-receipt.json",
+    "receiptSha256": "ABB9A28E57F2B6E6B5FA65F96DF13BD3102D5D15922C63A01F6D0BDA8F5231D2",
+    "components": {
+      "loader": "C1097D41",
+      "usb": "D97BB563",
+      "app": "C073756A"
+    },
+    "hardwareTestedAsFused": false,
+    "releaseQualified": false,
+    "automaticUpdate": false,
+    "limits": "Software-checked V3 rev1 bench image only. First-boot HSLV provisioning belongs to the recovery bootloader. Hardware confirmation is pending for the fused image, one-second idle scan, IMU restart, first boot, P2 LED and SWD behavior."
+  },
+  "teraSort": {
+    "version": "0.5.0",
+    "sourceCommit": "79027b95da1fca5de16067b6f4f4fade698fd9eb",
+    "runtimeFiles": 1883,
+    "publishedLiveSourcesMatched": 23,
+    "cpuLibrarySha256": "4B182B31E57C6912EBB5BD6C7C59635179237534CF9896A4A118F1D7DB5460E8",
+    "pairedLibrarySha256": "EB54C99C28AE6A223E605E685F6A015A7C2735146C08EA774780207AC5CD824B",
+    "gpuIncluded": false
+  },
+  "simulation": {
+    "scope": "Development checks completed on 1.0.0.333 before packaging. No flashing or new hardware recording.",
+    "v2Commit": "42715f3fd6f1afc7cff9d1d297a408c61028e035",
+    "v2Catalog": "766F123D6FB9B91C9FBA109C938D91161D698B3E1B33BBDB5928D2D204ADB493",
+    "teraSortMain": "79027b95da1fca5de16067b6f4f4fade698fd9eb",
+    "teraSortVersion": "0.5.0",
+    "teraSortPublishedLiveFiles": 23,
+    "runtimeFiles": 1883,
+    "replay": {
+      "start_seconds": 930,
+      "sha256": "83EB288854FA60E0AF641603F19C33E71CBE960D13BC2FBD22FC2C9450FD0072",
+      "samples": 54000,
+      "sample_rate": 30000,
+      "fixture": "RM034 Day 5 P1"
+    },
+    "limits": "Standard and paired CPU GUI on a recorded NP1 excerpt at 30 kHz. Mapped V2 transport used the same excerpt and a test copy of the model with NP2 encoding. No live USB, GPU or V2 accuracy claim.",
+    "buildStarted": "2026-12-20T18:41:30.2841400Z",
+    "buildFinished": "2026-12-20T18:41:38.2833800Z",
+    "checked": "2026-12-20T18:48:03.195250+00:00"
+  },
+  "package": {
+    "started": "2026-12-20T18:51:30.130883+00:00",
+    "stage_started": "2026-12-20T18:52:08.804417+00:00",
+    "ready": "2026-12-20T18:52:14.242579+00:00",
+    "files": 1941,
+    "bytes": 220233090
+  },
+  "acceptanceSha256": "A9369D6C9C3EA145DB0ED0C8FA1391B48C377D0D11D2759FE576420528DD9EB3",
+  "guiSha256": "6E6838543AB41CF7EF1F5C1804A23EAFC9FE7BD83DDFB8922C8BD6EF3C174D86",
+  "sdkSha256": "3B94A2DA81F487522D4BA0755E555DED52DCF329DB888284C9656943586CD1B0",
+  "softwareChecks": 131895
+}
