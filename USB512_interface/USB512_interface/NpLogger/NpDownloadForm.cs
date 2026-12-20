@@ -259,11 +259,14 @@ namespace CE32_console
             if(selected<0)status.Text="Selected device is absent; choose a source explicitly. Another board was not substituted.";
         }
         internal static long RequiredBytes(NpDownloadRecord record) {
-            return record.V2?checked(((long)record.Chunks*61440+1599)/1600*2*384*2):checked((long)record.Chunks*65536*(record.Media?4L:2L));
+            return record.V2?checked(((long)record.Chunks*61440+1599)/1600*2*384*2):checked((long)record.PlannedChunks*65536*(record.Media?4L:2L));
         }
+        // Read-only source for listing and download. Card maintenance uses its
+        // own identity checks and exclusive handles, never this reader.
+        private readonly Func<string,Stream> openReader=NpDownloadStream.OpenDisk;
         private Stream Open(Source source) {
             if(source.Usb){if(usbBlocked)throw new IOException("Disconnect BLE and finish the USB operation before accessing this USB logger.");return new NpDownloadStream(source.Path){Cancelled=()=>cancelled};}
-            return NpDownloadStream.OpenDisk(source.Path);
+            return openReader(source.Path);
         }
         private async Task PrepareSourceAsync(Source source){
             if(!source.Usb)return;
@@ -294,13 +297,13 @@ namespace CE32_console
                 var found=await Task.Run(()=>{using(var stream=Open(source)){if(stream is NpDownloadStream)transport=((NpDownloadStream)stream).TransportDescription;return ReadCatalog(stream,source,p=>((IProgress<int>)ui).Report(p),forceHeaders);}});
                 foreach(var r in found)records.Items.Add(r,false);listedSource=source;listedRecoverySearch=forceHeaders;
                 progress.Value=100;
-                status.Text=transport+". "+found.Count(r=>r.Downloadable)+" downloadable, "+found.Count(r=>!r.Downloadable)+" warning/unavailable entries. "+(found.Any(r=>r.RecoveryNotice!=null&&!r.V2)?"Recording list recovered read-only; card unchanged. ":"")+"Payload is checked during export; unfinished V1 neural/camera footers offer explicit prefix recovery. No free space is inferred.";
+                status.Text=transport+". "+found.Count(r=>r.Downloadable)+" downloadable, "+found.Count(r=>!r.Downloadable)+" warning/unavailable entries. "+(found.Any(r=>r.RecoveryNotice!=null&&!r.V2)?"Recording list recovered read-only; card unchanged. ":"")+"Payload is checked during export; V1 neural prefixes are recovered automatically on download; ~ durations are estimates until decoded. No free space is inferred.";
             }catch(Exception ex){status.Text=ex.Message;}finally{SetBusy(false);}
         }
         internal static bool HeaderRecoveryEligible(bool usb,string path)
         {return !usb || USB512_interface.NpV1Management.UidFromPath(path)!=null;}
         private List<NpDownloadRecord> ReadCatalog(Stream stream,Source source,Action<int> report=null,bool forceHeaders=false)
-        {return HeaderRecoveryEligible(source.Usb,source.Path)?NpCatalogRecovery.Read(stream,()=>cancelled,report,forceHeaders):NpDownloadCatalog.ReadAvailable(stream);}
+        {return HeaderRecoveryEligible(source.Usb,source.Path)?NpCatalogRecovery.ReadForDownload(stream,()=>cancelled,report,forceHeaders):NpDownloadCatalog.ReadAvailable(stream);}
         private static string DownloadDiagnostics(NpDownloadStream stream) {
             if(stream==null)return "Card-reader source; no firmware counters";
             try{return stream.Diagnostics();}catch(Exception ex){return "Unavailable: "+ex.Message;}
@@ -318,11 +321,13 @@ namespace CE32_console
             if(listedSource==null || !ReferenceEquals(listedSource,sources.SelectedItem)){status.Text="List this source first.";return;}
             var chosen=records.CheckedItems.Cast<NpDownloadRecord>().ToList();if(chosen.Count==0){status.Text="Select at least one recording.";return;}
             if(chosen.Any(r=>!r.Downloadable)){status.Text="A selected recording has invalid metadata or geometry. Read its listing details before downloading.";return;}
-            bool recoverInterrupted=false;
-            if(chosen.Any(r=>r.PowerInterruptedRecovery)){
+            bool recoverOther=false;
+            var recovered=new Dictionary<NpDownloadRecord,Tuple<uint,double>>();
+            if(chosen.Any(r=>r.PowerInterruptedRecovery&&!r.AutomaticPrefix)){
                 var answer=MessageBox.Show(DialogOwner,"A selected V1 recording has an unfinished footer reporting zero chunks. Stored payload may still exist.\r\n\r\nScan and export its structurally validated contiguous prefix, without changing the card? Recovery stops at the first invalid chunk and remains INCOMPLETE, not firmware-committed or lossless. Native sample values have no independent payload checksum. NP exports use nominal counts (not calibration). Its size is unknown until scanned; ensure enough destination space.\r\n\r\nYes: recover validated prefix. No: export reported metadata only.","Read-only interrupted recording recovery",MessageBoxButtons.YesNoCancel,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button3);
-                if(answer==DialogResult.Cancel)return;recoverInterrupted=answer==DialogResult.Yes;
+                if(answer==DialogResult.Cancel)return;recoverOther=answer==DialogResult.Yes;
             }
+            Func<NpDownloadRecord,bool> usePrefix=r=>r.AutomaticPrefix || recoverOther&&r.PowerInterruptedRecovery;
             string root=destination.Text.Trim().Trim('"');if(root.Length==0){status.Text="Enter a destination folder or choose Browse.";return;}
             bool merge=mergeDat.Checked;
             try {root=Path.GetFullPath(root);destination.Text=root;long required=checked(chosen.Sum(r=>RequiredBytes(r)*(merge&&!r.Media?2L:1L))+16*1024*1024);
@@ -332,16 +337,17 @@ namespace CE32_console
             bool makeMedia=convertAfterDownload.Checked;var conversionErrors=new List<string>();var conversionWarnings=new List<string>();
             var calibration=USB512_interface.NpCalibrationStore.Get("offline");
             SetBusy(true);cancelled=false;progress.Value=0;var source=listedSource;
-            Func<NpDownloadRecord,double> sourceBytes=r=>r.FormatVersion==16?(double)r.PhysicalSectors*512:(double)r.Chunks*(r.V2?46592:65536);
+            Func<NpDownloadRecord,double> sourceBytes=r=>r.FormatVersion==16?(double)r.PhysicalSectors*512:(double)r.PlannedChunks*(r.V2?46592:65536);
             var elapsed=new USB512_interface.NpProgressEstimate();double nativeTotal=chosen.Sum(sourceBytes),nativeDone=0,nativeSeconds=0;
-            bool queueSizeKnown=!(recoverInterrupted&&chosen.Any(r=>r.PowerInterruptedRecovery));
+            bool queueSizeKnown=!recoverOther;
             status.Text="Preparing download · "+elapsed.Percent(0);
             var ui=new Progress<Tuple<int,string>>(p=>{progress.Value=Math.Max(0,Math.Min(100,p.Item1));status.Text=p.Item2;});
             try {await PrepareSourceAsync(source);await Task.Run(()=>{using(var stream=Open(source)) {
                 // Revalidate directory on the new connection; never trust stale UI extents.
                 var current=ReadCatalog(stream,source,null,listedRecoverySearch);
                 for(int i=0;i<chosen.Count;i++) {
-                    var r=chosen[i];if(!current.Any(n=>n.Downloadable&&n.Start==r.Start&&n.End==r.End&&n.Session==r.Session&&n.Chunks==r.Chunks&&n.State==r.State&&n.Fault==r.Fault&&n.FormatVersion==r.FormatVersion&&n.CameraHz==r.CameraHz&&n.MicrophoneHz==r.MicrophoneHz&&n.ProbeMask==r.ProbeMask&&n.ApHz==r.ApHz&&n.ExtIoAdc==r.ExtIoAdc))throw new IOException("Recording directory changed. Refresh before downloading.");
+                    var r=chosen[i];var latest=current.FirstOrDefault(n=>n.Downloadable&&n.Start==r.Start&&n.End==r.End&&n.Session==r.Session&&n.Chunks==r.Chunks&&n.State==r.State&&n.Fault==r.Fault&&n.FormatVersion==r.FormatVersion&&n.CameraHz==r.CameraHz&&n.MicrophoneHz==r.MicrophoneHz&&n.ProbeMask==r.ProbeMask&&n.ApHz==r.ApHz&&n.ExtIoAdc==r.ExtIoAdc&&n.HeaderCrc==r.HeaderCrc&&n.FooterCrc==r.FooterCrc&&n.PrefixChunks==r.PrefixChunks);
+                    if(latest==null)throw new IOException("Recording directory changed. Refresh before downloading.");
                     string name=USB512_interface.NpFolderNaming.DownloadName(label,NpDownloadCatalog.RecordingStartTime(stream,r),"NP_"+r.Session+"_LBA"+r.Start);
                     using(var destination=USB512_interface.NpFolderNaming.Reserve(root,name)) {
                     string output=destination.Path;int index=i;
@@ -354,7 +360,7 @@ namespace CE32_console
                     Action<int> reportProgress=p=>{
                         double totalBytes=sourceBytes(r),bytes=exportStage!=null&&exportStage.PhysicalSourceBytesRead>0?
                             Math.Min(totalBytes,exportStage.PhysicalSourceBytesRead):totalBytes*p/100,seconds=Math.Max(watch.Elapsed.TotalSeconds,0.001);
-                        bool knownSize=!(recoverInterrupted&&r.PowerInterruptedRecovery);
+                        bool knownSize=!(recoverOther&&r.PowerInterruptedRecovery&&!r.AutomaticPrefix);
                         int weight=r.Media&&makeMedia?75:merge&&!r.Media?70:100;int local=Math.Min(99,p*weight/100);
                         string speed=download==null?"~"+(bytes/seconds/1e6).ToString("F1")+" MB/s":
                             USB512_interface.NpProgressEstimate.TransferRate(download.DownloadedBytes-transferStart,seconds);
@@ -370,10 +376,18 @@ namespace CE32_console
                     };
                     reportProgress(0);
                     bool exported=false;string exportError=null;
-                    try {using(var prefetch=source.Usb?new NpDownloadPrefetchStream(stream,checked(r.Start*512),checked(r.End*512),()=>cancelled):null){
+                    bool cacheClosedV1Prefix=!latest.V2&&(latest.FormatVersion==6||latest.Media)&&latest.Complete&&!latest.OpenTail&&
+                        latest.CommittedEnd==latest.End&&latest.CatalogEnd>=latest.End;
+                    try {using(var prefetch=source.Usb?new NpDownloadPrefetchStream(stream,checked(r.Start*512),checked(r.DownloadEnd*512),()=>cancelled,cacheClosedV1Prefix:cacheClosedV1Prefix):null){
                     Stream input=prefetch??stream;
-                    if(recoverInterrupted&&r.PowerInterruptedRecovery){
-                        if(r.Media)NpMediaExport.ExportPowerInterruptedPrefix(input,r.Start,r.End,output,()=>cancelled,reportProgress);
+                    if(usePrefix(r)){
+                        if(r.AutomaticPrefix){
+                            NpCe64Export.ExportRecovered(input,latest,output,()=>cancelled,reportProgress,
+                                (chunks,seconds)=>recovered[r]=Tuple.Create(chunks,seconds));
+                            if(recovered[r].Item1==0 || recovered[r].Item2==0)
+                                throw new InvalidDataException("No complete AP rows for all selected probes. See capture_status.txt.");
+                        }
+                        else if(r.Media)NpMediaExport.ExportPowerInterruptedPrefix(input,r.Start,r.End,output,()=>cancelled,reportProgress);
                         else NpCe64Export.ExportPowerInterruptedPrefix(input,r.Start,r.End,output,()=>cancelled,reportProgress);
                     }
                     else {
@@ -396,28 +410,41 @@ namespace CE32_console
                             WriteDownloadPerformance(output,new{schema_version=1,software_version=typeof(NpDownloadForm).Assembly.GetName().Version.ToString(),executable_sha256=sha,
                                 source_path=source.Path,transport=download==null?"SD card reader":download.TransportDescription,
                                 record=new{session=r.Session,format_version=r.FormatVersion,v2=r.V2,probe_mask=r.ProbeMask,ap_hz=r.ApHz,chunks=r.Chunks,
-                                    start_lba=r.Start,end_lba=r.End,committed_physical_payload_bytes=r.FormatVersion==16?(ulong?)checked(r.PhysicalSectors*512UL):null,
-                                    expected_source_bytes=sourceBytes(r),prefix_recovery=recoverInterrupted&&r.PowerInterruptedRecovery},
+                                    start_lba=r.Start,end_lba=r.DownloadEnd,catalog_bound_lba=r.End,committed_physical_payload_bytes=r.FormatVersion==16?(ulong?)checked(r.PhysicalSectors*512UL):null,
+                                    expected_source_bytes=sourceBytes(r),prefix_recovery=usePrefix(r),recovered_chunks=exported&&r.AutomaticPrefix?(uint?)recovered[r].Item1:null,
+                                    recovered_duration_seconds=exported&&r.AutomaticPrefix?(double?)recovered[r].Item2:null},
                                 export_returned_successfully=exported,error=exportError,wall_seconds=watch.Elapsed.TotalSeconds,read_timing=measured,
                                 firmware_before=firmwareBefore,firmware_after=firmwareAfter,
                                 scope="Native export through flush/close; not subsequent MP4/WAV conversion or report writing. A successful export can contain an explicitly incomplete stored recording. No recording mutation or new USB read/retry policy."});
                         }catch(Exception ex){System.Diagnostics.Trace.WriteLine("Download timing report unavailable: "+ex.Message);}
                     }
                     nativeDone+=sourceBytes(r);nativeSeconds+=watch.Elapsed.TotalSeconds;
-                    if(r.ExtIoAdc!=null)foreach(string line in File.ReadLines(Path.Combine(output,NpV1SdAdc.EncodingFile)))
-                        if(line.StartsWith("warning=",StringComparison.Ordinal))conversionWarnings.Add("Session "+r.Session+": "+line.Substring(8));
-                    if(merge && !r.Media && (r.Chunks>0 || recoverInterrupted&&r.PowerInterruptedRecovery))NpSdDatMerge.ExportTimed(output,r.V2,(int)r.ProbeMask,(int)r.ApHz,()=>cancelled,
+                    if(merge && !r.Media && (r.Chunks>0 || usePrefix(r)))NpSdDatMerge.ExportTimed(output,r.V2,(int)r.ProbeMask,(int)r.ApHz,()=>cancelled,
                         (p,message)=>((IProgress<Tuple<int,string>>)ui).Report(Tuple.Create((index*100+70+Math.Min(29,p*29/100))/chosen.Count,message+"\r\n"+output)));
                     if(r.RecoveryNotice!=null)File.WriteAllText(Path.Combine(output,"download_catalog.txt"),
-                        (r.V2?"published_catalog_end_lba="+r.CatalogEnd+"\ncommitted_download_end_lba="+r.End:"record_start_lba="+r.Start+"\nexport_bound_end_lba="+r.End+"\nfooter_reported_chunks="+r.Chunks)+"\nstored_state="+r.State+"\nstored_fault="+r.Fault+"\n"+r.RecoveryNotice+"\nThe card was not modified. Stored recording metadata is retained unchanged. Recovery is not a free-space or payload-durability proof.\n");
-                    if(r.Media&&makeMedia&&recoverInterrupted&&r.PowerInterruptedRecovery)conversionWarnings.Add("Session "+r.Session+": recovered native prefix remains incomplete; convert separately after inspection.");
-                    if(r.Media&&makeMedia&&!(recoverInterrupted&&r.PowerInterruptedRecovery))try{
+                        (r.V2?"published_catalog_end_lba="+r.CatalogEnd+"\ncommitted_download_end_lba="+r.End:"record_start_lba="+r.Start+"\nexport_bound_end_lba="+r.DownloadEnd+"\nfooter_reported_chunks="+r.Chunks)+(r.AutomaticPrefix?"\nrecovered_prefix_chunks="+recovered[r].Item1+"\nrecovered_duration_seconds="+recovered[r].Item2.ToString("R",System.Globalization.CultureInfo.InvariantCulture):"")+"\nstored_state="+r.State+"\nstored_fault="+r.Fault+"\n"+r.RecoveryNotice+"\nThe card was not modified. Stored recording metadata is retained unchanged. Recovery is not a free-space or payload-durability proof.\n");
+                    if(r.ExtIoAdc!=null)foreach(string line in File.ReadLines(Path.Combine(output,NpV1SdAdc.EncodingFile)))
+                        if(line.StartsWith("warning=",StringComparison.Ordinal))conversionWarnings.Add("Session "+r.Session+": "+line.Substring(8));
+                    if(r.Media&&makeMedia&&usePrefix(r))conversionWarnings.Add("Session "+r.Session+": recovered native prefix remains incomplete; convert separately after inspection.");
+                    if(r.Media&&makeMedia&&!usePrefix(r))try{
                         string warning=NpMediaExport.ConvertFiles(output,()=>cancelled,(p,message)=>((IProgress<Tuple<int,string>>)ui).Report(Tuple.Create((index*100+75+Math.Min(24,p*24/100))/chosen.Count,message)));
                         if(warning!=null)conversionWarnings.Add("Session "+r.Session+": "+warning);
                     }catch(OperationCanceledException){throw;}catch(Exception ex){conversionErrors.Add("Session "+r.Session+": "+ex.Message);}
                     }
                 }
-            }});progress.Value=100;status.Text=(conversionErrors.Count==0?"Export finished · "+elapsed.Elapsed+". Data, metadata and timestamps saved. Timing: download_performance.json.":"Native download complete; media conversion failed: "+string.Join("; ",conversionErrors))+" "+(recoverInterrupted?"Recovered prefixes remain INCOMPLETE; not firmware-finalized. ":chosen.Any(r=>!r.Complete)?"Incomplete recordings contain footer-reported data only. ":"")+string.Join("; ",conversionWarnings);
+            }});
+            foreach(var pair in recovered){
+                var record=pair.Key;
+                record.DecodedChunks=pair.Value.Item1;record.DecodedSeconds=pair.Value.Item2;
+                var row=records.Items.IndexOf(record);
+                if(row>=0){
+                    bool wasChecked=records.GetItemChecked(row);
+                    records.Items[row]=record;
+                    records.SetItemChecked(row,wasChecked);
+                }
+                conversionWarnings.Insert(0,"Session "+record.Session+": "+record.V1DurationLabel);
+            }
+            progress.Value=100;status.Text=(conversionErrors.Count==0?"Export finished · "+elapsed.Elapsed+". Data, metadata and timestamps saved. Timing: download_performance.json.":"Native download complete; media conversion failed: "+string.Join("; ",conversionErrors))+" "+(chosen.Any(usePrefix)?"Recovered prefixes remain INCOMPLETE; not firmware-finalized. ":chosen.Any(r=>!r.Complete)?"Incomplete recordings contain footer-reported data only. ":"")+string.Join("; ",conversionWarnings);
             }catch(OperationCanceledException){status.Text="Cancelled. Partial files are retained and marked incomplete.";}
             catch(Exception ex){status.Text="Download stopped: "+ex.Message;MessageBox.Show(DialogOwner,status.Text,"NP download",MessageBoxButtons.OK,MessageBoxIcon.Warning);}
             finally{SetBusy(false);}

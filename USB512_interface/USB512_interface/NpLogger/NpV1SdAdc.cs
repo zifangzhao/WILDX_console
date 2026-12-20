@@ -4,32 +4,8 @@ using System.Text;
 using USB512_interface;
 
 namespace CE32_console {
-    // V1 format 6 only. NAD1 owns the otherwise unused NSG1 span. It is neither
-    // the legacy misc stream nor an NP1 calibration file or media microphone.
-    internal sealed class NpV1SdAdc {
-        const uint Rate=200000, FaultMask=0x3fffffff, Allowed=0x40000000, Nominal=0x80000000;
-        internal const string EncodingFile="adc_encoding.txt";
-        static uint U(byte[] b,int at){return BitConverter.ToUInt32(b,at);}
-        static void Need(bool ok,string why){if(!ok)throw new InvalidDataException("NAD1: "+why);}
-        internal static bool Declared(byte[] b){return U(b,8)==6 && U(b,484)==0x3144414e;}
-        static void Declaration(byte[] b){
-            Need(Declared(b)&&U(b,488)==Rate&&U(b,104)==0&&U(b,108)==0&&U(b,124)==0,
-                 "wrong rate or conflicting IMU grid");
-            Need((U(b,504)&~FaultMask)!=Nominal,"nominal NP1 setup without permission");
-        }
-        internal static void Validate(byte[] h,byte[] f){
-            if(!Declared(h)&&!Declared(f))return;
-            Declaration(h);Declaration(f);
-            Need(U(h,12)!=0&&U(h,16)==1&&U(h,20)==1&&U(h,24)==30000,"expected P1 at 30 kHz");
-            Need(BitConverter.ToUInt64(h,492)==0&&U(h,500)==0&&U(f,500)==0,"invalid session endpoints");
-            // The initial header predates actual probe programming.
-            Need(((U(h,504)^U(f,504))&Allowed)==0,"nominal permission changed");
-        }
-        internal static string Label(byte[] h,byte[] f){
-            if(!Declared(h))return null;
-            return "ExtIO ADC 200 kS/s"+((U(f,504)&Nominal)!=0?" | NP1 nominal (uncalibrated)":"")+
-                   ((U(f,504)&FaultMask)!=0?" | ADC fault — prefix only":"");
-        }
+    // Export half of the NAD1 layout declared with NpSdGeometry.
+    internal sealed partial class NpV1SdAdc {
 
         // The exporter's existing checkpoint also restores the FileStream length.
         internal struct Cursor {

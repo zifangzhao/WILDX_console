@@ -17,6 +17,20 @@ namespace CE32_console
         internal bool OpenTail;
         internal string RecoveryNotice;
         internal string ExtIoAdc;
+        // The footer count and the allocator's end never change during recovery.
+        // This estimate is only for read planning; a decoder can retain less.
+        internal uint HeaderCrc,FooterCrc;
+        internal uint? PrefixChunks,DecodedChunks;
+        internal double? DecodedSeconds;
+        internal bool AutomaticPrefix{get{return PowerInterruptedRecovery && PrefixChunks.GetValueOrDefault()>0;}}
+        internal uint PlannedChunks{get{return PrefixChunks??Chunks;}}
+        internal long DownloadEnd{get{return AutomaticPrefix?checked(CommittedEnd+128L*PlannedChunks):End;}}
+        internal string V1DurationLabel{get{
+            if(DecodedSeconds.HasValue)return DecodedSeconds.Value.ToString("0.0000")+" s recovered";
+            if(PowerInterruptedRecovery && !AutomaticPrefix)return "duration unknown";
+            double seconds=PlannedChunks*(LaneBytes*4.0)/(ApHz*780.0*NpSdGeometry.Count(ProbeMask));
+            return AutomaticPrefix?"~"+seconds.ToString("0.0000")+" s":seconds.ToString("N1")+" s";
+        }}
         internal bool Downloadable{get{return string.IsNullOrEmpty(ValidationError);}}
         internal bool V2{get{return FormatVersion==11 || FormatVersion==12 || FormatVersion==13 || FormatVersion==14 || FormatVersion==15 || FormatVersion==16;}}
         internal bool Media{get{return (FormatVersion==7 || FormatVersion==8) && ProbeMask==0 && ApHz==0;}}
@@ -25,11 +39,11 @@ namespace CE32_console
         internal string V2ProbeLabel{get{return ProbeMask==1?"probe 1":ProbeMask==3?"probes 1 + 2":ProbeMask==7?"probes 1 + 2 + 3":"mask "+ProbeMask;}}
         internal double V2DurationSeconds{get{return ApHz==0||TicksPerBlock==0?0:Chunks*(double)TicksPerBlock/(ApHz*1600.0);}}
         internal string RecordedSize{get{
-            if(PowerInterruptedRecovery)return "size unknown";
-            double size=FormatVersion==16?PhysicalSectors*512UL:(ulong)Chunks*(V2?46592UL:65536UL);int unit=0;
+            if(PowerInterruptedRecovery && !AutomaticPrefix)return "size unknown";
+            double size=FormatVersion==16?PhysicalSectors*512UL:(ulong)(DecodedChunks??PlannedChunks)*(V2?46592UL:65536UL);int unit=0;
             string[] units={"B","KiB","MiB","GiB","TiB"};
             while(size>=1024 && unit<units.Length-1){size/=1024;unit++;}
-            return size.ToString(unit==0?"N0":"N2")+" "+units[unit]+(Chunks==0?" committed":"");
+            return size.ToString(unit==0?"N0":"N2")+" "+units[unit]+(AutomaticPrefix?(DecodedChunks.HasValue?" recovered":" estimated"):Chunks==0?" committed":"");
         }}
         public override string ToString(){
             if(!Downloadable)return (Start>0?"Recording at LBA "+Start:"Catalog")+" | UNAVAILABLE — "+ValidationError;
@@ -41,8 +55,9 @@ namespace CE32_console
             if(V2)return string.Format("Session {0} | NP2 {1} | {2:N0} samples/s | {3:N1} s | {4} | {5}{6}",Session,V2ProbeLabel,ApHz,V2DurationSeconds,RecordedSize,state,RecoveryNotice==null?"":" — "+RecoveryNotice);
             string notice=RecoveryNotice==null?"":" — "+RecoveryNotice;
             if(Media)return string.Format("Session {0} | Camera {1} fps / microphone {2:N0} Hz | {3} | {4}",Session,CameraHz,MicrophoneHz,RecordedSize,state)+notice;
+            if(AutomaticPrefix)state=DecodedChunks.HasValue?"INCOMPLETE — recovered prefix":"INCOMPLETE — automatic recovery on download";
             if(ExtIoAdc!=null)state=ExtIoAdc+" | "+state;
-            return string.Format("Session {0} | mask "+ProbeMask+" | AP {1:N0} / LFP {2:N0} Hz | {3:N1} s | {4} | {5}",Session,ApHz,LfpHz,Chunks*(LaneBytes*4.0)/(ApHz*780.0*NpSdGeometry.Count(ProbeMask)),RecordedSize,state)+notice;
+            return string.Format("Session {0} | mask "+ProbeMask+" | AP {1:N0} / LFP {2:N0} Hz | {3} | {4} | {5}",Session,ApHz,LfpHz,V1DurationLabel,RecordedSize,state)+notice;
         }
     }
     internal static class NpDownloadCatalog {
@@ -116,8 +131,12 @@ namespace CE32_console
             for(int n=16;n<512;n++)if(id[n]!=(byte)'0')return 3;
             return 1;
         }
-        internal static List<NpDownloadRecord> Read(Stream s) { return ReadCore(s,false); }
-        internal static List<NpDownloadRecord> ReadAvailable(Stream s) { return ReadCore(s,true); }
+        internal static List<NpDownloadRecord> Read(Stream s) {
+            return NpDownloadStream.WithCatalogReads(s,()=>ReadCore(s,false));
+        }
+        internal static List<NpDownloadRecord> ReadAvailable(Stream s) {
+            return NpDownloadStream.WithCatalogReads(s,()=>ReadCore(s,true));
+        }
         static NpDownloadRecord Unavailable(long start,long end,string error){return new NpDownloadRecord{Start=start,End=end,ValidationError=error};}
         static bool HeaderAt(byte[] header,long start){
             string magic=Encoding.ASCII.GetString(header,0,8);
@@ -215,7 +234,7 @@ namespace CE32_console
                     bool complete=state==3 && fault==0 && chunks>0;
                     var record=ReadV1Record(entry.Start,complete?committed:bound,h,f,available);
                     record.CatalogEnd=bound;record.CommittedEnd=committed;
-                    record.RecoveryNotice=allocation+"Filesystem record state "+entry.State+", stored committed end "+entry.CommittedEnd+"; payload not yet validated. "+
+                    record.RecoveryNotice=allocation+"Filesystem record state "+entry.State+", stored committed end "+entry.CommittedEnd+"; listing alone does not verify payload data. "+
                         (extended?"Interrupted OPEN last-record recovery bound extended from descriptor grant "+entry.ReservedEnd+" to matching checkpoint grant "+bound+". No write or reclaim is authorized.":
                         "Reserved grant end "+bound+" remains allocated, including any unused tail.");
                     list.Add(record);
@@ -251,7 +270,8 @@ namespace CE32_console
                         catch(InvalidDataException ex){validationError=ex.Message;}
                     }else NpSdGeometry.Validate(h,f,start,end);
                     uint chunks=NpDownloadStream.U(f,68),rate=NpDownloadStream.U(h,24);
-                    return new NpDownloadRecord{ValidationError=validationError,ExtIoAdc=NpV1SdAdc.Label(h,f),FormatVersion=NpDownloadStream.U(h,8),CameraHz=NpDownloadStream.U(h,112),MicrophoneHz=NpDownloadStream.U(h,116),ProbeMask=NpDownloadStream.U(h,16),LaneBytes=NpDownloadStream.U(h,32),Start=start,End=end,Session=NpDownloadStream.U(h,12),Chunks=chunks,ApHz=rate,LfpHz=rate/12,State=NpDownloadStream.U(f,60),Fault=NpDownloadStream.U(f,64)};
+                    return new NpDownloadRecord{ValidationError=validationError,HeaderCrc=NpDownloadStream.U(h,508),FooterCrc=NpDownloadStream.U(f,508),
+                        CommittedEnd=checked(start+NpDownloadStream.U(h,48)+128L*chunks),ExtIoAdc=NpV1SdAdc.Label(h,f),FormatVersion=NpDownloadStream.U(h,8),CameraHz=NpDownloadStream.U(h,112),MicrophoneHz=NpDownloadStream.U(h,116),ProbeMask=NpDownloadStream.U(h,16),LaneBytes=NpDownloadStream.U(h,32),Start=start,End=end,Session=NpDownloadStream.U(h,12),Chunks=chunks,ApHz=rate,LfpHz=rate/12,State=NpDownloadStream.U(f,60),Fault=NpDownloadStream.U(f,64)};
         }
     }
     internal static class NpCardFormat {

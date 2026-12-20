@@ -138,6 +138,15 @@ namespace CE32_console
         internal static void ExportPowerInterruptedPrefix(Stream card,long start,long directoryEnd,string output,Func<bool> cancelled,Action<int> progress)
         { ExportCore(card,start,directoryEnd,output,cancelled,progress,null,true); }
 
+        // Listing only probes descriptor boundaries. Report the actually emitted
+        // AP rows after strict decoding and any whole-chunk rollback.
+        internal static void ExportRecovered(Stream card,NpDownloadRecord source,string output,Func<bool> cancelled,Action<int> progress,Action<uint,double> retained)
+        {
+            if(!source.AutomaticPrefix)throw new InvalidDataException("No bounded V1 interrupted recording was selected.");
+            ExportCore(card,source.Start,source.DownloadEnd,output,cancelled,progress,null,true,
+                listed:source,retained:retained);
+        }
+
         sealed class PrefixPoint {
             internal USB512_interface.NpImuGridWriter.Checkpoint Grid;
             internal NpV1SdAdc.Cursor Adc;
@@ -145,7 +154,7 @@ namespace CE32_console
             internal long ImuGaps;internal long[] Lengths,OptionalLengths,NativeBytes,ApRows,LfpRows;internal uint[] ValidCounts;
         }
 
-        static USB512_interface.NpV2SdDatExport.Result ExportCore(Stream card,long start,long directoryEnd,string output,Func<bool> cancelled,Action<int> progress,USB512_interface.NpCalibrationSet calibration,bool recoverPowerCut=false,USB512_interface.NpSdImuGridOrigin imuOrigin=null,Action<USB512_interface.NpV2SdDatExport.ExportProgress> stages=null)
+        static USB512_interface.NpV2SdDatExport.Result ExportCore(Stream card,long start,long directoryEnd,string output,Func<bool> cancelled,Action<int> progress,USB512_interface.NpCalibrationSet calibration,bool recoverPowerCut=false,USB512_interface.NpSdImuGridOrigin imuOrigin=null,Action<USB512_interface.NpV2SdDatExport.ExportProgress> stages=null,NpDownloadRecord listed=null,Action<uint,double> retained=null)
         {
             if(recoverPowerCut) {
                 if(cancelled!=null && cancelled())throw new OperationCanceledException("NP prefix export cancelled");
@@ -263,6 +272,7 @@ namespace CE32_console
             var opened=new List<FileStream>();var optionalOpened=new List<FileStream>();var report=new StringBuilder();
             report.AppendLine("raw_neural_saved=False").AppendLine("lane8_saved=False");
             USB512_interface.NpRecordingSettings recordingSettings=null;
+            NpV1SdAdc extIoAdc=null;
             WildNpClosedLoop.NpClosedLoopLog closedLoop=null;
             uint[] validCounts=new uint[3];
             bool sensorFormat=false,sensorWriteDisabled=false,fineWriteDisabled=false,firstBadAttempted=false,firstBadSaved=false;
@@ -270,13 +280,14 @@ namespace CE32_console
             uint? firstBadChunk=null;string firstBadReason=null,sensorError=null;FileStream sensorFine=null;
             USB512_interface.NpFineSdCompanion fineCapture=null;USB512_interface.NpSdFineAnalogResult fineGrid=null;
             USB512_interface.NpImuGridWriter indexedGrid=null;bool gridDeclared=false,gridDisabled=false;byte[] gridClock=null;
-            NpV1SdAdc extIoAdc=null;
             ulong fineEnd=0,fineExpected=0;bool fineExtentVerified=false,gridFirstSourceVerified=false,gridStartLossOrderKnown=true;
             Action<string> sensorIoError=message=>{sensorIoErrors++;sensorError=message;};
             uint recoveredChunks=0;bool prefixFinished=false;string prefixBoundary="not scanned";
             try {
                 byte[] h=Header(card,start+3,"NPSDLOG1"),f=Header(card,start+4,"NPSDEND1");
                 NpSdGeometry.Validate(h,f,start,directoryEnd);
+                if(listed!=null && (U(h,508)!=listed.HeaderCrc || U(f,508)!=listed.FooterCrc))
+                    throw new IOException("Recording changed after listing. Refresh before downloading.");
                 gridDeclared=USB512_interface.NpImuGridCarrier.SdMetadata(h,f);
                 if(recoverPowerCut && (U(h,8)!=6 || U(h,12)==0 || U(h,20)!=1 || U(f,60)<1 || U(f,60)>4 ||
                     (U(f,60)==3 && U(f,64)==0 && U(f,68)>0)))
@@ -310,7 +321,7 @@ namespace CE32_console
                 report.AppendLine("misc_snapshot=chunk_collection_time").AppendLine("battery_valid=False");
                 bool bestEffort=!recoverPowerCut && U(h,8)==6;
                 report.AppendLine("best_effort_decode="+bestEffort)
-                    .AppendLine("missing_sample_encoding=zero int16 rows; not acquired samples; see sample_gaps.csv and missing LFP counters");
+                    .AppendLine(recoverPowerCut?"missing_sample_encoding=none; only contiguous decoded rows retained":"missing_sample_encoding=zero int16 rows; not acquired samples; see sample_gaps.csv and missing LFP counters");
                 if(Encoding.ASCII.GetString(f,320,8)=="NPLOSS01" && U(f,328)==1) {
                     sampleLoss=U(f,332)!=0;
                     gridStartLossOrderKnown=U(f,332)==0&&U(f,336)==0&&U(f,340)==0&&U(f,344)==0;
@@ -391,10 +402,10 @@ namespace CE32_console
                     LastImu=lastImu,HaveImu=haveImu,ImuGaps=imuGaps,Grid=gridPoint()};
                 Action<PrefixPoint> restorePoint=point=>{
                     for(int i=0;i<opened.Count;i++){opened[i].SetLength(point.Lengths[i]);opened[i].Position=point.Lengths[i];}
-                    if(extIoAdc!=null)extIoAdc.State=point.Adc;
                     for(int i=0;i<optionalOpened.Count;i++)try {long length=i<point.OptionalLengths.Length?point.OptionalLengths[i]:0;optionalOpened[i].SetLength(length);optionalOpened[i].Position=length;}
                         catch(Exception ex) when(SensorFailure(ex)){sensorWriteDisabled=fineWriteDisabled=true;sensorIoError("Optional sensor prefix rollback: "+ex.Message);}
                     Array.Copy(point.NativeBytes,nativeBytes,3);Array.Copy(point.ApRows,apRows,3);Array.Copy(point.LfpRows,lfpRows,3);Array.Copy(point.ValidCounts,validCounts,3);
+                    if(extIoAdc!=null)extIoAdc.State=point.Adc;
                     if(indexedGrid!=null&&!gridDisabled)try{indexedGrid.Restore(point.Grid);}catch(Exception ex) when(SensorFailure(ex)){gridDisabled=true;sensorIoError("Indexed grid rollback: "+ex.Message);indexedGrid.Report(sensorError);}
                     lastImu=point.LastImu;haveImu=point.HaveImu;imuGaps=point.ImuGaps;recoveredChunks=point.Chunks;
                 };
@@ -552,6 +563,16 @@ namespace CE32_console
                 try {
                     USB512_interface.NpAcquisitionTiming.SaveSd(output,timingClock??NpDownloadCatalog.Sector(card,start+5),U(h,12),1,U(h,24),firstRows);
                 }catch { }
+                if(recoverPowerCut) {
+                    long rows=Enumerable.Range(0,3).Where(i=>decoders[i]!=null).Min(i=>apRows[i]);
+                    double seconds=rows/(double)U(h,24);
+                    report.AppendLine("recovered_common_ap_rows="+rows)
+                        .AppendLine("recovered_duration_seconds="+seconds.ToString("R",CultureInfo.InvariantCulture))
+                        .AppendLine("recovered_duration_basis=shortest retained AP stream; no interpolation of the interrupted tail");
+                    recordingSettings.Context("recovered_prefix_chunks",recoveredChunks);
+                    recordingSettings.Context("recovered_duration_seconds",seconds);
+                    if(retained!=null)retained(recoveredChunks,seconds);
+                }
                 report.AppendLine("missing_saved_imu_publications="+imuGaps);
                 report.AppendLine("imu_valid="+(validCounts[0]>0)).AppendLine("valid_imu_snapshots="+validCounts[0])
                     .AppendLine("valid_mag_snapshots="+validCounts[1]).AppendLine("valid_env_snapshots="+validCounts[2]);
@@ -572,9 +593,9 @@ namespace CE32_console
                         gridFirstSourceVerified=matched&&seen==r.Mask;
                     }catch(Exception ex) when(SensorFailure(ex)){sensorIoError("Indexed grid first-source association: "+ex.Message);}
                 }
-                complete=!recoverPowerCut && chunks>0 && U(f,60)==3 && U(f,64)==0;
                 if(extIoAdc!=null&&!extIoAdc.Committed)sampleLoss=true;
-                report.AppendLine("lossless="+(complete && !sampleLoss));
+                complete=!recoverPowerCut && chunks>0 && U(f,60)==3 && U(f,64)==0;
+                if(!recoverPowerCut)report.AppendLine("lossless="+(complete && !sampleLoss));
                 report.AppendLine("download_complete="+(!recoverPowerCut)).AppendLine("stored_state="+U(f,60)).AppendLine("stored_fault="+U(f,64));
                 if(recoverPowerCut){failure="Power-interrupted, incomplete recording; recovered prefix is not firmware-committed or lossless.";if(prefixError!=null)throw prefixError;}
                 else if(!complete)failure=chunks==0?"No committed samples; recording metadata retained.":"Firmware recording incomplete; only its verified committed prefix was exported.";
@@ -610,7 +631,6 @@ namespace CE32_console
                     if(fineCapture==null||!fineCapture.FineCounter64)report.AppendLine("fine_sensor_clock_qualified=False");
                 }
                 foreach(var file in opened)file.Dispose();
-                if(extIoAdc!=null)extIoAdc.Describe(output,report,recordingSettings,complete);
                 if(indexedGrid!=null){
                     try{indexedGrid.Complete(fineEnd,fineCapture.Bound.Receipt.SourceHz,fineCapture.Bound.Receipt.ReferenceTick,fineExtentVerified&&!gridDisabled,gridFirstSourceVerified&&!gridDisabled);}
                     catch(Exception ex) when(SensorFailure(ex)){gridDisabled=true;sensorIoError("Indexed grid finalization: "+ex.Message);indexedGrid.Report(sensorError);}
@@ -626,11 +646,12 @@ namespace CE32_console
                 if(recoverPowerCut)report.AppendLine("power_cut_prefix_export=True").AppendLine("recovered="+(recoveredChunks>0)).AppendLine("recovered_prefix_chunks="+recoveredChunks)
                     .AppendLine("prefix_export_finished="+prefixFinished).AppendLine("prefix_boundary="+prefixBoundary)
                     .AppendLine("prefix_limits=contiguous whole chunks only; partial final NP1 frame excluded from decoded output; scanned decoder counters may include the excluded boundary; no repair, footer synthesis or sample padding");
+                if(extIoAdc!=null)extIoAdc.Describe(output,report,recordingSettings,complete);
                 File.WriteAllText(Path.Combine(output,"capture_status.txt"),"complete="+complete+"\r\nfailure="+failure+"\r\n"+report.ToString());
                 if(recordingSettings!=null) {
                     recordingSettings.Context("lossless",complete && !sampleLoss);
                     if(gridDeclared){recordingSettings.Context("imu_grid_selected",true);recordingSettings.Context("legacy_chunk_misc_file","analogin.dat.legacy_chunk");recordingSettings.Context("imu_grid_phase_bounds_us",null);recordingSettings.Context("imu_grid_slot_rate_hz",1250);}
-                    recordingSettings.Context("missing_sample_encoding","zero placeholders; see sample_gaps.csv and capture_status.txt; not acquired samples");
+                    recordingSettings.Context("missing_sample_encoding",recoverPowerCut?"none; no interpolation, padding or resynchronization":"zero placeholders; see sample_gaps.csv and capture_status.txt; not acquired samples");
                     recordingSettings.Streams(true,validCounts[0]>0,false);
                     recordingSettings.Context("imu_valid_snapshots",validCounts[0]);
                     if(sensorFormat){recordingSettings.Context("optional_imu_error",sensorError);recordingSettings.Context("imu_sd_status_file","imu_sd_export_status.txt");

@@ -314,6 +314,7 @@ namespace USB512_interface {
    output["channel_order"]="ascending physical probe; contiguous 384-channel blocks";
    ((Dictionary<string,object>)saved["requested"])["merge_probe_dat"]=true;
    saved["dat_files"]=np2?"neuropixels_ap.dat":"neuropixels_ap.dat, neuropixels_lfp.dat; analogin.dat";
+   if(!np2 && saved.ContainsKey("extio_adc_output"))saved["dat_files"]+="; adc.dat";
    saved["dat_merge_receipt"]="dat_merge.json";
    NpNeuroscopeXml.WriteFolder(folder,mask,true,ap,np2?(double?)null:ap/12.0,null);
    NpMetadataFile.WriteText(path,serializer.Serialize(saved)+Environment.NewLine);

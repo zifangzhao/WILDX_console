@@ -12,6 +12,83 @@ namespace CE32_console {
         const string Notice="Read-only reconstructed catalog candidate; current catalog membership unproven; card unchanged; allocation unproven. Payload has not been validated.";
 
         internal static List<NpDownloadRecord> Read(Stream card,Func<bool> cancelled=null,Action<int> progress=null,bool forceHeaders=false) {
+            // MetadataSource hides the underlying WinUSB stream, so select
+            // the read size before wrapping it. Export never enters this scope.
+            return NpDownloadStream.WithCatalogReads(card,()=>ReadCore(card,cancelled,progress,forceHeaders));
+        }
+        // Ordinary catalog APIs and maintenance operations stay metadata-only.
+        // Only Data Download estimates the readable extent of an interrupted V1.
+        internal static List<NpDownloadRecord> ReadForDownload(Stream card,Func<bool> cancelled,Action<int> progress,bool forceHeaders){
+            return NpDownloadStream.WithCatalogReads(card,()=>{
+                var records=ReadCore(card,cancelled,progress,forceHeaders);
+                foreach(var r in records){
+                    if(!r.PowerInterruptedRecovery || r.FormatVersion!=6 || r.CommittedEnd<=r.Start)continue;
+                    Cancel(cancelled);
+                    try{
+                        var h=NpDownloadCatalog.Sector(card,r.Start+3);Header(h,"NPSDLOG1");
+                        if(U(h,508)!=r.HeaderCrc)throw new InvalidDataException("Recording changed while listing.");
+                        long bound=CheckOpening(card,r,h);
+                        uint n=checked((uint)((bound-r.CommittedEnd)/128));
+                        if(n==0 || !Witness(card,h,r.CommittedEnd,0,cancelled)){
+                            r.ValidationError="No matching first neural chunk; no recoverable prefix detected.";
+                            continue;
+                        }
+                        // Every successful probe identifies this exact sequence, LBA, session,
+                        // epoch/index and (when present) opening tag. A hole can overestimate
+                        // this hint, never authorize a splice: export rechecks every chunk.
+                        uint first=1,last=n;
+                        while(first<last){
+                            uint mid=first+(last-first)/2;
+                            if(Witness(card,h,r.CommittedEnd,mid,cancelled))first=mid+1;
+                            else last=mid;
+                        }
+                        r.PrefixChunks=first;
+                    }catch(Exception e) when(e is IOException || e is InvalidDataException || e is OverflowException){
+                        r.ValidationError="Interrupted V1 session "+r.Session+": "+e.Message;
+                    }
+                }
+                return records;
+            });
+        }
+        static uint U(byte[] b,int o){return NpDownloadStream.U(b,o);}
+        static bool Witness(Stream card,byte[] h,long data,uint sequence,Func<bool> cancelled){
+            Cancel(cancelled);
+            long lba=data+128L*sequence;
+            byte[] a=NpDownloadCatalog.Sector(card,lba+120),b=NpDownloadCatalog.Sector(card,lba+121);
+            var d=new byte[512];Buffer.BlockCopy(a,192,d,0,320);Buffer.BlockCopy(b,0,d,320,192);
+            try{Header(d,"NPSDBLK1");NpSdGeometry.Descriptor(h,d,sequence,lba);return true;}
+            catch(InvalidDataException){return false;}
+        }
+        static long CheckOpening(Stream card,NpDownloadRecord r,byte[] h){
+            long end=r.End;
+            uint tag=U(h,316);
+            if(end>card.Length/512 || end>U(h,44) || end<r.CommittedEnd || U(h,12)==0)
+                throw new InvalidDataException("Invalid V1 recovery bounds.");
+            if(tag==0)return end; // Legacy geometry, sequence and framing checks still apply.
+            byte[] opening=NpDownloadCatalog.Sector(card,r.Start+8);Header(opening,"N1ROPN01");
+            bool fs2=Encoding.ASCII.GetString(h,464,8)=="NPS2BND1";
+            ulong epoch=fs2?BitConverter.ToUInt64(h,472):0;
+            uint index=U(opening,44);
+            if(U(opening,24)!=card.Length/512 || U(opening,28)!=r.Session || U(opening,32)!=r.Start ||
+               U(opening,36)!=U(h,44) || U(opening,52)!=tag || U(opening,84)!=r.HeaderCrc ||
+               (r.State==1 && (r.Fault!=0 || U(opening,88)!=r.FooterCrc)) ||
+               BitConverter.ToUInt64(opening,56)!=epoch || (fs2 && U(h,480)!=index) ||
+               U(opening,40)!=(fs2?Math.Min(r.CommittedEnd+131072,U(h,44)):U(h,44)))
+                throw new InvalidDataException("V1 opening does not match the recording.");
+            Array.Clear(opening,52,4);
+            if(NpDownloadStream.Crc(opening,0,84)!=tag)throw new InvalidDataException("Invalid V1 opening tag.");
+            byte[] bound=NpDownloadCatalog.Sector(card,r.Start+9);
+            if(bound.All(b=>b==0))return end; // Before the first stopped remount.
+            Header(bound,"N1RBND01");
+            uint before=U(bound,16),after=U(bound,20);
+            if(U(bound,8)!=U(opening,508) || U(bound,12)!=r.FooterCrc || U(bound,24)!=tag ||
+               U(bound,28)!=r.Start || U(bound,32)!=index || BitConverter.ToUInt64(bound,36)!=epoch ||
+               before>U(h,44) || before<U(opening,40) || after>before || after<r.CommittedEnd ||
+               (end!=before && end!=after))
+                throw new InvalidDataException("Contradictory V1 recovery boundary.");
+            return after; // Never extend the catalog, even during publication.
+        }
+        private static List<NpDownloadRecord> ReadCore(Stream card,Func<bool> cancelled,Action<int> progress,bool forceHeaders) {
             if(card==null)throw new ArgumentNullException("card");
             Cancel(cancelled);
             if(!card.CanRead || !card.CanSeek)throw new IOException("Catalog recovery requires a readable, seekable source.");
@@ -58,6 +135,7 @@ namespace CE32_console {
                         else NpMediaExport.ValidateCommitted(h,f,start,end);
                     }else NpSdGeometry.Validate(h,f,start,end);
                     found=new NpDownloadRecord{Start=start,End=end,CatalogEnd=reserved,CommittedEnd=committed,
+                        HeaderCrc=U(h,508),FooterCrc=U(f,508),ExtIoAdc=NpV1SdAdc.Label(h,f),
                         Session=NpDownloadStream.U(h,12),FormatVersion=version,ProbeMask=NpDownloadStream.U(h,16),
                         CameraHz=NpDownloadStream.U(h,112),MicrophoneHz=NpDownloadStream.U(h,116),
                         LaneBytes=NpDownloadStream.U(h,32),ApHz=NpDownloadStream.U(h,24),LfpHz=NpDownloadStream.U(h,28),
