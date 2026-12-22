@@ -1,0 +1,122 @@
+{
+  "version": "1.0.0.352",
+  "guiSha256": "514841FB4C7F6909C3A8CFBCBC94DA2606052D5F329ECA4C0D78DA0101F27735",
+  "sdkSha256": "48C3CAD5F6990F136CF7B3C012335C8E5AEE5F5EFF6C78FE0BDA32486BD1C607",
+  "firstSyncEnabled": true,
+  "imuGridEnabled": true,
+  "softwareChecks": [
+    "PASS 343 actual-app USB DFU model and UI checks on 1.0.0.352. No device or option writes.",
+    "PASS 130 actual-app V2 USB format compatibility/admission/one-shot receipt/UI checks; fake boundaries only, no hardware.",
+    "PASS 53 delivered-assembly GUI readiness, legacy capability, active-operation and workflow checks; no transport opened.",
+    "PASS 23 actual-app download source/reconnection/ambiguity checks; no hardware access.",
+    "PASS 85 actual V1 USB format protocol/one-shot transaction checks; no hardware.",
+    "PASS 24 shared V1/V2 window, bundle/UID selection, unsupported-command and layout checks; no discovery or hardware writes.",
+    "PASS 130640 actual-app V2 bundle/parser/guarded DFU model/UI checks; fake programmer only, no device access or real firmware writes."
+  ],
+  "firmware": {
+    "file": "V3_BOOTC1097D41_USB100C74F8_APP279E31AB.hex",
+    "bytes_programmed": 868192,
+    "sha256": "DD58C070E76B63967EECE7FD34F7AAFB9593AB9085070FAC687450519087F418",
+    "components": {
+      "loader": {
+        "base": "0x8000000",
+        "bytes": 34144,
+        "sha256": "7F417C81E7A4C397FB8829B98E1E48BBE953C31CDB49B9EB793D095B2EDAEA7B",
+        "crc32": "C1097D41"
+      },
+      "app_manifest": {
+        "base": "0x801e000",
+        "bytes": 128,
+        "sha256": "4A81556E98D10A09A82AFF5DF06C7898CC3500DB3FA59A65A8247A0B022F1D01",
+        "crc32": "2144DF1C"
+      },
+      "app": {
+        "base": "0x8020000",
+        "bytes": 441424,
+        "sha256": "6AC07E8F81E7506958613758AC88F839EC80BFAFACD2EC51E24FCB053844DD65",
+        "crc32": "279E31AB"
+      },
+      "usb_manifest": {
+        "base": "0x817e000",
+        "bytes": 128,
+        "sha256": "0A0F88B85D035E5F217AC21E07366D7CB90E1CC226FAE3F62A61C52C0ADF2514",
+        "crc32": "2144DF1C"
+      },
+      "usb": {
+        "base": "0x8180000",
+        "bytes": 392368,
+        "sha256": "B46E9A7DF46502D820FBE69DA32EBC5B7F215895D377B07E8CD0AEF736FA20EB",
+        "crc32": "100C74F8"
+      }
+    },
+    "build": "V3 rev1 STM32U5A5QJI6Q local MCO, loader ABI 4"
+  },
+  "receiptSha256": "3BC795FF2A05B6050F74E24908DC913C6E9206F41ED64955413F73AB54A8DEA3",
+  "upgrade": {
+    "from": "C1097D41 / D97BB563 / C073756A",
+    "to": "C1097D41 / 100C74F8 / 279E31AB",
+    "flashBytes": 4194304,
+    "preserved": "Loader, settings, upper bank and addresses omitted from the HEX",
+    "offlineReplay": "PASS predicted 4 MiB readback matches measured SHA256 945DB125B8C5499C9386FF67D57429C2DCFBA086966C50CDC60A06E0FC8BB554",
+    "changedPages": {
+      "usb": 49,
+      "app": 55
+    }
+  },
+  "priorHardwareEvidence": {
+    "usb": "During development, the updated pair passed USB Format inspection with a TeamGroup 1 TB card in 3/3 attempts and a second card in 1/1 on one V3 rev1. Checks stopped before confirmation. Host 1.0.0.351 and a separately pinned image were used.",
+    "sdScope": "19 bounded V3 rev1 SD16 recordings and full USB readback",
+    "sdVerified": 19,
+    "sdTotals": {
+      "blocks": 95740,
+      "groups": 23935,
+      "bytes": 3830432256,
+      "ap": 2405648000,
+      "busy": 3,
+      "cmd25": 6862,
+      "sync": 470613953,
+      "imu": 356482,
+      "imu_distinct": 45183,
+      "mag_valid": 356482,
+      "aux_sectors": 44093,
+      "spills": 531,
+      "reordered": 1774,
+      "imu_final_known": 0,
+      "imu_in_np_window": 2,
+      "dropped": 0,
+      "gaps": 0,
+      "source_missing": 0,
+      "source_gaps": 0,
+      "ap_mismatch": 0,
+      "sync_errors": 0,
+      "imu_first": 0,
+      "imu_gaps": 0,
+      "imu_invalid": 0,
+      "imu_errors": 0,
+      "imu_unsaved": 0,
+      "imu_pending": 0,
+      "imu_drops": 0,
+      "imu_misses": 0,
+      "imu_sequence_gaps": 0,
+      "seconds": 285.190827,
+      "max_shift": 34,
+      "packed_ap": 417830144
+    },
+    "sdLimits": "Separate V3 rev1 bench. The footer does not establish the final scheduled IMU instant."
+  },
+  "priorOfflineDecoderChecks": {
+    "work": "V3 P2 stored width and SD16 packed export",
+    "decoderSha256": "48C3CAD5F6990F136CF7B3C012335C8E5AEE5F5EFF6C78FE0BDA32486BD1C607",
+    "guiTests": "PASS 297 V3 download checks. Captured data and synthetic directory, no hardware.",
+    "interruptedVariants": 6,
+    "postCalibration": [
+      "PASS 128 channels, 768 values",
+      "PASS 256 channels, 1536 values",
+      "PASS 384 channels, 2304 values"
+    ],
+    "mergeAndImro": "PASS 38",
+    "usbReconnect": "PASS 62 USB session/identity/stop checks with scripted WinUSB and production reconnect."
+  },
+  "unchanged": "V1, V2, V1 camera, TeraSort runtime and configuration helpers match the published 1.0.0.342 manifest.",
+  "limits": "No new hardware actions in this packaging run. No claim of erase, all-mode, blank-board or endurance qualification. Installing the console never flashes the board."
+}

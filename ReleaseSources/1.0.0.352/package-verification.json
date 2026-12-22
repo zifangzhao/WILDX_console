@@ -1,0 +1,23 @@
+{
+  "version": "1.0.0.352",
+  "installer": {
+    "file": "WILDX_console-Setup-1.0.0.352.exe",
+    "sha256": "4C47E5923A5C4B0B0C6265486366054276964AE30A4198F3DEA792BAFC4A69DC",
+    "bytes": 69180202
+  },
+  "expected": 1942,
+  "matchedSha256AndLength": 1942,
+  "extraRuntimeFiles": 0,
+  "setupOnly": [
+    "$PLUGINSDIR/modern-header.bmp",
+    "$PLUGINSDIR/modern-wizard.bmp",
+    "$PLUGINSDIR/nsDialogs.dll",
+    "$PLUGINSDIR/System.dll"
+  ],
+  "stagingStartedUtc": "2026-12-22T23:14:21.2587771Z",
+  "packStartedUtc": "2026-12-22T23:15:10.4984776Z",
+  "packSeconds": 20.7508367,
+  "extractionSeconds": 1.5417116,
+  "comparisonSeconds": 0.4963085,
+  "verifiedUtc": "2026-12-22T23:15:33.2873344Z"
+}
