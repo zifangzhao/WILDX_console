@@ -1,0 +1,206 @@
+{
+  "version": "1.0.0.354",
+  "guiSha256": "5183BC50DCA87C04058CFDB59206AE4B0915B669B8A20FBCBF235D33CF859AD7",
+  "sdkSha256": "48C3CAD5F6990F136CF7B3C012335C8E5AEE5F5EFF6C78FE0BDA32486BD1C607",
+  "catalogSha256": "766F123D6FB9B91C9FBA109C938D91161D698B3E1B33BBDB5928D2D204ADB493",
+  "firstSyncEnabled": true,
+  "imuGridEnabled": true,
+  "scope": "USB recording settings with independent ADC where supported and automatic AP and camera rate selection. Standard firmware, SDK and TeraSort runtime retained from 1.0.0.352.",
+  "baselineCommit": "a0fbd6e94b4aee55ab93e1389184f26db6c95f40",
+  "firmwareEvidence": "../1.0.0.352/qualification.json",
+  "softwareChecks": [
+    "PASS 221 actual-app NP1 profile, USB media selection, rate adjustment, legacy and UI checks. No hardware.",
+    "PASS 39 WILD-X recording dialog checks (1.0.0.354). No device accessed.",
+    "PASS 441 offline connector checks on WILD-X 1.0.0.354"
+  ],
+  "v1Replays": [
+    "1-30000-200000-0 P1 AP/LFP=150268/12521 lossless=False trim=633 finalBytes=167 samples=1003200 IMU=1002 PASS",
+    "3-20000-200000-0 P1 AP/LFP=100194/8348 lossless=False trim=391 finalBytes=545 P2 AP/LFP=100194/8348 lossless=False trim=393 finalBytes=543 samples=1002240 IMU=999 PASS",
+    "7-15000-200000-0 P1 AP/LFP=75126/6260 lossless=False trim=417 finalBytes=151 P2 AP/LFP=75095/6257 lossless=False trim=447 finalBytes=13 P3 AP/LFP=75053/6254 lossless=False trim=423 finalBytes=413 samples=1002240 IMU=1001 PASS",
+    "1-20000-200000-25 P1 AP/LFP=100410/8367 lossless=False trim=260 finalBytes=644 samples=1007040 IMU=1004 PASS",
+    "1-30000-200000-25 P1 AP/LFP=150351/12528 lossless=False trim=775 finalBytes=53 samples=1003200 IMU=1002 PASS",
+    "3-20000-200000-25 P1 AP/LFP=100106/8341 lossless=False trim=620 finalBytes=412 P2 AP/LFP=100106/8341 lossless=False trim=622 finalBytes=410 samples=1001280 IMU=998 PASS"
+  ],
+  "replayEvidence": [
+    {
+      "path": "1-20000-200000-25\\adc.dat",
+      "bytes": 2014080,
+      "sha256": "834035321AC54D0F7C21C6DC25E3A0E8EC9ECD52D99F4D191B2DBF20FEBA0AE0"
+    },
+    {
+      "path": "1-20000-200000-25\\analogin.dat",
+      "bytes": 201440,
+      "sha256": "0E8C0E6D96002E4FCD60AF0CC378CC75CC4E86E49E35FAE66FEB642384A428AC"
+    },
+    {
+      "path": "1-20000-200000-25\\misc.dat",
+      "bytes": 19520000,
+      "sha256": "6125828867F4C1112F42EC3D9264A15BA32D35193D653296A79AD474369966EF"
+    },
+    {
+      "path": "1-20000-200000-25\\neuropixels_ap.dat",
+      "bytes": 77114880,
+      "sha256": "9F2462CA4D01E96D19081F618214D021353F6A990CEE82ECA1498C48488F1FA3"
+    },
+    {
+      "path": "1-20000-200000-25\\neuropixels_lfp.dat",
+      "bytes": 6425856,
+      "sha256": "B85D5EC678C076AC82D9ECFFB9F01C95E96C43DCC800A4603F0407B75A277E4B"
+    },
+    {
+      "path": "1-30000-200000-0\\adc.dat",
+      "bytes": 2006400,
+      "sha256": "1EF03833E4C442CF2E8219818176E276D03474160D6493C65D1F36FAE8BEA773"
+    },
+    {
+      "path": "1-30000-200000-0\\analogin.dat",
+      "bytes": 200864,
+      "sha256": "40A41EE84BD9C4A940D033F9924E7ABFFFB86ADE68D3F7035461D1114E81DD27"
+    },
+    {
+      "path": "1-30000-200000-0\\neuropixels_ap.dat",
+      "bytes": 115405824,
+      "sha256": "B427430B06E231482A8EB51D351560E43BFC67F0F782BD71AC9E93C712BD7D45"
+    },
+    {
+      "path": "1-30000-200000-0\\neuropixels_lfp.dat",
+      "bytes": 9616128,
+      "sha256": "092602D882729C0E946FD562D15673CB2DAD5F18337774396FDFA2FFE312B315"
+    },
+    {
+      "path": "1-30000-200000-25\\adc.dat",
+      "bytes": 2006400,
+      "sha256": "4CDE5F689087B5849C6A989BDAED5DBCE1AD6D2BE40AB4A09177499F35DBD997"
+    },
+    {
+      "path": "1-30000-200000-25\\analogin.dat",
+      "bytes": 201056,
+      "sha256": "FEBD69A89F1B5E589C4DB056AC9861E4058407CE963A9F25A9F1DADF25C978EC"
+    },
+    {
+      "path": "1-30000-200000-25\\misc.dat",
+      "bytes": 19520000,
+      "sha256": "2293DAB78C60968C6CF5DC79A20C8CDCAE3F67478ACB7A0E716BF029001FD33C"
+    },
+    {
+      "path": "1-30000-200000-25\\neuropixels_ap.dat",
+      "bytes": 115469568,
+      "sha256": "89F3A0A20BB154631ABF944CFE8CCA2D6173AA15A4E01FDACE4FFFE8EB0CF3AB"
+    },
+    {
+      "path": "1-30000-200000-25\\neuropixels_lfp.dat",
+      "bytes": 9621504,
+      "sha256": "27E6F912BE7DC8767A0A12645C5B57F2490F5ECEAE1D6BF90C12BBD850F87682"
+    },
+    {
+      "path": "3-20000-200000-0\\adc.dat",
+      "bytes": 2004480,
+      "sha256": "0949F4A8514D17612E4803172F4332E3C4D344996EAE3C49392100B312A125B8"
+    },
+    {
+      "path": "3-20000-200000-0\\analogin.dat",
+      "bytes": 200480,
+      "sha256": "695935D08E4A3EBEADF0C2F97E60EB31B395EFD39C827E04D42FE6181016FD42"
+    },
+    {
+      "path": "3-20000-200000-0\\probe1\\neuropixels_ap.dat",
+      "bytes": 76948992,
+      "sha256": "46837B62DFE9118575464B0ABBC9BB39889A75E2CD1C409846CC572D5C805851"
+    },
+    {
+      "path": "3-20000-200000-0\\probe1\\neuropixels_lfp.dat",
+      "bytes": 6411264,
+      "sha256": "AC7AE86581913BE3F390AEF54185D5C4CB07B33E94CEB3FF883465D80A693320"
+    },
+    {
+      "path": "3-20000-200000-0\\probe2\\neuropixels_ap.dat",
+      "bytes": 76948992,
+      "sha256": "82D53B5B15B87673E604EE50D04F2C6688FCE24358045E912B8BE07CB6D17D69"
+    },
+    {
+      "path": "3-20000-200000-0\\probe2\\neuropixels_lfp.dat",
+      "bytes": 6411264,
+      "sha256": "A74B1EEE7A208A37CD90F8E9728D9FADD7577CE7BEFBFF4C7D79BBD141CC9393"
+    },
+    {
+      "path": "3-20000-200000-25\\adc.dat",
+      "bytes": 2002560,
+      "sha256": "F782DADB1087F46630A430F6775389DEC849FC2A38FE44BBA8CEAF357A578F57"
+    },
+    {
+      "path": "3-20000-200000-25\\analogin.dat",
+      "bytes": 200320,
+      "sha256": "73FE2E159CF60CC1E58E65E2C8D7B3B86ABD81EC2E2E29BEE376B3701587F863"
+    },
+    {
+      "path": "3-20000-200000-25\\misc.dat",
+      "bytes": 19360000,
+      "sha256": "919D1824CBE0A867E34C17B83F1857E86C52194B3569AD4C29D85AF305368D4A"
+    },
+    {
+      "path": "3-20000-200000-25\\probe1\\neuropixels_ap.dat",
+      "bytes": 76881408,
+      "sha256": "D046974E09793991C30998690B52D748CB09B9FD167ACE1256CD2EB0AE31E38E"
+    },
+    {
+      "path": "3-20000-200000-25\\probe1\\neuropixels_lfp.dat",
+      "bytes": 6405888,
+      "sha256": "E51D4D3FA0D11BAD6AB0ED200D589402FDC81A1FEB73D6E8475D9F7395B4A3DD"
+    },
+    {
+      "path": "3-20000-200000-25\\probe2\\neuropixels_ap.dat",
+      "bytes": 76881408,
+      "sha256": "B0B8C6CB818C91EF4B166B5BB5B38D3AFFAE6A96F887BD2B91B9240544F2112D"
+    },
+    {
+      "path": "3-20000-200000-25\\probe2\\neuropixels_lfp.dat",
+      "bytes": 6405888,
+      "sha256": "52F965BB866F0B8B232EE582AEE2EF86EA9A45F8B8F426D74D16DD3D91B62886"
+    },
+    {
+      "path": "7-15000-200000-0\\adc.dat",
+      "bytes": 2004480,
+      "sha256": "AF8748583FEC219581E538A21174D54B17CC32D8DC4F9B8144AA43B2A08D8E24"
+    },
+    {
+      "path": "7-15000-200000-0\\analogin.dat",
+      "bytes": 200928,
+      "sha256": "625DB69581171D6E4FBFC8B5F1FB55388CED05576CC917FEFA8664EA65AA3813"
+    },
+    {
+      "path": "7-15000-200000-0\\probe1\\neuropixels_ap.dat",
+      "bytes": 57696768,
+      "sha256": "949147E7EFABE0BC01F075E0F3181D60EFFB234A09EF2AAEBC2C603B3ADA34AF"
+    },
+    {
+      "path": "7-15000-200000-0\\probe1\\neuropixels_lfp.dat",
+      "bytes": 4807680,
+      "sha256": "AFC8B20E8BE2D32EAC4E0FE8A111ACE034FE56416D5B96900248BB35B70757A1"
+    },
+    {
+      "path": "7-15000-200000-0\\probe2\\neuropixels_ap.dat",
+      "bytes": 57672960,
+      "sha256": "0A2DCB3D35705DC7AD36DD53D2BDEEC963DE66AC86BE228DBE1DA2751F8BDEF0"
+    },
+    {
+      "path": "7-15000-200000-0\\probe2\\neuropixels_lfp.dat",
+      "bytes": 4805376,
+      "sha256": "57CA83C8B222425D3788AEC20E8C2D397F785E20E8B54D1354D7EFB76B7688AF"
+    },
+    {
+      "path": "7-15000-200000-0\\probe3\\neuropixels_ap.dat",
+      "bytes": 57640704,
+      "sha256": "B28D891E574AE13992CF0E0660522993B91187FBA88CF80F5C79F4DE724D3CD5"
+    },
+    {
+      "path": "7-15000-200000-0\\probe3\\neuropixels_lfp.dat",
+      "bytes": 4803072,
+      "sha256": "4A387FB59CAFB02B6F7964747DC62F0E587A627696CC6C31074692A983566AC3"
+    }
+  ],
+  "limits": [
+    "Offline controls and V1 replays only. No new device or endurance tests. V1 checks apply after synchronization. The source captures have startup trim, partial tails and unequal final lengths for three probes.",
+    "ADC matched saved reference samples in all six V1 replays. Three included camera and matched reference video bytes. Mixed V1 USB capability is required and absent from the standard V1 image.",
+    "V2 and V3 were checked with offline controls only. No firmware change or new hardware qualification."
+  ]
+}
