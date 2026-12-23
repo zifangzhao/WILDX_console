@@ -1,0 +1,12 @@
+# V1 NP 91k/91k | 3 × 20 kHz BLE-controlled FS2 recording
+
+Opt-in WILDX 1.0.0.360-lexar-local portable console and matching V1 firmware. This is separate from the general installer and the USB-only 3 × 20 kHz target. Do not use on Camera40, V2, V3 or a different divider.
+
+1. Extract the entire ZIP to a new folder on Windows and run WILDX_console.exe. Keep its companion files together. This does not update the installed console.
+2. With the device stopped, use the V1 firmware window's manual file selection for a full image via ST-Link. Select **Firmware/V1/Trio20SD/V1_NP_FUSED_91k_APP17894A66_USB4F7B521A.hex**. Use normal program and verify, not mass erase. The retained settings page is omitted. The separate component files are not extra steps. The normal bundled default and “3 × 20 kHz USB only” shortcuts do NOT select this image. This changes the USB service to 4F7B521A; it does not include the separate USB trio service F4E62AF7.
+3. In BLE Mode, connect with a writable FS2 card mounted. In Recording settings choose P1 + P2 + P3, 20,000 Hz. Use neural recording only, with closed loop, camera, audio/ADC and IMU grid off. WILDX checks firmware support and requests packed recording. If unavailable, reconnect and check status. **15,000 Hz remains selectable** for slower cards or more margin. No automatic mid-recording rate change.
+4. Wait for recording and Stop confirmation. Use Data Download to list and export. Check capture_status.txt and sample_gaps.csv. A fast card with sustained headroom above 39 MB/s is required. Longer stalls can still cause gaps.
+
+One finite 300.347 s run with BLE polling on a Lexar Gold 256 GB V60: 178,560 FS2 chunks. Independent full readback and WILDX export agreed on 6,006,940 AP and 500,577 LFP rows per probe, zero detected missing rows, decoding errors or relocks. Initial alignment trims were 536, 538 and 542 bytes; the first complete AP counter matched on all probes. WILDX conservatively reports lossless=False because startup was not certified. No certified first-source PC timestamps or analog accuracy claim. Nominal trims were used.
+
+The profile was selected through the stopped control mailbox. Start used the WILDX protocol via BLE. WILDX controls and export were checked separately. The packaged ZIP and fused file were not installed for a further live test. No new 15 kHz, USB streaming, media, power-cut, closed-loop or other card qualification.

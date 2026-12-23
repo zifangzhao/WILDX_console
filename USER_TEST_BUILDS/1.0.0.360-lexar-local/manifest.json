@@ -1,0 +1,29 @@
+{
+  "version": "1.0.0.360-lexar-local",
+  "distribution": "opt-in portable Windows zip; separate manual V1 target",
+  "base": "1.0.0.357",
+  "file": "WILDX-1.0.0.360-lexar-local-V1-Trio20SD.zip",
+  "bytes": 73962605,
+  "sha256": "413561180aaec018b4409a21cda354cce8559026069a06b80c952e7be9f1cd87",
+  "consoleSha256": "73b42aff618e685ec4f70ba7b3d8c092030b5ee7f019c2b7f91b11162e28e4c7",
+  "firmwareDirectory": "Firmware/V1/Trio20SD",
+  "firmware": {
+    "V1_NP_DFU_BOOT_USB_4F7B521A.hex": "65ac5abca43a950a971213781aabe24ff24cb323eec34a2cdb495c262f1acfe0",
+    "V1_NP_APP_91k_17894A66.hex": "adef06bd29f5a745f2889b99b3c93849379c278a784a4898e7c9c8a803fc0c2a",
+    "V1_NP_FUSED_91k_APP17894A66_USB4F7B521A.hex": "f38c39cc67d384b2d938b1470f8bc6bf830a63afa95272a8d5e2783dc31d4a93",
+    "README.md": "ebc741393651a72feb6cd85816fd67a2c9f0b3ba363a8449ac277d0d5fca7d66",
+    "SHA256SUMS.txt": "77730448a19ff34f460f8ea94a6dbe18bf361d3004b6dd4c629db1e883fcb322"
+  },
+  "verifiedFiles": 1949,
+  "firmwarePackedUtc": "2026-12-23T22:12:45+00:00",
+  "stagingUtc": "2026-12-23T22:14:00+00:00",
+  "stageSeconds": 11.313,
+  "packSeconds": 4.531,
+  "extractionAndCheckSeconds": 10.266,
+  "verifiedUtc": "2026-12-23T22:14:26+00:00",
+  "application": "17894A66",
+  "usb": "4F7B521A",
+  "fallbackHz": 15000,
+  "scope": "See README for test boundaries; no general update",
+  "sessionSha256": "e98875adc891130ea2083b0d364e17eb0dce587c74e601bf4b3597cca89b078e"
+}
