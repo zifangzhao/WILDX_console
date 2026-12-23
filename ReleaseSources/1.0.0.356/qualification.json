@@ -1,0 +1,27 @@
+{
+  "version": "1.0.0.356",
+  "guiSha256": "08747A7EFA4E5822908325766B4B8ED3A5CAFA9FAD8058B273CBBC90543B597C",
+  "sdkSha256": "48C3CAD5F6990F136CF7B3C012335C8E5AEE5F5EFF6C78FE0BDA32486BD1C607",
+  "catalogSha256": "766F123D6FB9B91C9FBA109C938D91161D698B3E1B33BBDB5928D2D204ADB493",
+  "firstSyncEnabled": true,
+  "imuGridEnabled": true,
+  "scope": "Restored title bar and header artwork in incremental builds. Fit the console to the working area and compact USB panels on short displays. Only the console executable changed.",
+  "baselineCommit": "ff4d553412597cdb0a674ef00b51c99e995153c0",
+  "firmwareEvidence": "../1.0.0.352/qualification.json",
+  "softwareChecks": [
+    "PASS embedded Waveform.ico SHA256 58F8C9E3A4112EA79D25597E437747DABA1DE7BA5055C966425369C154DF3C60",
+    "PASS embedded Logo-reverse.png SHA256 B4E1B6D3041EB50A8D56C556AF1813F9A69FF27B26339CF012ECD188211B7F66",
+    "Startup work area {X=0,Y=0,Width=1280,Height=752} window {X=77,Y=23,Width=1126,Height=706}",
+    "100% logical work area {Width=1920, Height=1120} window {Width=1236, Height=820} USB page {Width=1212, Height=729} layout {Width=1204, Height=719}",
+    "125% logical work area {Width=1536, Height=896} window {Width=1236, Height=820} USB page {Width=1212, Height=729} layout {Width=1204, Height=719}",
+    "150% logical work area {Width=1280, Height=746} window {Width=1126, Height=701} USB page {Width=1102, Height=610} layout {Width=1094, Height=600}",
+    "175% logical work area {Width=1097, Height=640} window {Width=1040, Height=640} USB page {Width=999, Height=549} layout {Width=991, Height=556}",
+    "200% logical work area {Width=960, Height=560} window {Width=960, Height=560} USB page {Width=919, Height=469} layout {Width=980, Height=556}",
+    "PASS 85 preview placement, icon and lifetime checks. No discovery or hardware.",
+    "PASS 134 actual-assembly V2 USB UI stop/preparing/repeated-stop/close/completion ownership checks; modeled worker only, no main Load/Shown or hardware."
+  ],
+  "limits": [
+    "Simulated effective work areas at 100 to 200 percent. The Windows test desktop capped the tallest windows at 820 pixels. The USB page fit without scrolling at 150 percent. Scrolling was needed at 175 and 200 percent.",
+    "No physical laptop, hardware or live installation tests. The installer script and firmware are unchanged from 1.0.0.355."
+  ]
+}

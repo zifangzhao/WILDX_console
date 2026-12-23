@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.0.355",
-  "packageId": "1.0.0.355",
-  "runtimeVersion": "1.0.0.355",
-  "releaseId": "WILDX_1.0.0.355",
-  "baselineVersion": "1.0.0.354",
-  "publicationParent": "d9ccbdc42a3f55e56a2a7512218fb6939065920d",
+  "version": "1.0.0.356",
+  "packageId": "1.0.0.356",
+  "runtimeVersion": "1.0.0.356",
+  "releaseId": "WILDX_1.0.0.356",
+  "baselineVersion": "1.0.0.355",
+  "publicationParent": "ff4d553412597cdb0a674ef00b51c99e995153c0",
   "installer": {
-    "file": "WILDX_console-Setup-1.0.0.355.exe",
-    "sha256": "B5334A2EBC7AC50435A3ADF11ED426B5F370697D7B85370FB3C4CE926E6D945D",
-    "bytes": 69182798
+    "file": "WILDX_console-Setup-1.0.0.356.exe",
+    "sha256": "A13ACB4FD6BC5D94831D6B2C5F1D076CE0A8A4ABC56AD22245B91E2C1D0EA5FF",
+    "bytes": 69215067
   },
-  "guiSha256": "88A4720DE0F44B8D09217D017640E0D0BAF149A41448A5E97EE7640DB5ED2911",
+  "guiSha256": "08747A7EFA4E5822908325766B4B8ED3A5CAFA9FAD8058B273CBBC90543B597C",
   "sdkSha256": "48C3CAD5F6990F136CF7B3C012335C8E5AEE5F5EFF6C78FE0BDA32486BD1C607",
   "catalogSha256": "766F123D6FB9B91C9FBA109C938D91161D698B3E1B33BBDB5928D2D204ADB493",
   "firstSyncEnabled": true,
@@ -69,8 +69,8 @@
     "usb": "0FDC4738",
     "limits": "V1 camera only. Use the fused image for the USB fix; APP-only leaves USB unchanged. 40 fps USB on WILDX 1.0.0.298 passed 60 s after first frame with clean Stop. Same Camera40 APP121, prior SD evidence only. Assembled fusion not separately flashed. No NP, 50 fps, long-duration or installer qualification."
   },
-  "packageScope": "Desktop and Start menu shortcuts and USB/BLE NP preview placement. App executable is the only changed runtime file.",
-  "validation": "../ReleaseSources/1.0.0.355/qualification.json",
+  "packageScope": "Restored title bar and header artwork in incremental builds. Fit the console to the working area and compact USB panels on short displays. Only the console executable changed.",
+  "validation": "../ReleaseSources/1.0.0.356/qualification.json",
   "expectedPayloadFiles": 1942,
   "payload": [
     {
@@ -9675,8 +9675,8 @@
     },
     {
       "path": "WILDX_console.exe",
-      "sha256": "88A4720DE0F44B8D09217D017640E0D0BAF149A41448A5E97EE7640DB5ED2911",
-      "bytes": 3356160
+      "sha256": "08747A7EFA4E5822908325766B4B8ED3A5CAFA9FAD8058B273CBBC90543B597C",
+      "bytes": 3521536
     },
     {
       "path": "WILDX_console.exe.config",
