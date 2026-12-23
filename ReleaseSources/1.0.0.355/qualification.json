@@ -1,0 +1,21 @@
+{
+  "version": "1.0.0.355",
+  "guiSha256": "88A4720DE0F44B8D09217D017640E0D0BAF149A41448A5E97EE7640DB5ED2911",
+  "sdkSha256": "48C3CAD5F6990F136CF7B3C012335C8E5AEE5F5EFF6C78FE0BDA32486BD1C607",
+  "catalogSha256": "766F123D6FB9B91C9FBA109C938D91161D698B3E1B33BBDB5928D2D204ADB493",
+  "firstSyncEnabled": true,
+  "imuGridEnabled": true,
+  "scope": "Desktop and Start menu shortcuts and USB/BLE NP preview placement. App executable is the only changed runtime file.",
+  "baselineCommit": "d9ccbdc42a3f55e56a2a7512218fb6939065920d",
+  "firmwareEvidence": "../1.0.0.352/qualification.json",
+  "softwareChecks": [
+    "PASS 61 preview placement, icon and lifetime checks. No discovery or hardware.",
+    "PASS 134 actual-assembly V2 USB UI stop/preparing/repeated-stop/close/completion ownership checks; modeled worker only, no main Load/Shown or hardware.",
+    "PASS Desktop target, working directory, executable icon index 0 and matching uninstall instruction",
+    "PASS Programs\\WILD-X Neuropixels Console target, working directory, executable icon index 0 and matching uninstall instruction"
+  ],
+  "limits": [
+    "Offline window and placement checks with simulated monitor geometries. No physical multi-monitor or logger trials.",
+    "NSIS shortcut instructions tested with redirected folders. Uninstall paths checked against creation instructions. No live install or uninstall."
+  ]
+}
