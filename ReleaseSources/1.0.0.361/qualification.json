@@ -1,0 +1,41 @@
+{
+  "version": "1.0.0.361",
+  "guiSha256": "EA19CA9FE0CFB4F63594B72205CD20ED4EBD30C28E25515A06648A6651294CF6",
+  "sdkSha256": "48C3CAD5F6990F136CF7B3C012335C8E5AEE5F5EFF6C78FE0BDA32486BD1C607",
+  "catalogSha256": "766F123D6FB9B91C9FBA109C938D91161D698B3E1B33BBDB5928D2D204ADB493",
+  "firstSyncEnabled": true,
+  "imuGridEnabled": true,
+  "scope": "Adds a manual V1 NP 91k/91k three-probe 20 kHz target for either USB or BLE-controlled FS2. Retains 15 kHz, the previous USB-only choice and all standard bundles. Includes per-device hardware selection and calibration folder discovery. Lab calibration CSVs are excluded from this public installer.",
+  "baselineCommit": "75e04adf3f9eee8154f74d6a884319c694c67b27",
+  "previousRelease": "../1.0.0.357/qualification.json",
+  "trio20CombinedManualOnly": {
+    "family": 1,
+    "hardware": "V1 NP 91k/91k",
+    "app": "17894A66",
+    "usb": "F4E62AF7",
+    "file": "Firmware/V1/Trio20/V1_NP_FUSED_91k_APP17894A66_USBF4E62AF7.hex",
+    "sha256": "B88327978F5A6B6533A1A78188CCAE1EFB08BA4538629380D882E7580AD3EFE6",
+    "bytes": 5745164,
+    "mask": 7,
+    "rateHz": 20000,
+    "fallbackHz": 15000,
+    "usbWire": "0x79",
+    "packetsPerSlot": 98,
+    "bleCapabilityQuery": 12,
+    "automaticUpdate": false,
+    "fullOnly": true,
+    "hardwareTestedAsFused": false,
+    "limits": "One path at a time. Packed neural only. For FS2 keep IMU grid, camera, ADC and closed loop off. Allow sustained throughput above 39 MB/s. No endurance or arbitrary card claim."
+  },
+  "componentEvidence": "../../Firmware/V1/Trio20/README.md",
+  "softwareChecks": [
+    "PASS WILDX 1.0.0.361 V1 BLE/FS2 trio: choices, fallback, op12, intent, receipt, reservation, nominal, packed-only Start",
+    "PASS 105 shared V1/V2/V3 window, hardware choices, bundle/UID selection, unsupported-command and layout checks; no discovery or hardware writes.",
+    "PASS 225 actual-app NP1 profile, USB media selection, rate adjustment, legacy and UI checks. No hardware.",
+    "PASS r05 short merged writer: 102084 AP, 8506 LFP, 1976 misc packets, counted Stop tails",
+    "PASS NP48 USB: 290 checks; trio and dual, all phases, literal fallback, fragmentation, admission, strict Stop and DAT."
+  ],
+  "mergedWriterInputSha256": "4E602F6E1E3B16B9530D28E86C0A29E158F8830C1059430CF80149A57E7B56B1",
+  "buildSeconds": 2.0772027,
+  "limits": "No hardware access in this release. The exact components were recorded separately on one logger. USB 300.103 s, 6002215 common AP rows. BLE/FS2 300.347 s, Lexar Gold 256 GB V60, 6006940 AP rows per probe. No detected internal gaps in these trials. SD startup trims and USB Stop tails limit the usable span. No claim of lossless startup, simultaneous operation, a paired hardware trial or qualification of all modes."
+}
