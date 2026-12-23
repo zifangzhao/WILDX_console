@@ -1,0 +1,140 @@
+{
+  "version": "1.0.0.357",
+  "guiSha256": "EC6950E73096330C4513B5CFA96EE602CA035749D9A28B42544547AEC8B84A02",
+  "sdkSha256": "48C3CAD5F6990F136CF7B3C012335C8E5AEE5F5EFF6C78FE0BDA32486BD1C607",
+  "catalogSha256": "766F123D6FB9B91C9FBA109C938D91161D698B3E1B33BBDB5928D2D204ADB493",
+  "firstSyncEnabled": true,
+  "imuGridEnabled": true,
+  "scope": "Adds an optional V1 NP 91k/91k full firmware target and confirms three-probe 20 kHz packed neural USB recording on the selected logger. The standard V1 target, 15 kHz fallback, V1 Camera, V2, V3, timing, IMU grid and TeraSort runtime are retained.",
+  "baselineCommit": "916ab852b45c3ff90c9068eec29affb546d7b220",
+  "firmwareEvidence": "../1.0.0.356/qualification.json",
+  "trio20ManualOnly": {
+    "family": 1,
+    "hardware": "V1 NP 91k/91k",
+    "app": "5BE9C7A6",
+    "usb": "F4E62AF7",
+    "file": "Firmware/V1/Trio20USB/V1_NP_FUSED_91k_APP5BE9C7A6_USBF4E62AF7.hex",
+    "sha256": "BA537ECC708D90B5F2640F805203CEA8F1A2745C164138EAC5F80E8095DC40C0",
+    "bytes": 5745164,
+    "mode": "Three probes, native 20000 Hz, USB neural recording only",
+    "mask": 7,
+    "wire": "0x79",
+    "packetsPerSlot": 98,
+    "fallbackHz": 15000,
+    "automaticUpdate": false,
+    "fullOnly": true,
+    "limits": "Prior one-device capture with 1.0.0.353 USB APIs. Offline replay on 1.0.0.357. No new qualification for SD/BLE, camera, ADC or closed loop."
+  },
+  "priorBenchEvidence": "../../Firmware/V1/Trio20USB/README.md",
+  "softwareChecks": [
+    "PASS 28 shared V1/V2 window, bundle/UID selection, unsupported-command and layout checks; no discovery or hardware writes.",
+    "PASS 225 actual-app NP1 profile, USB media selection, rate adjustment, legacy and UI checks. No hardware.",
+    "PASS 130640 actual-app V2 bundle/parser/guarded DFU model/UI checks; fake programmer only, no device access or real firmware writes.",
+    "PASS r05 short merged writer: 102084 AP, 8506 LFP, 1976 misc packets, counted Stop tails",
+    "PASS NP48 USB: 290 checks; trio and dual, all phases, literal fallback, fragmentation, admission, strict Stop and DAT."
+  ],
+  "longReplay": {
+    "source": "r05-usb 300 s",
+    "wireSha256": "153656241799F04C527EFD73A47AEDE6D136380D6EB7B8B509BD9CCE4A51051B",
+    "wireBytes": 11529748480,
+    "completeSlots": 228601,
+    "miscPackets": 116104,
+    "partialStopBytesExcluded": 19456,
+    "matchesReference": true,
+    "commonApRows": 6002215,
+    "probes": [
+      {
+        "echoes": 0,
+        "last_echo": -1,
+        "ap_rows": 6002293,
+        "lfp_rows": 500190,
+        "blocks_fed": 76201,
+        "metrics": {
+          "StartupDiscardedBytes": 233,
+          "FramesChecked": 78029820,
+          "FirstSuperframeCounter": 18915,
+          "FrameErrors": 0,
+          "CounterErrors": 0,
+          "LfpPhaseErrors": 0,
+          "Resynchronizations": 0,
+          "GapEvents": 0,
+          "MissingApRows": 0,
+          "MissingLfpRows": 0
+        },
+        "error": null,
+        "tail_bytes": 667,
+        "passed": true
+      },
+      {
+        "passed": true,
+        "echoes": 0,
+        "last_echo": -1,
+        "ap_rows": 6002215,
+        "lfp_rows": 500183,
+        "blocks_fed": 76200,
+        "metrics": {
+          "StartupDiscardedBytes": 267,
+          "FramesChecked": 78028795,
+          "FirstSuperframeCounter": 18915,
+          "FrameErrors": 0,
+          "CounterErrors": 0,
+          "LfpPhaseErrors": 0,
+          "Resynchronizations": 0,
+          "GapEvents": 0,
+          "MissingApRows": 0,
+          "MissingLfpRows": 0
+        },
+        "error": null,
+        "tail_bytes": 33
+      },
+      {
+        "passed": true,
+        "echoes": 0,
+        "last_echo": -1,
+        "ap_rows": 6002215,
+        "lfp_rows": 500183,
+        "blocks_fed": 76200,
+        "metrics": {
+          "StartupDiscardedBytes": 245,
+          "FramesChecked": 78028795,
+          "FirstSuperframeCounter": 18915,
+          "FrameErrors": 0,
+          "CounterErrors": 0,
+          "LfpPhaseErrors": 0,
+          "Resynchronizations": 0,
+          "GapEvents": 0,
+          "MissingApRows": 0,
+          "MissingLfpRows": 0
+        },
+        "error": null,
+        "tail_bytes": 55
+      }
+    ]
+  },
+  "shortMergedWriter": {
+    "source": "r05-usb 5 s",
+    "apRows": 102084,
+    "lfpRows": 8506,
+    "lfpTimes": 8506,
+    "firstCounter": 17329,
+    "miscPackets": 1976,
+    "extraApRows": [
+      79,
+      79,
+      0
+    ],
+    "extraLfpRows": [
+      6,
+      6,
+      0
+    ],
+    "partialStopBytesExcluded": 18432,
+    "receiptSha256": "A466B86ABA4CD7E3D10259CB99E5635FEAFB9D44348092E30BE655CA39C328B9"
+  },
+  "buildSeconds": 2.4803145,
+  "limits": [
+    "Earlier bench capture used the V1 1.0.0.353 USB reader. The fused HEX was composed from verified components and was not reflashed.",
+    "1.0.0.357 is software-tested with saved USB streams. No live recording, installation, hardware Stop, IMU-rate or endurance trial on this build. The 15 kHz fallback was checked in software.",
+    "The 300 s check exercised the production parser and decoders. The 5 s check also exercised merged DAT writing and Stop. Extra complete rows at Stop are saved separately in merged mode."
+  ]
+}

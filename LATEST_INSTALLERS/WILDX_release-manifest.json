@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.0.356",
-  "packageId": "1.0.0.356",
-  "runtimeVersion": "1.0.0.356",
-  "releaseId": "WILDX_1.0.0.356",
-  "baselineVersion": "1.0.0.355",
-  "publicationParent": "ff4d553412597cdb0a674ef00b51c99e995153c0",
+  "version": "1.0.0.357",
+  "packageId": "1.0.0.357",
+  "runtimeVersion": "1.0.0.357",
+  "releaseId": "WILDX_1.0.0.357",
+  "baselineVersion": "1.0.0.356",
+  "publicationParent": "916ab852b45c3ff90c9068eec29affb546d7b220",
   "installer": {
-    "file": "WILDX_console-Setup-1.0.0.356.exe",
-    "sha256": "A13ACB4FD6BC5D94831D6B2C5F1D076CE0A8A4ABC56AD22245B91E2C1D0EA5FF",
-    "bytes": 69215067
+    "file": "WILDX_console-Setup-1.0.0.357.exe",
+    "sha256": "6A8382F4781DDA7E4EDF1CFDE29980D83C0B83EFE03C1F58FB21EE34DF4346B7",
+    "bytes": 70405870
   },
-  "guiSha256": "08747A7EFA4E5822908325766B4B8ED3A5CAFA9FAD8058B273CBBC90543B597C",
+  "guiSha256": "EC6950E73096330C4513B5CFA96EE602CA035749D9A28B42544547AEC8B84A02",
   "sdkSha256": "48C3CAD5F6990F136CF7B3C012335C8E5AEE5F5EFF6C78FE0BDA32486BD1C607",
   "catalogSha256": "766F123D6FB9B91C9FBA109C938D91161D698B3E1B33BBDB5928D2D204ADB493",
   "firstSyncEnabled": true,
@@ -69,9 +69,9 @@
     "usb": "0FDC4738",
     "limits": "V1 camera only. Use the fused image for the USB fix; APP-only leaves USB unchanged. 40 fps USB on WILDX 1.0.0.298 passed 60 s after first frame with clean Stop. Same Camera40 APP121, prior SD evidence only. Assembled fusion not separately flashed. No NP, 50 fps, long-duration or installer qualification."
   },
-  "packageScope": "Restored title bar and header artwork in incremental builds. Fit the console to the working area and compact USB panels on short displays. Only the console executable changed.",
-  "validation": "../ReleaseSources/1.0.0.356/qualification.json",
-  "expectedPayloadFiles": 1942,
+  "packageScope": "Adds an optional V1 NP 91k/91k full firmware target and confirms three-probe 20 kHz packed neural USB recording on the selected logger. The standard V1 target, 15 kHz fallback, V1 Camera, V2, V3, timing, IMU grid and TeraSort runtime are retained.",
+  "validation": "../ReleaseSources/1.0.0.357/qualification.json",
+  "expectedPayloadFiles": 1943,
   "payload": [
     {
       "path": "Correct-RecordingTime.ps1",
@@ -9675,8 +9675,8 @@
     },
     {
       "path": "WILDX_console.exe",
-      "sha256": "08747A7EFA4E5822908325766B4B8ED3A5CAFA9FAD8058B273CBBC90543B597C",
-      "bytes": 3521536
+      "sha256": "EC6950E73096330C4513B5CFA96EE602CA035749D9A28B42544547AEC8B84A02",
+      "bytes": 3524608
     },
     {
       "path": "WILDX_console.exe.config",
@@ -9782,6 +9782,28 @@
       "path": "wildx_terasort_online.py",
       "sha256": "3F006F6AB772EB3039FCDA6D0D1B92F0332D947360408EE96DEEBEDC6CEC2F10",
       "bytes": 28016
+    },
+    {
+      "path": "Firmware/V1/Trio20USB/V1_NP_FUSED_91k_APP5BE9C7A6_USBF4E62AF7.hex",
+      "sha256": "BA537ECC708D90B5F2640F805203CEA8F1A2745C164138EAC5F80E8095DC40C0",
+      "bytes": 5745164
     }
-  ]
+  ],
+  "trio20ManualOnly": {
+    "family": 1,
+    "hardware": "V1 NP 91k/91k",
+    "app": "5BE9C7A6",
+    "usb": "F4E62AF7",
+    "file": "Firmware/V1/Trio20USB/V1_NP_FUSED_91k_APP5BE9C7A6_USBF4E62AF7.hex",
+    "sha256": "BA537ECC708D90B5F2640F805203CEA8F1A2745C164138EAC5F80E8095DC40C0",
+    "bytes": 5745164,
+    "mode": "Three probes, native 20000 Hz, USB neural recording only",
+    "mask": 7,
+    "wire": "0x79",
+    "packetsPerSlot": 98,
+    "fallbackHz": 15000,
+    "automaticUpdate": false,
+    "fullOnly": true,
+    "limits": "Prior one-device capture with 1.0.0.353 USB APIs. Offline replay on 1.0.0.357. No new qualification for SD/BLE, camera, ADC or closed loop."
+  }
 }
