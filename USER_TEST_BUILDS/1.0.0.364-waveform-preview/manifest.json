@@ -1,0 +1,57 @@
+{
+  "version": "1.0.0.364",
+  "channel": "Opt-in Windows USB waveform preview test",
+  "installer": {
+    "file": "WILDX_console-Setup-1.0.0.364.exe",
+    "bytes": 71629187,
+    "sha256": "61BF9416C75F1E0DC2E7EF7D2D0A247A52F899FD5FB1A5A745F186D62E79B554"
+  },
+  "guiSha256": "F0949128426103C7BAE0C0B2B63A9D9FC2E5656220D287004376F5E6157B46FD",
+  "sdkSha256": "22FC7CCAFA6D7F476D40CB9A674D40F2463E58C9C25A22299F95961EE48E9172",
+  "baselineVersion": "1.0.0.361",
+  "baselineCommit": "01348bf46db92553d6ea298675dd6b3277da7a97",
+  "baselineManifest": "LATEST_INSTALLERS/release-manifest.json",
+  "baselineManifestSha256": "37CC5ABE973ADC272F73CE013AD3D66150BAA0AEB00A388B4B78A68E635AD7F5",
+  "payloadChanges": [
+    {
+      "path": "WILDX_console.exe",
+      "sha256": "F0949128426103C7BAE0C0B2B63A9D9FC2E5656220D287004376F5E6157B46FD",
+      "bytes": 3542016
+    },
+    {
+      "path": "NpV2SdDatExport.dll",
+      "sha256": "22FC7CCAFA6D7F476D40CB9A674D40F2463E58C9C25A22299F95961EE48E9172",
+      "bytes": 769024
+    }
+  ],
+  "unchangedFiles": 1942,
+  "firmwareChanges": false,
+  "scope": "Offline USB preview only. No laptop, recording, hardware or installed-pair qualification. No firmware update required.",
+  "previewChecks": {
+    "pixelMatchedFrames": 132,
+    "displayDropsIn12000RowBurst": 0,
+    "medianDefaultRedrawMs": 5.14
+  },
+  "packageVerification": {
+    "startedUTC": "2026-12-24T18:20:13.080+00:00",
+    "parent": "01348bf46db92553d6ea298675dd6b3277da7a97",
+    "nsisScriptSha256": "600748A78E393E45125C7B5F8AC835C7185D0DF8EC2B9DB8EEE637E9A3E4E0C2",
+    "stageSeconds": 21.451,
+    "packSeconds": 22.83,
+    "extractSeconds": 1.683,
+    "compareSeconds": 0.341,
+    "checkedUTC": "2026-12-24T18:20:59.391+00:00",
+    "matchedSha256AndLength": 1944,
+    "setupOnly": [
+      "$PLUGINSDIR/modern-header.bmp",
+      "$PLUGINSDIR/modern-wizard.bmp",
+      "$PLUGINSDIR/nsDialogs.dll",
+      "$PLUGINSDIR/System.dll"
+    ],
+    "installer": {
+      "file": "WILDX_console-Setup-1.0.0.364.exe",
+      "bytes": 71629187,
+      "sha256": "61BF9416C75F1E0DC2E7EF7D2D0A247A52F899FD5FB1A5A745F186D62E79B554"
+    }
+  }
+}
