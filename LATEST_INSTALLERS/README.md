@@ -1,19 +1,22 @@
-# WILD-X 1.0.0.361
+# WILD-X 1.0.0.367
 
-[Download the Windows installer](WILDX_console-Setup-1.0.0.361.exe) · [SHA-256](SHA256SUMS.txt)
+[Download the Windows installer](WILDX_console-Setup-1.0.0.367.exe) · [SHA-256](SHA256SUMS.txt)
 
-## Three probes at 20 kHz on V1 NP 91k/91k
+## Probe setup and recording files
 
-1. Open **Advanced → Firmware update** and select the matching V1 NP logger.
-2. Choose **V1 NP 91k/91k · 3 × 20 kHz USB + BLE/SD** and confirm the full update only on matching hardware. Keep power connected throughout. Installation alone leaves logger firmware unchanged.
-3. Select USB recording or BLE-controlled recording to a writable FS2 card. Choose P1 + P2 + P3 and 20 kHz in Recording settings. Check the accepted rate. Use **15 kHz** if 20 kHz is unavailable or more margin is needed.
+Open **Probe configuration**. Hold the white sockets at the top and flip the board left to right for the back view. The P1, P2 and P3 buttons jump to each connector’s settings.
 
-Use one recording path at a time. This profile records packed neural data. Leave camera, microphone, ADC and closed-loop detection off. BLE/SD also requires the IMU grid off and sustained card performance above 39 MB/s. The standard V1 bundle remains the default. The earlier USB-only target, V1 Camera, V2 and V3 remain available.
+| Board | Front | Back | Full-width merged DAT order |
+| --- | --- | --- | --- |
+| V1 | P3 above P2 | P1 below SD | P1, P2, P3 |
+| V2 and V3 rev1 | P1 left, P2 right | P3 beside SD | P2, P1, P3 |
 
-The USB and SD components passed separate five-minute trials on the same V1. The combined image has been checked offline. It has not been tested as a pair on hardware. SD startup trimming and unequal USB Stop tails still apply.
+USB and BLE/SD now use the printed connector names. For all three NP2 probes in one DAT, P2 occupies channels 0–383, P1 occupies 384–767 and P3 occupies 768–1151. Only enabled streams consume space. Check probe_info.json for the actual export. The stream index and inclusive channel ranges start at zero. A missing probe serial stays unknown. Older V2 screens used stream numbers. Keep existing files and calibration assignments in their original order.
 
-## Console changes
+## Bundled firmware
 
-The console remembers hardware choices for ambiguous V2/V3 devices on this PC. **Program New Device** stays visible for blank V3 rev1 boards. Use **Check / update V3** for an existing V3. Probe calibration supports a local folder. Lab calibration files are excluded.
+Installation leaves device firmware unchanged. The catalog retains V1 NP, V1 Camera, V2, V3 rev1 and both optional V1 NP 91k/91k three-probe 20 kHz targets. The combined USB and BLE/SD target supports one path at a time. Use 15 kHz if needed. [V1 profile requirements and limitations](../Firmware/V1/Trio20/README.md)
 
-[Component evidence](../Firmware/V1/Trio20/README.md) · [Console checks](../ReleaseSources/1.0.0.361/qualification.json) · [Installer verification](../ReleaseSources/1.0.0.361/package-verification.json)
+For a new V3 rev1 board use **Advanced → Program New Device**. For an existing V3 use **Check / update V3** in Firmware update.
+
+[Offline checks and limits](../ReleaseSources/1.0.0.367/qualification.json) · [Installer verification](../ReleaseSources/1.0.0.367/package-verification.json)
