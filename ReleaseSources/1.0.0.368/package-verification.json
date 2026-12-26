@@ -1,0 +1,32 @@
+{
+  "version": "1.0.0.368",
+  "stagingStartedUtc": "2026-12-26T03:31:12.599083+00:00",
+  "stagingSeconds": 11.985,
+  "expected": 1945,
+  "packStartedUtc": "2026-12-26T03:31:50.806770+00:00",
+  "packagingToolStartupWaitSeconds": 26.233,
+  "packSeconds": 22.141,
+  "installer": {
+    "file": "WILDX_console-Setup-1.0.0.368.exe",
+    "sha256": "522B4C8E228A88346095C3B2C0E083402023C80E715D2B61D91210C0A684B1B9",
+    "bytes": 72865195
+  },
+  "extractionSeconds": 1.516,
+  "comparisonSeconds": 0.359,
+  "matchedSha256AndLength": 1945,
+  "carriedForwardUnchanged": 1942,
+  "changedRuntimeFiles": [
+    "Firmware/V1/Dual30Trio20/V1_NP_FUSED_91k_APPCD0D765A_USBFC4CB431.hex",
+    "WILDX_console.exe",
+    "NpV2SdDatExport.dll"
+  ],
+  "extraRuntimeFiles": 0,
+  "calibrationFiles": 0,
+  "setupOnly": [
+    "$PLUGINSDIR/modern-header.bmp",
+    "$PLUGINSDIR/modern-wizard.bmp",
+    "$PLUGINSDIR/nsDialogs.dll",
+    "$PLUGINSDIR/System.dll"
+  ],
+  "verifiedUtc": "2026-12-26T03:32:14.989360+00:00"
+}

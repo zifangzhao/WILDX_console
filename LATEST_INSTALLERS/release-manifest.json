@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.0.367",
-  "packageId": "1.0.0.367",
-  "runtimeVersion": "1.0.0.367",
-  "releaseId": "WILDX_1.0.0.367",
-  "baselineVersion": "1.0.0.361",
-  "publicationParent": "15fc9688e21815f5cb7aca6d7736135a3a5770b4",
+  "version": "1.0.0.368",
+  "packageId": "1.0.0.368",
+  "runtimeVersion": "1.0.0.368",
+  "releaseId": "WILDX_1.0.0.368",
+  "baselineVersion": "1.0.0.367",
+  "publicationParent": "ff5d43b05c76968fddc886c62e3ce2460834dd3e",
   "installer": {
-    "file": "WILDX_console-Setup-1.0.0.367.exe",
-    "sha256": "D81DE77A7F8F166F1DEF32016C7ACA196D56EC1874121340497A2E32F8F73014",
-    "bytes": 71646818
+    "file": "WILDX_console-Setup-1.0.0.368.exe",
+    "sha256": "522B4C8E228A88346095C3B2C0E083402023C80E715D2B61D91210C0A684B1B9",
+    "bytes": 72865195
   },
-  "guiSha256": "7BD61933EE684C2B55BC2468320BEDF43C2C46E51CA92130B1761162B32BCD4C",
-  "sdkSha256": "829E4974D92B585C3A26D57CF219FE0AAAFF501DD915DB9316779D9B35F68A6B",
+  "guiSha256": "78350B12838E6DD57BFF03025A7AE83456A0F711B0AFFF6532D8BC541704758F",
+  "sdkSha256": "53E5DE8C565CB74EFE78A84EC031B4EF3C6F83940166C5CFEA78AC12D9109E04",
   "catalogSha256": "766F123D6FB9B91C9FBA109C938D91161D698B3E1B33BBDB5928D2D204ADB493",
   "firstSyncEnabled": true,
   "imuGridEnabled": true,
@@ -69,9 +69,9 @@
     "usb": "0FDC4738",
     "limits": "V1 camera only. Use the fused image for the USB fix; APP-only leaves USB unchanged. 40 fps USB on WILDX 1.0.0.298 passed 60 s after first frame with clean Stop. Same Camera40 APP121, prior SD evidence only. Assembled fusion not separately flashed. No NP, 50 fps, long-duration or installer qualification."
   },
-  "packageScope": "Adds front and back probe diagrams and printed connector labels for USB and BLE/SD. Preserves DAT order and records connector, stream index, DAT channel range and probe serial where available. Retains the general firmware catalog and optional V1 NP 91k/91k 20 kHz trio targets. Includes no laboratory calibration files.",
-  "validation": "../ReleaseSources/1.0.0.367/qualification.json",
-  "expectedPayloadFiles": 1944,
+  "packageScope": "Direct USB switching after Stop for V1 NP 91k/91k with optional combined 2 × 30 kHz and 3 × 20 kHz firmware. All prior firmware targets and defaults retained. Includes capability-gated V2 packed SD support. The bundled V2 APP stays at 384 channels. No laboratory calibration files.",
+  "validation": "../ReleaseSources/1.0.0.368/qualification.json",
+  "expectedPayloadFiles": 1945,
   "payload": [
     {
       "path": "Correct-RecordingTime.ps1",
@@ -240,8 +240,8 @@
     },
     {
       "path": "NpV2SdDatExport.dll",
-      "sha256": "829E4974D92B585C3A26D57CF219FE0AAAFF501DD915DB9316779D9B35F68A6B",
-      "bytes": 772096
+      "sha256": "53E5DE8C565CB74EFE78A84EC031B4EF3C6F83940166C5CFEA78AC12D9109E04",
+      "bytes": 772608
     },
     {
       "path": "OpenTK.GLControl.dll",
@@ -9675,8 +9675,8 @@
     },
     {
       "path": "WILDX_console.exe",
-      "sha256": "7BD61933EE684C2B55BC2468320BEDF43C2C46E51CA92130B1761162B32BCD4C",
-      "bytes": 3585024
+      "sha256": "78350B12838E6DD57BFF03025A7AE83456A0F711B0AFFF6532D8BC541704758F",
+      "bytes": 3592704
     },
     {
       "path": "WILDX_console.exe.config",
@@ -9792,6 +9792,11 @@
       "path": "Firmware/V1/Trio20/V1_NP_FUSED_91k_APP17894A66_USBF4E62AF7.hex",
       "sha256": "B88327978F5A6B6533A1A78188CCAE1EFB08BA4538629380D882E7580AD3EFE6",
       "bytes": 5745164
+    },
+    {
+      "path": "Firmware/V1/Dual30Trio20/V1_NP_FUSED_91k_APPCD0D765A_USBFC4CB431.hex",
+      "sha256": "D2A153156978C82F4DFC9F6D15B9A5B1C31037D8609D1158FCDAF173C0C24603",
+      "bytes": 5745164
     }
   ],
   "trio20ManualOnly": {
@@ -9829,5 +9834,32 @@
     "fullOnly": true,
     "hardwareTestedAsFused": false,
     "limits": "One path at a time. Packed neural only. For FS2 keep IMU grid, camera, ADC and closed loop off. Allow sustained throughput above 39 MB/s. No endurance or arbitrary card claim."
+  },
+  "dual30Trio20ManualOnly": {
+    "family": 1,
+    "hardware": "V1 NP 91k/91k",
+    "app": "CD0D765A",
+    "usb": "FC4CB431",
+    "file": "Firmware/V1/Dual30Trio20/V1_NP_FUSED_91k_APPCD0D765A_USBFC4CB431.hex",
+    "sha256": "D2A153156978C82F4DFC9F6D15B9A5B1C31037D8609D1158FCDAF173C0C24603",
+    "bytes": 5745164,
+    "automaticUpdate": false,
+    "fullOnly": true,
+    "hardwareTestedAsFused": false,
+    "usbWire": "0x79",
+    "packetsPerSlot": 98,
+    "profiles": [
+      {
+        "mask": 3,
+        "hz": 30000,
+        "fallbackHz": 20000
+      },
+      {
+        "mask": 7,
+        "hz": 20000,
+        "fallbackHz": 15000
+      }
+    ],
+    "limits": "Neural only, one recording path at a time. No camera, ADC, closed loop or optional IMU grid. High-speed USB or FS2 with sustained headroom above 40.96 MB/s. Separate short component tests. Direct profile switching checked offline."
   }
 }

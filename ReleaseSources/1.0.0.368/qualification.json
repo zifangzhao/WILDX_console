@@ -1,0 +1,82 @@
+{
+  "version": "1.0.0.368",
+  "guiSha256": "78350B12838E6DD57BFF03025A7AE83456A0F711B0AFFF6532D8BC541704758F",
+  "sdkSha256": "53E5DE8C565CB74EFE78A84EC031B4EF3C6F83940166C5CFEA78AC12D9109E04",
+  "catalogSha256": "766F123D6FB9B91C9FBA109C938D91161D698B3E1B33BBDB5928D2D204ADB493",
+  "firstSyncEnabled": true,
+  "imuGridEnabled": true,
+  "publicationParent": "ff5d43b05c76968fddc886c62e3ce2460834dd3e",
+  "allModeOrEnduranceQualified": false,
+  "scope": "Direct USB switching after Stop for V1 NP 91k/91k with optional combined 2 × 30 kHz and 3 × 20 kHz firmware. All prior firmware targets and defaults retained. Includes capability-gated V2 packed SD support. The bundled V2 APP stays at 384 channels. No laboratory calibration files.",
+  "baselineCommit": "00a5107274cabfdad63ca7f4d0b6c2bff74fd748",
+  "build": "Incremental Release. One existing CS0649 warning in NpBleForm.Metadata.cs.",
+  "checks": {
+    "profile": [
+      "PASS 231 actual-app NP1 profile, USB media selection, rate adjustment, legacy and UI checks. No hardware."
+    ],
+    "firmware": [
+      "PASS 112 shared V1/V2/V3 window, hardware choices, bundle/UID selection, unsupported-command and layout checks; no discovery or hardware writes."
+    ],
+    "replay": [
+      "PASS stopped USB control: cold dual and three direct round trips, no 15 kHz or Start.",
+      "PASS FC4CB431 3-30000 saved USB replay: 153205 common AP, 12766 LFP rows, Stop tails accounted for",
+      "PASS FC4CB431 7-20000 saved USB replay: 102162 common AP, 8512 LFP rows, Stop tails accounted for",
+      "PASS NP48 USB: 365 checks; trio and dual, all phases, literal fallback, fragmentation, admission, strict Stop and DAT."
+    ],
+    "fs2": [
+      "PASS WILDX 1.0.0.368 V1 BLE/FS2 trio: choices, fallback, op12, intent, receipt, reservation, nominal, packed-only Start"
+    ]
+  },
+  "manualV1": {
+    "family": 1,
+    "hardware": "V1 NP 91k/91k",
+    "app": "CD0D765A",
+    "usb": "FC4CB431",
+    "file": "Firmware/V1/Dual30Trio20/V1_NP_FUSED_91k_APPCD0D765A_USBFC4CB431.hex",
+    "sha256": "D2A153156978C82F4DFC9F6D15B9A5B1C31037D8609D1158FCDAF173C0C24603",
+    "bytes": 5745164,
+    "automaticUpdate": false,
+    "fullOnly": true,
+    "hardwareTestedAsFused": false,
+    "usbWire": "0x79",
+    "packetsPerSlot": 98,
+    "profiles": [
+      {
+        "mask": 3,
+        "hz": 30000,
+        "fallbackHz": 20000
+      },
+      {
+        "mask": 7,
+        "hz": 20000,
+        "fallbackHz": 15000
+      }
+    ],
+    "limits": "Neural only, one recording path at a time. No camera, ADC, closed loop or optional IMU grid. High-speed USB or FS2 with sustained headroom above 40.96 MB/s. Separate short component tests. Direct profile switching checked offline."
+  },
+  "proof": "The USB streaming role has no firmware CRC readback. The console requires extended family negotiation, same UID and idle return on clock reset, exact packed mask, rate and 98-packet framing before Start. Going from 2 × 30 to 3 × 20 uses a stopped 2 × 20 clock bridge (0x77, 112 packets). Neither the bridge nor a failed transition sends Start.",
+  "replays": [
+    {
+      "mask": 3,
+      "hz": 30000,
+      "sha256": "853B3A2AAF76C48196CD59CBEDC28BA02085067279C7C0E1FE2532EA2535DB35",
+      "commonAp": 153205,
+      "commonLfp": 12766,
+      "partialStopBytes": 32768
+    },
+    {
+      "mask": 7,
+      "hz": 20000,
+      "sha256": "41A53041D0CD273BA89C5CD2111DB553E563B8B2C33D11D0661942C407B16FF7",
+      "commonAp": 102162,
+      "commonLfp": 8512,
+      "extraP1Ap": 79,
+      "extraP1Lfp": 7,
+      "partialStopBytes": 45056
+    }
+  ],
+  "replayResult": "Merged DAT and LFP times verified. No frame, counter or resync errors. Extra P1 rows and counters retained separately.",
+  "v2": "Offline controls and SD decoder checks included 2090 V2/V3 and 125 legacy BLE cases, 376 download checks and 24 interrupted exports. Requires WXB2 bit 2 and matching v5 append. No compact V2 firmware included or hardware claim.",
+  "priorEvidence": "../../Firmware/V1/Dual30Trio20/README.md",
+  "limits": "No new hardware access, combined flash, live Windows clock change, endurance or mixed-media test. No change to default firmware or TeraSort runtime."
+}
