@@ -1,0 +1,292 @@
+{
+  "version": "1.0.0.376",
+  "guiSha256": "FE381A2A57751E0DADDED6B4655C3575F56ACA35A44D117D153B0F1580E8C706",
+  "sdkSha256": "53E5DE8C565CB74EFE78A84EC031B4EF3C6F83940166C5CFEA78AC12D9109E04",
+  "catalogSha256": "766F123D6FB9B91C9FBA109C938D91161D698B3E1B33BBDB5928D2D204ADB493",
+  "firstSyncEnabled": true,
+  "imuGridEnabled": true,
+  "publicationParent": "035473f3f20c0f69c9846e7b45d7ca6bc10b6e65",
+  "allModeOrEnduranceQualified": false,
+  "scope": "V1 NP 91k/91k USB Stop and BLE/SD IMU startup fixes for the manual dual 30 / trio 20 target. Other firmware targets, automatic update defaults and TeraSort are unchanged. No laboratory calibration files.",
+  "baselineVersion": "1.0.0.368",
+  "checks": {
+    "usb": [
+      {
+        "probes": 2,
+        "hz": 30000,
+        "missingAp": 0,
+        "missingLfp": 0,
+        "gaps": 0,
+        "counterErrors": 0,
+        "frameErrors": 0,
+        "unpairedRows": 0,
+        "apRowsPerProbe": 1800348,
+        "lfpRowsPerProbe": 150028,
+        "framesChecked": [
+          23404543,
+          23404544
+        ],
+        "probeStartupAlignmentBytes": [
+          510,
+          480
+        ],
+        "profileMs": 5,
+        "wireBytes": 2305347584,
+        "confirmedStopBytes": 2305347584,
+        "drainedBytes": 184320,
+        "partialSlotBytes": 0,
+        "imu": {
+          "validSnapshots": 22856,
+          "firstAccelGyroAgeMs": 16,
+          "firstMagAgeMs": 16,
+          "accelGyroUpdates": 11967,
+          "magUpdates": 5985,
+          "skips": 0,
+          "overflow": 0
+        },
+        "admissionMs": 1717,
+        "wireSha256": "FCCD63873C6D1321E5E732DCAFE7AB79868579BD206221F47A52B7500C6F1BB5"
+      },
+      {
+        "probes": 3,
+        "hz": 20000,
+        "missingAp": 0,
+        "missingLfp": 0,
+        "gaps": 0,
+        "counterErrors": 0,
+        "frameErrors": 0,
+        "unpairedRows": 0,
+        "apRowsPerProbe": 1200206,
+        "lfpRowsPerProbe": 100016,
+        "framesChecked": [
+          15602687,
+          15602687,
+          15602687
+        ],
+        "probeStartupAlignmentBytes": [
+          87,
+          43,
+          69
+        ],
+        "profileMs": 5701,
+        "wireBytes": 2305520640,
+        "confirmedStopBytes": 2305520640,
+        "drainedBytes": 95232,
+        "partialSlotBytes": 0,
+        "imu": {
+          "validSnapshots": 23292,
+          "firstAccelGyroAgeMs": 25,
+          "firstMagAgeMs": 25,
+          "accelGyroUpdates": 11813,
+          "magUpdates": 5909,
+          "skips": 0,
+          "overflow": 0
+        },
+        "admissionMs": 2965,
+        "wireSha256": "DA3F5395BCFFC3154E6E7BF97A331DDFA85DB383AF3996DAC8C593E90A9F0D29"
+      },
+      {
+        "probes": 2,
+        "hz": 30000,
+        "missingAp": 0,
+        "missingLfp": 0,
+        "gaps": 0,
+        "counterErrors": 0,
+        "frameErrors": 0,
+        "unpairedRows": 0,
+        "apRowsPerProbe": 1800348,
+        "lfpRowsPerProbe": 150028,
+        "framesChecked": [
+          23404543,
+          23404543
+        ],
+        "probeStartupAlignmentBytes": [
+          504,
+          498
+        ],
+        "profileMs": 6007,
+        "wireBytes": 2305347584,
+        "confirmedStopBytes": 2305347584,
+        "drainedBytes": 184320,
+        "partialSlotBytes": 0,
+        "imu": {
+          "validSnapshots": 22856,
+          "firstAccelGyroAgeMs": 16,
+          "firstMagAgeMs": 16,
+          "accelGyroUpdates": 11966,
+          "magUpdates": 5986,
+          "skips": 0,
+          "overflow": 0
+        },
+        "admissionMs": 3251,
+        "wireSha256": "7C62575E4B8247396575531D4310B53225BD46BF668BB21C31F841436C83539F"
+      }
+    ],
+    "bleSd": [
+      {
+        "probes": 2,
+        "hz": 30000,
+        "missingAp": 0,
+        "missingLfp": 0,
+        "gaps": 0,
+        "counterErrors": 0,
+        "frameErrors": 0,
+        "unpairedRows": 0,
+        "apRowsPerProbe": 930106,
+        "lfpRowsPerProbe": 77508,
+        "framesChecked": [
+          12091391,
+          12091391
+        ],
+        "probeStartupAlignmentBytes": [
+          503,
+          513
+        ],
+        "fs2Blocks": 18432,
+        "imu": {
+          "validSnapshots": 18432,
+          "firstAccelGyroAgeMs": 5,
+          "firstMagAgeMs": 10,
+          "accelGyroUpdates": 6173,
+          "magUpdates": 3091,
+          "skips": 0,
+          "overflow": 0
+        },
+        "spills": 104,
+        "refills": 104,
+        "dmaError": 0,
+        "extentSha256": "6e88d3024507b94604d88e2231475a418238f5265c21a88d991456d9dd297175"
+      },
+      {
+        "probes": 3,
+        "hz": 20000,
+        "missingAp": 0,
+        "missingLfp": 0,
+        "gaps": 0,
+        "counterErrors": 0,
+        "frameErrors": 0,
+        "unpairedRows": 0,
+        "apRowsPerProbe": 620070,
+        "lfpRowsPerProbe": 51672,
+        "framesChecked": [
+          8060927,
+          8060927,
+          8060927
+        ],
+        "probeStartupAlignmentBytes": [
+          544,
+          578,
+          560
+        ],
+        "fs2Blocks": 18432,
+        "imu": {
+          "validSnapshots": 18432,
+          "firstAccelGyroAgeMs": 4,
+          "firstMagAgeMs": 4,
+          "accelGyroUpdates": 6097,
+          "magUpdates": 3045,
+          "skips": 0,
+          "overflow": 0
+        },
+        "spills": 193,
+        "refills": 193,
+        "dmaError": 0,
+        "extentSha256": "548b4734427a0b39de2f45257acc8708465c43b2f2b54fe4f96f6a6220977b76"
+      },
+      {
+        "probes": 2,
+        "hz": 30000,
+        "missingAp": 0,
+        "missingLfp": 0,
+        "gaps": 0,
+        "counterErrors": 0,
+        "frameErrors": 0,
+        "unpairedRows": 0,
+        "apRowsPerProbe": 930106,
+        "lfpRowsPerProbe": 77508,
+        "framesChecked": [
+          12091391,
+          12091391
+        ],
+        "probeStartupAlignmentBytes": [
+          574,
+          546
+        ],
+        "fs2Blocks": 18432,
+        "imu": {
+          "validSnapshots": 18432,
+          "firstAccelGyroAgeMs": 5,
+          "firstMagAgeMs": 5,
+          "accelGyroUpdates": 6173,
+          "magUpdates": 3100,
+          "skips": 0,
+          "overflow": 0
+        },
+        "spills": 219,
+        "refills": 219,
+        "dmaError": 0,
+        "extentSha256": "5e94e6eeb33907dc21494479fd33a196f237bfcfa4733f40a391f75e41958cd7"
+      }
+    ],
+    "order": "2 x 30 kHz -> 3 x 20 kHz -> 2 x 30 kHz, separate sessions after Stop on each transport.",
+    "hardware": "V1 NP 91k/91k, Lexar Gold V60, matching combined image, USB High Speed and BLE-controlled FS2. Original firmware, options and settings restored. Earlier SD catalog entries unchanged.",
+    "usbMethod": "One Start per capture, 60 s after arrival, final byte receipt and drain. All-frame counter checks plus production replay into merged DAT.",
+    "sdMethod": "One BLE selection and Start per finite recording. Full USB readback and independent decoding compared to production DAT export and sensor records.",
+    "regressions": {
+      "usbPacked": 384,
+      "profiles": 231,
+      "firmwareWindow": 112,
+      "bleFs2": "passed",
+      "nativeStop": 90,
+      "sdStartup": 10,
+      "packedStopSetupCases": 128,
+      "dmaWindowCasesPerProfile": 21299200
+    },
+    "priorCatalogEntries": 19,
+    "confirmedNewEntries": 3,
+    "priorCatalogUnchanged": true,
+    "sdStartupObservation": "An earlier test with this SD APP and a different USB build saved one extra leading P1 AP sample at 20 kHz. All three files ended on the same counter. For cross-probe analysis compare the saved first superframe counters before aligning files."
+  },
+  "manualV1": {
+    "family": 1,
+    "hardware": "V1 NP 91k/91k",
+    "app": "34C10DB9",
+    "usb": "5605AB1F",
+    "file": "Firmware/V1/Dual30Trio20/V1_NP_FUSED_91k_APP34C10DB9_USB5605AB1F.hex",
+    "sha256": "29DE1313A11FF51DD62D8328E673BEA0646664FB42C417898680186B2BAAED97",
+    "bytes": 5745164,
+    "automaticUpdate": false,
+    "fullOnly": true,
+    "hardwareTestedAsFused": true,
+    "usbWire": "0x79",
+    "packetsPerSlot": 98,
+    "profiles": [
+      {
+        "mask": 3,
+        "hz": 30000,
+        "fallbackHz": 20000
+      },
+      {
+        "mask": 7,
+        "hz": 20000,
+        "fallbackHz": 15000
+      }
+    ],
+    "limits": "One V1 NP board, three 60 s USB captures and three 31 s finite BLE/SD captures. Nominal neural data and native IMU only. Use High Speed USB and a compatible FS2 card with write headroom above 40.96 MB/s. Counts cover complete, aligned rows in each session. Startup alignment, partial neural rows and time between recordings are excluded. No continuous BLE Stop, media, closed-loop, scheduled IMU grid or endurance qualification."
+  },
+  "firmwareGuide": "../../Firmware/V1/Dual30Trio20/README.md",
+  "limits": "One V1 NP board, three 60 s USB captures and three 31 s finite BLE/SD captures. Nominal neural data and native IMU only. Use High Speed USB and a compatible FS2 card with write headroom above 40.96 MB/s. Counts cover complete, aligned rows in each session. Startup alignment, partial neural rows and time between recordings are excluded. No continuous BLE Stop, media, closed-loop, scheduled IMU grid or endurance qualification.",
+  "sourceTestsSha256": {
+    "Neuropixels/Tests/TestNp48Usb.cs": "2C968E00FAD64EB0ED40B1A46A2EB2498E42AEBDB6E5140E05255DE7697E3A86",
+    "Neuropixels/Tests/TestV1TrioFs2.ps1": "7652D6EE1AC4AEBFD88E293106AC2C0A91ED6F5FC846E10C2D1FBAB023EAD93B",
+    "Tests/NpFirmwareSharedWindowTests.cs": "958B8C5B8E509FB6926C6758C0155B5764678AAE2F4F0EFCCE40ACC356CD86B1",
+    "Tests/NpV1RecordingProfileTests.cs": "F2BD2AD7293114E6BC14F2FB252FF8423F080050E34CCF7040AA66C435644820",
+    "USB512_interface/USB512_interface/NpLogger/NpFirmwareCatalog.cs": "D0562D5AB82B34101B331D0A13FEFBE71A520D0468A3F4A481D3028E0859832D",
+    "USB512_interface/USB512_interface/NpLogger/NpFirmwareForm.cs": "3E5D80C73386E5E7F3D07ACDFAC1918808ECA579CABB22BC93027CCA63B5BC77",
+    "USB512_interface/USB512_interface/Properties/AssemblyInfo.cs": "DCD55FCB9A4B1B95793C7B9E5536AAAC2777AF8830FA211292779CA377A868FD",
+    "USB512_interface/USB512_interface/WILDX_console.csproj": "4563DEBD65A1678B2986F5834354B953298D7DEB066D29427E5A270BDCDDBA83",
+    "USB512_interface/USB512_interface/XeNpWinUsb.cs": "E1DCDB4DD3A3771E49EBE93DAC4740AC4664741E278A3DBB6ACCAFD92407CA50",
+    "USB512_interface/USB512_interface/mainForm.cs": "7939FEB3777FC1DBF6CE4D0F4D249B12D2B48CAC7992F0A701D4911214CEC695",
+    "USB512_interface/WILDX_console.nsi": "E74412740DD13B1C999EF81FE1E84655D546AFF74B42F5E0B0AA6D397DD8B876"
+  }
+}

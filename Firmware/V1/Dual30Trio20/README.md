@@ -1,34 +1,38 @@
-# V1 NP 91k/91k — Dual30 + Trio20, USB and BLE/SD
+# V1 NP 91k/91k · 2 × 30 kHz and 3 × 20 kHz
 
-Use **[V1_NP_FUSED_91k_APPCD0D765A_USBFC4CB431.hex](V1_NP_FUSED_91k_APPCD0D765A_USBFC4CB431.hex)** for manual full programming of matching V1 NP hardware. Verify against [SHA256SUMS.txt](SHA256SUMS.txt) and verify the programmed image. Do not mass erase. The retained configuration page is omitted. Boot/USB and APP files are components, not extra steps. This is not Camera40, V2, V3, or an automatic installer update.
+Use WILD-X **1.0.0.376** with **[V1_NP_FUSED_91k_APP34C10DB9_USB5605AB1F.hex](V1_NP_FUSED_91k_APP34C10DB9_USB5605AB1F.hex)**. This optional full firmware contains APP 34C10DB9 and USB 5605AB1F. It applies only to V1 NP 91k/91k. Installing the console leaves logger firmware unchanged.
 
-**Neural only.** Use P1 + P2 at 30 kHz or P1 + P2 + P3 at 20 kHz. One mode at a time. Leave camera, external ADC, closed loop and the optional IMU grid off. Use high-speed USB and a fast local disk, or a suitable writable FS2 card with headroom above 40.96 MB/s. Card stalls can still interrupt a recording. Stop and confirm before changing profiles. Select P12 at 20 kHz or P123 at 15 kHz for additional margin. There is no automatic mid-recording rate change.
+## Switching profiles
 
-## Direct switching with WILD-X 1.0.0.368
+1. In **Advanced → Firmware update**, choose the V1 NP 91k/91k **2 × 30 + 3 × 20 kHz USB + BLE/SD** full update. Check the target and verify the flash. The image omits the retained configuration page. Never mass erase. The other two HEX files are components. [File checksums](SHA256SUMS.txt)
+2. In either USB or BLE recording settings, select **P1 + P2 at 30 kHz** or **P1 + P2 + P3 at 20 kHz**. Leave camera, external ADC, closed loop and the optional IMU grid off. Native IMU snapshots are included. Use calibration matching the probes for calibrated values.
+3. Save and start once. Wait for Stop or completion before switching directly to the other profile. Each profile gets its own recording. No interim 15 kHz capture, card format or manual power cycle is needed.
+4. Leave USB connected through clock changes. When going to three probes the console first sets the idle two-probe clock to 20 kHz, then verifies the final profile on the same logger. If verification fails, check the firmware and USB connection. USB streaming confirms the active profile but cannot query the image CRC.
 
-1. For matching V1 NP 91k/91k hardware only, open **Advanced → Firmware update** and select **V1 NP 91k/91k · 2 × 30 + 3 × 20 kHz USB + BLE/SD** for a full update if needed. Installing the console alone leaves device firmware unchanged.
-2. After Stop completes, open **USB Mode → Recording settings**. Choose P1 + P2 at 30 kHz or P1 + P2 + P3 at 20 kHz. Save and press **Start recording** once. Skip the 15 kHz staging step and dummy recording described for the older console below.
-3. Keep the logger connected. On a clock change the console waits for the same logger to return. Going to three probes uses an idle P1 + P2 clock setting at 20 kHz. Recording begins only after confirmation of the requested packed mode. Check the displayed rate and probe count.
+Use High Speed USB with a fast disk or an FS2 card with write headroom above 40.96 MB/s. Card stalls can still interrupt the stream. For more margin select two probes at 20 kHz or three at 15 kHz before recording.
 
-If verification fails, check the firmware target and USB connection before starting again. For more margin select P1 + P2 at 20 kHz or all three at 15 kHz. The streaming service cannot read back the firmware image CRC. The console checks the selected logger and the returned USB profile. Direct switching passed offline control tests and both recorded USB examples were replayed through the new writer. Live reconnection with the fused image still needs a bench test.
+## What changed
+
+The host and firmware agree on a session ID before data starts. This avoids an extra status request at the last live probe block. USB Stop finishes a complete cycle across the selected probes. The console drains the remaining transfers and checks the device's final byte count before confirming Stop. The logger spaces out USB register accesses during capture and Stop, since the probe inputs share that bus. The dual 30 kHz USB profile uses the same sampling edge as the SD profile.
+
+On SD, both profiles use buffered DMA transfers with time reserved for the neural stream. The logger keeps the IMU current during the existing wait for neural alignment.
+
+## Hardware results · 2026-12-26 UTC
+
+The exact fused image ran on one V1 with a Lexar Gold V60. Both paths followed the order below with one Start per recording. USB ran for 60 seconds after data arrived. Each BLE command started an 18,432-block SD recording that finished automatically. All three SD recordings were read back in full. The USB replay and SD export used the production decoders and DAT writers.
+
+| Run | Profile | USB AP / LFP rows per probe | USB bytes drained at Stop | SD AP / LFP rows per probe | First SD accel/gyro and magnetometer ages |
+|---|---|---:|---:|---:|---:|
+| 1 | 2 × 30 kHz | 1,800,348 / 150,028 | 184,320 | 930,106 / 77,508 | 5 / 10 ms |
+| 2 | 3 × 20 kHz | 1,200,206 / 100,016 | 95,232 | 620,070 / 51,672 | 4 / 4 ms |
+| 3 | 2 × 30 kHz | 1,800,348 / 150,028 | 184,320 | 930,106 / 77,508 | 5 / 5 ms |
+
+USB Stop totals matched the files with no partial transfer slots. Within each recording, all selected probes shared their first aligned AP counter and row counts. The checks found no missing AP or LFP rows, unpaired tails, internal counter gaps, skipped IMU updates or invalid IMU snapshots. All 55,296 SD snapshots were valid, starting at block zero. See [recording checks](../../../ReleaseSources/1.0.0.376/qualification.json).
+
+The counts exclude initial synchronization bytes and incomplete neural rows at the edges. They do not establish uninterrupted acquisition between separate recordings, bit-for-bit analog accuracy, endurance, or manual Stop in continuous BLE mode. The bench used the recording APIs. The original firmware and settings were restored and earlier catalog entries were unchanged.
+
+**Across probes**, compare the first superframe counters in the export before aligning separate files. In an earlier recording with this SD APP and a different USB build, P1 saved one additional leading AP sample at 20 kHz (50 µs). All three probes ended on the same AP counter. No sample was missing within those streams.
+
+## Older console
 
 **USB selection with WILDX 1.0.0.367:** one packed family is advertised at a time. To enter packed 2 × 30 from another family, first run a short P1 + P2 15 kHz recording and Stop, then choose P1 + P2 30 kHz. To stage packed 3 × 20 using the trio profile, first run P1 + P2 + P3 15 kHz and Stop, then select all three at 20 kHz. The initial three-probe 7.5 kHz USB state also permits direct Trio20 selection. Check the actual acknowledged mask and rate. Do not assume merely editing preferences stages the device.
-
-**BLE/SD:** select the desired profile normally. The high-rate tests used nominal counts with explicit consent on a Lexar Gold V60. Use matching calibration for calibrated values. No card format is required to switch profiles.
-
-
-## Verification — 2026-12-26 UTC
-
-The fused file combines the exact boot + USB FC4CB431 and APP CD0D765A from separate V1 hardware tests. Both use faster NP1 base-chain setup with readback and a normal-speed retry. The board was restored after testing. No second flash of the merged image, five-minute soak, installer update or mixed-media qualification is claimed.
-
-| AP per probe | USB: shared AP / LFP rows per probe | BLE-controlled FS2: AP / LFP rows per probe |
-|---|---:|---:|
-| P1 + P2 at 30 kHz | 153,205 / 12,766 | 193,771 / 16,146 |
-| All three at 20 kHz | 102,162 / 8,512 | 129,181 / 10,764 |
-| P1 + P2 at 20 kHz | 102,111 / 8,508 | 131,071 / 10,922 |
-| All three at 15 kHz | 76,579 / 6,381 | Selected and ready only; matching calibration unavailable |
-| P1 + P2 at 15 kHz | 76,639 / 6,385 | Not retested |
-
-USB (~5.1 s each): WILDX .367 capture API and decoder replay. All first AP counters matched within each test. No interior gaps or decoding errors found. Stop was not simultaneous: P1 had 79 additional AP rows at trio 20 kHz (3.95 ms), 44 at trio 15 kHz and 13 at dual 15 kHz. Counts above exclude extra tails and incomplete USB transfer fragments. Start admission took 1.721 s for Dual30 and 2.414 s for Trio20, excluding selection.
-
-BLE/SD (~6.46–6.55 s each): full readback of each new extent, aligned starts, equal lengths and no reported counter gaps, frame errors, resyncs, skips or overflows. This checks the streams and control protocol, not every GUI sequence or card.

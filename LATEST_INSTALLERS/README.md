@@ -1,14 +1,14 @@
-# WILD-X 1.0.0.368
+# WILD-X 1.0.0.376
 
-[Download the Windows installer](WILDX_console-Setup-1.0.0.368.exe) · [SHA-256](SHA256SUMS.txt)
+[Download the Windows installer](WILDX_console-Setup-1.0.0.376.exe) · [SHA-256](SHA256SUMS.txt)
 
-## Switching V1 USB profiles after Stop
+## Switching V1 profiles after Stop
 
-For V1 NP 91k/91k boards, the optional **2 × 30 + 3 × 20 kHz USB + BLE/SD** full firmware is available in **Advanced → Firmware update**. Installation leaves device firmware unchanged.
+This update addresses USB Stop data loss and IMU startup in BLE-controlled SD recordings. For V1 NP 91k/91k boards, choose **Advanced → Firmware update → 2 × 30 + 3 × 20 kHz USB + BLE/SD** for the full firmware update (APP 34C10DB9, USB 5605AB1F). Installing the console alone leaves device firmware unchanged.
 
-Once Stop completes, choose **P1 + P2 at 30 kHz** or **all three at 20 kHz** in USB recording settings. Save and press Start once. The console handles the clock change and waits for the same logger to confirm the requested mode. No 15 kHz staging recording is needed. For more margin use two probes at 20 kHz or three at 15 kHz.
+Wait for Stop to complete, then choose **P1 + P2 at 30 kHz** or **P1 + P2 + P3 at 20 kHz** in recording settings. Save and press Start once. Keep the logger connected during any USB clock change. The console waits for the same logger to confirm the selected mode. For more margin use two probes at 20 kHz or three at 15 kHz.
 
-Use neural recording only, with camera, ADC, closed loop and the optional IMU grid off. USB and BLE/SD use one profile at a time. The firmware components had separate short bench tests. The direct switch and both saved USB captures passed offline tests. A live switch with the fused image remains unverified. [Firmware guide and test limits](../Firmware/V1/Dual30Trio20/README.md)
+Both switching directions were tested on V1 over USB and BLE/SD. One V1 NP board, three 60 s USB captures and three 31 s finite BLE/SD captures. Nominal neural data and native IMU only. Use High Speed USB and a compatible FS2 card with write headroom above 40.96 MB/s. Counts cover complete, aligned rows in each session. Startup alignment, partial neural rows and time between recordings are excluded. No continuous BLE Stop, media, closed-loop, scheduled IMU grid or endurance qualification. [Firmware guide and test limits](../Firmware/V1/Dual30Trio20/README.md)
 
 ## Probe setup and recording files
 
@@ -27,4 +27,4 @@ Installation leaves device firmware unchanged. The catalog retains V1 NP, V1 Cam
 
 For a new V3 rev1 board use **Advanced → Program New Device**. For an existing V3 use **Check / update V3** in Firmware update.
 
-[Offline checks and limits](../ReleaseSources/1.0.0.368/qualification.json) · [Installer verification](../ReleaseSources/1.0.0.368/package-verification.json)
+[Bench checks and limits](../ReleaseSources/1.0.0.376/qualification.json) · [Installer verification](../ReleaseSources/1.0.0.376/package-verification.json)

@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.0.368",
-  "packageId": "1.0.0.368",
-  "runtimeVersion": "1.0.0.368",
-  "releaseId": "WILDX_1.0.0.368",
-  "baselineVersion": "1.0.0.367",
-  "publicationParent": "ff5d43b05c76968fddc886c62e3ce2460834dd3e",
+  "version": "1.0.0.376",
+  "packageId": "1.0.0.376",
+  "runtimeVersion": "1.0.0.376",
+  "releaseId": "WILDX_1.0.0.376",
+  "baselineVersion": "1.0.0.368",
+  "publicationParent": "035473f3f20c0f69c9846e7b45d7ca6bc10b6e65",
   "installer": {
-    "file": "WILDX_console-Setup-1.0.0.368.exe",
-    "sha256": "522B4C8E228A88346095C3B2C0E083402023C80E715D2B61D91210C0A684B1B9",
-    "bytes": 72865195
+    "file": "WILDX_console-Setup-1.0.0.376.exe",
+    "sha256": "6D307E60B3A40CE7EC738B47A9D613FE84FF8987D60DDC5C7B097D4BCE3C3D41",
+    "bytes": 72866716
   },
-  "guiSha256": "78350B12838E6DD57BFF03025A7AE83456A0F711B0AFFF6532D8BC541704758F",
+  "guiSha256": "FE381A2A57751E0DADDED6B4655C3575F56ACA35A44D117D153B0F1580E8C706",
   "sdkSha256": "53E5DE8C565CB74EFE78A84EC031B4EF3C6F83940166C5CFEA78AC12D9109E04",
   "catalogSha256": "766F123D6FB9B91C9FBA109C938D91161D698B3E1B33BBDB5928D2D204ADB493",
   "firstSyncEnabled": true,
@@ -69,8 +69,8 @@
     "usb": "0FDC4738",
     "limits": "V1 camera only. Use the fused image for the USB fix; APP-only leaves USB unchanged. 40 fps USB on WILDX 1.0.0.298 passed 60 s after first frame with clean Stop. Same Camera40 APP121, prior SD evidence only. Assembled fusion not separately flashed. No NP, 50 fps, long-duration or installer qualification."
   },
-  "packageScope": "Direct USB switching after Stop for V1 NP 91k/91k with optional combined 2 × 30 kHz and 3 × 20 kHz firmware. All prior firmware targets and defaults retained. Includes capability-gated V2 packed SD support. The bundled V2 APP stays at 384 channels. No laboratory calibration files.",
-  "validation": "../ReleaseSources/1.0.0.368/qualification.json",
+  "packageScope": "V1 NP 91k/91k USB Stop and BLE/SD IMU startup fixes for the manual dual 30 / trio 20 target. Other firmware targets, automatic update defaults and TeraSort are unchanged. No laboratory calibration files.",
+  "validation": "../ReleaseSources/1.0.0.376/qualification.json",
   "expectedPayloadFiles": 1945,
   "payload": [
     {
@@ -9675,8 +9675,8 @@
     },
     {
       "path": "WILDX_console.exe",
-      "sha256": "78350B12838E6DD57BFF03025A7AE83456A0F711B0AFFF6532D8BC541704758F",
-      "bytes": 3592704
+      "sha256": "FE381A2A57751E0DADDED6B4655C3575F56ACA35A44D117D153B0F1580E8C706",
+      "bytes": 3594752
     },
     {
       "path": "WILDX_console.exe.config",
@@ -9794,8 +9794,8 @@
       "bytes": 5745164
     },
     {
-      "path": "Firmware/V1/Dual30Trio20/V1_NP_FUSED_91k_APPCD0D765A_USBFC4CB431.hex",
-      "sha256": "D2A153156978C82F4DFC9F6D15B9A5B1C31037D8609D1158FCDAF173C0C24603",
+      "path": "Firmware/V1/Dual30Trio20/V1_NP_FUSED_91k_APP34C10DB9_USB5605AB1F.hex",
+      "sha256": "29DE1313A11FF51DD62D8328E673BEA0646664FB42C417898680186B2BAAED97",
       "bytes": 5745164
     }
   ],
@@ -9838,14 +9838,14 @@
   "dual30Trio20ManualOnly": {
     "family": 1,
     "hardware": "V1 NP 91k/91k",
-    "app": "CD0D765A",
-    "usb": "FC4CB431",
-    "file": "Firmware/V1/Dual30Trio20/V1_NP_FUSED_91k_APPCD0D765A_USBFC4CB431.hex",
-    "sha256": "D2A153156978C82F4DFC9F6D15B9A5B1C31037D8609D1158FCDAF173C0C24603",
+    "app": "34C10DB9",
+    "usb": "5605AB1F",
+    "file": "Firmware/V1/Dual30Trio20/V1_NP_FUSED_91k_APP34C10DB9_USB5605AB1F.hex",
+    "sha256": "29DE1313A11FF51DD62D8328E673BEA0646664FB42C417898680186B2BAAED97",
     "bytes": 5745164,
     "automaticUpdate": false,
     "fullOnly": true,
-    "hardwareTestedAsFused": false,
+    "hardwareTestedAsFused": true,
     "usbWire": "0x79",
     "packetsPerSlot": 98,
     "profiles": [
@@ -9860,6 +9860,6 @@
         "fallbackHz": 15000
       }
     ],
-    "limits": "Neural only, one recording path at a time. No camera, ADC, closed loop or optional IMU grid. High-speed USB or FS2 with sustained headroom above 40.96 MB/s. Separate short component tests. Direct profile switching checked offline."
+    "limits": "One V1 NP board, three 60 s USB captures and three 31 s finite BLE/SD captures. Nominal neural data and native IMU only. Use High Speed USB and a compatible FS2 card with write headroom above 40.96 MB/s. Counts cover complete, aligned rows in each session. Startup alignment, partial neural rows and time between recordings are excluded. No continuous BLE Stop, media, closed-loop, scheduled IMU grid or endurance qualification."
   }
 }
