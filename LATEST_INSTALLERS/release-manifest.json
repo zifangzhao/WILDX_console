@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.0.376",
-  "packageId": "1.0.0.376",
-  "runtimeVersion": "1.0.0.376",
-  "releaseId": "WILDX_1.0.0.376",
-  "baselineVersion": "1.0.0.368",
-  "publicationParent": "035473f3f20c0f69c9846e7b45d7ca6bc10b6e65",
+  "version": "1.0.0.377",
+  "packageId": "1.0.0.377",
+  "runtimeVersion": "1.0.0.377",
+  "releaseId": "WILDX_1.0.0.377",
+  "baselineVersion": "1.0.0.376",
+  "publicationParent": "ab072bf1ad5874631cc47ac7bf8ad868ca94e80d",
   "installer": {
-    "file": "WILDX_console-Setup-1.0.0.376.exe",
-    "sha256": "6D307E60B3A40CE7EC738B47A9D613FE84FF8987D60DDC5C7B097D4BCE3C3D41",
-    "bytes": 72866716
+    "file": "WILDX_console-Setup-1.0.0.377.exe",
+    "sha256": "A6CF6D733E919B056FCBBB89A7308ED5DFE033A20C3BC2BA7278E5282DFBB7C5",
+    "bytes": 72871830
   },
-  "guiSha256": "FE381A2A57751E0DADDED6B4655C3575F56ACA35A44D117D153B0F1580E8C706",
+  "guiSha256": "0BD26D6E98ED327352A469CE86DEFAF34E2320A9F96DE513AD40DE1377830260",
   "sdkSha256": "53E5DE8C565CB74EFE78A84EC031B4EF3C6F83940166C5CFEA78AC12D9109E04",
   "catalogSha256": "766F123D6FB9B91C9FBA109C938D91161D698B3E1B33BBDB5928D2D204ADB493",
   "firstSyncEnabled": true,
@@ -50,27 +50,27 @@
   "v3ManualOnly": {
     "target": "WILD-X V3 rev1",
     "installation": "Advanced > Program New Device for new V3 rev1 boards. Use Firmware update > Check / update V3 for an existing V3.",
-    "firmware": "Firmware/V3_NP2/V3_BOOTC1097D41_USB100C74F8_APP279E31AB.hex",
-    "sha256": "DD58C070E76B63967EECE7FD34F7AAFB9593AB9085070FAC687450519087F418",
+    "firmware": "Firmware/V3_NP2/V3_BOOTC1097D41_USB100C74F8_APPAA5C893E.hex",
+    "sha256": "B157C2F8FDBF9A6CD70A63AE8CEE81A1EDBF9D086500D26D4BD93B43147A4421",
     "receipt": "Firmware/V3_NP2/package-receipt.json",
-    "receiptSha256": "3BC795FF2A05B6050F74E24908DC913C6E9206F41ED64955413F73AB54A8DEA3",
+    "receiptSha256": "2B19F5FA73A0E5205BBBCB4A7316E52D415E5D8C11B995C3CC625B0D3D80CA3F",
     "components": {
       "loader": "C1097D41",
       "usb": "100C74F8",
-      "app": "279E31AB"
+      "app": "AA5C893E"
     },
     "hardwareTestedAsFused": false,
     "releaseQualified": false,
     "automaticUpdate": false,
-    "limits": "V3 rev1 only. Updated USB and APP on an existing board with matching loader. Verified flash readback and USB card identification up to the confirmation prompt. No erase or blank-board programming trial. Separate bounded SD evidence is in the qualification receipt."
+    "limits": "Stock V3 rev1 radio only. No custom radio, higher-throughput candidate, blank-board, 3 x 30 kHz or endurance qualification. Flat P2 channels 10 and 33 and sometimes 4 in the saved bench recordings remain unexplained. No fresh hardware or live Spike Scope qualification on this release."
   },
   "cameraManualOnly": {
     "app": "99BA4F27",
     "usb": "0FDC4738",
     "limits": "V1 camera only. Use the fused image for the USB fix; APP-only leaves USB unchanged. 40 fps USB on WILDX 1.0.0.298 passed 60 s after first frame with clean Stop. Same Camera40 APP121, prior SD evidence only. Assembled fusion not separately flashed. No NP, 50 fps, long-duration or installer qualification."
   },
-  "packageScope": "V1 NP 91k/91k USB Stop and BLE/SD IMU startup fixes for the manual dual 30 / trio 20 target. Other firmware targets, automatic update defaults and TeraSort are unchanged. No laboratory calibration files.",
-  "validation": "../ReleaseSources/1.0.0.376/qualification.json",
+  "packageScope": "USB AP Spike Scope, Viridis preview, brighter connector indicators, V3 reconnect diagnostics and a stock V3 rev1 APP update for BLE Start. V1 and V2 firmware, automatic defaults, SD decoder and TeraSort are unchanged.",
+  "validation": "../ReleaseSources/1.0.0.377/qualification.json",
   "expectedPayloadFiles": 1945,
   "payload": [
     {
@@ -180,17 +180,17 @@
     },
     {
       "path": "Firmware/V3_NP2/SHA256SUMS.txt",
-      "sha256": "6167EA4A55F46DFC5FB8D68C143009BE3D3D14CCAB1665A81D1C0141F80D298A",
-      "bytes": 111
+      "sha256": "D977B9660CD2B7F7F63DBFF0F598C860AF6D7DF9EF5E9D9FB0929D098AEBB5D0",
+      "bytes": 110
     },
     {
-      "path": "Firmware/V3_NP2/V3_BOOTC1097D41_USB100C74F8_APP279E31AB.hex",
-      "sha256": "DD58C070E76B63967EECE7FD34F7AAFB9593AB9085070FAC687450519087F418",
+      "path": "Firmware/V3_NP2/V3_BOOTC1097D41_USB100C74F8_APPAA5C893E.hex",
+      "sha256": "B157C2F8FDBF9A6CD70A63AE8CEE81A1EDBF9D086500D26D4BD93B43147A4421",
       "bytes": 2387796
     },
     {
       "path": "Firmware/V3_NP2/package-receipt.json",
-      "sha256": "3BC795FF2A05B6050F74E24908DC913C6E9206F41ED64955413F73AB54A8DEA3",
+      "sha256": "2B19F5FA73A0E5205BBBCB4A7316E52D415E5D8C11B995C3CC625B0D3D80CA3F",
       "bytes": 1167
     },
     {
@@ -9675,8 +9675,8 @@
     },
     {
       "path": "WILDX_console.exe",
-      "sha256": "FE381A2A57751E0DADDED6B4655C3575F56ACA35A44D117D153B0F1580E8C706",
-      "bytes": 3594752
+      "sha256": "0BD26D6E98ED327352A469CE86DEFAF34E2320A9F96DE513AD40DE1377830260",
+      "bytes": 3610112
     },
     {
       "path": "WILDX_console.exe.config",
